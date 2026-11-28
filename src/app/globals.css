@@ -14,23 +14,23 @@
   --txt-muted: #666666;
   --ln: rgba(10, 10, 10, 0.1);
   --ln-soft: rgba(0, 0, 0, 0.06);
-  --prim: #8B6FE0;
-  --prim-dark: #7C5CFA;
-  /* Fill for small white text on primary (white on #6a4ee0 = 5.56:1; --prim fails AA) */
-  --prim-strong: #6a4ee0;
+  --prim: #0066FF;
+  --prim-dark: #0052CC;
+  /* Fill for small white text on primary (white on #0066FF = 5.0:1) */
+  --prim-strong: #0066FF;
   --acc: #d4c420;
   --acc-dark: #b8a900;
   --grid-line: rgba(10, 10, 10, 0.04);
   --glow-opacity: 0.06;
-  --pill-bg: rgba(139, 111, 224, 0.06);
-  --card-from: rgba(139, 111, 224, 0.04);
+  --pill-bg: rgba(0, 102, 255, 0.06);
+  --card-from: rgba(0, 102, 255, 0.04);
   --card-border: rgba(10, 10, 10, 0.1);
   --nav-bg: rgba(250, 250, 250, 0.85);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --duration: 0.6s;
-  /* Hero brand gradient: Ibda3 purple -> blue */
-  --grad-a: #8B6FE0;
-  --grad-b: #2563EB;
+  /* Hero brand gradient: Ibda3 electric blue -> deep blue */
+  --grad-a: #0066FF;
+  --grad-b: #003D99;
 }
 
 .dark {
@@ -42,18 +42,18 @@
   --txt-muted: #888888;
   --ln: rgba(255, 255, 255, 0.12);
   --ln-soft: rgba(255, 255, 255, 0.06);
-  --prim: #A78BFA;
-  --prim-dark: #7C5CFA;
-  --prim-strong: #6a4ee0;
+  --prim: #4D94FF;
+  --prim-dark: #0052CC;
+  --prim-strong: #0066FF;
   --acc: #f5e642;
   --acc-dark: #d4c420;
   --grid-line: rgba(255, 255, 255, 0.04);
   --glow-opacity: 0.15;
-  --pill-bg: rgba(167, 139, 250, 0.06);
-  --card-from: rgba(167, 139, 250, 0.04);
+  --pill-bg: rgba(0, 102, 255, 0.06);
+  --card-from: rgba(0, 102, 255, 0.04);
   --card-border: rgba(255, 255, 255, 0.1);
   --nav-bg: rgba(10, 10, 10, 0.85);
-  --grad-a: #A78BFA;
+  --grad-a: #4D94FF;
   --grad-b: #60A5FA;
 }
 
@@ -330,7 +330,7 @@ body {
 
 /* ─── Homepage hero ─── */
 
-/* Purple -> blue brand gradient on text. The inline-block + padding keeps
+/* Electric blue brand gradient on text. The inline-block + padding keeps
    descenders (the "g" in "grow") inside the painted background box. */
 .text-gradient-brand {
   display: inline-block;

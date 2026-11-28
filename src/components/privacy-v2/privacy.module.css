@@ -11,8 +11,8 @@
   --plate: #ecebe5;
   --card: #fbfaf7;
   --field: #ffffff;
-  --grad: linear-gradient(100deg, #8b6fe0 0%, #2563eb 100%);
-  --btn-grad: linear-gradient(100deg, #6a4ee0 0%, #2563eb 100%);
+  --grad: linear-gradient(100deg, #0066ff 0%, #003d99 100%);
+  --btn-grad: linear-gradient(100deg, #0066ff 0%, #003d99 100%);
   --ok: #067647;
   --warn: #b54708;
   --warn-bg: rgba(181, 71, 8, 0.07);
@@ -37,8 +37,8 @@
   --plate: #121216;
   --card: #0e0e11;
   --field: #09090b;
-  --grad: linear-gradient(100deg, #a78bfa 0%, #60a5fa 100%);
-  --btn-grad: linear-gradient(100deg, #5b3fd6 0%, #1d4ed8 100%);
+  --grad: linear-gradient(100deg, #4d94ff 0%, #60a5fa 100%);
+  --btn-grad: linear-gradient(100deg, #0066ff 0%, #003d99 100%);
   --ok: #47cd89;
   --warn: #fdb022;
   --warn-bg: rgba(253, 176, 34, 0.08);
@@ -127,8 +127,8 @@
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; flex: 1 1 180px; min-height: 52px; padding: 0 24px; border-radius: 999px; font: 600 15.5px/1 var(--body); cursor: pointer; border: 1px solid transparent; transition: transform 0.3s var(--ez), box-shadow 0.3s, background 0.3s, border-color 0.3s; }
 .btn svg { width: 17px; height: 17px; flex: none; opacity: 0; transform: scale(0.6); transition: opacity 0.25s, transform 0.25s; }
 .btn[aria-pressed="true"] svg { opacity: 1; transform: none; }
-.btnGrad { background: var(--btn-grad); color: #fff !important; box-shadow: 0 14px 30px -16px rgba(91, 76, 230, 0.65); }
-.btnGrad:hover { transform: translateY(-2px); box-shadow: 0 18px 34px -16px rgba(91, 76, 230, 0.75); }
+.btnGrad { background: var(--btn-grad); color: #fff !important; box-shadow: 0 14px 30px -16px rgba(0, 102, 255, 0.65); }
+.btnGrad:hover { transform: translateY(-2px); box-shadow: 0 18px 34px -16px rgba(0, 102, 255, 0.75); }
 .btnLine { border-color: var(--line-2); background: var(--field); color: var(--ink); }
 .btnLine:hover, .btnLine[aria-pressed="true"] { border-color: var(--ink); }
 

@@ -70,7 +70,7 @@ export default function CookieConsent() {
       <div className="flex flex-col shrink-0 w-[6.5rem] gap-1.5 md:flex-row md:w-auto md:items-center md:gap-3 md:mt-4">
         <button
           onClick={accept}
-          className="min-h-9 md:min-h-0 md:flex-1 px-3 md:px-4 py-1.5 md:py-2.5 bg-[#7455d1] text-white rounded-lg md:rounded-xl text-[13px] md:text-sm font-semibold hover:bg-[#6a4bc4] transition-colors"
+          className="min-h-9 md:min-h-0 md:flex-1 px-3 md:px-4 py-1.5 md:py-2.5 bg-[#0066FF] text-white rounded-lg md:rounded-xl text-[13px] md:text-sm font-semibold hover:bg-[#0052CC] transition-colors"
         >
           {t("accept")}
         </button>
