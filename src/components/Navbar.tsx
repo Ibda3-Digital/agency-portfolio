@@ -39,7 +39,7 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
           <Link href="/" className="flex items-center gap-2">
             <Image
-              src={dark ? "/Logo_horizontal.png" : "/logo_transparent.png"}
+              src={dark ? "/logo-horizontal-blue-dark.png" : "/logo-horizontal-blue-light.png"}
               alt="Ibda3 Digital"
               width={160}
               height={40}
@@ -50,7 +50,7 @@ export default function Navbar() {
             {/* Mobile: same wordmark as desktop, cropped to its content (the PNGs carry wide transparent padding). */}
             <span className="relative block h-9 w-[150px] overflow-hidden xl:hidden">
               <Image
-                src={dark ? "/Logo_horizontal.png" : "/logo_transparent.png"}
+                src={dark ? "/logo-horizontal-blue-dark.png" : "/logo-horizontal-blue-light.png"}
                 alt="Ibda3 Digital"
                 fill
                 sizes="150px"
