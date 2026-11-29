@@ -9,8 +9,8 @@
   --line-2: rgba(11, 11, 15, 0.22);
   --plate: #ecebe5;
   --err: #b42318;
-  --grad: linear-gradient(100deg, #8b6fe0 0%, #2563eb 100%);
-  --cta-grad: linear-gradient(100deg, #6a4ee0 0%, #2563eb 100%);
+  --grad: linear-gradient(100deg, #0066ff 0%, #003d99 100%);
+  --cta-grad: linear-gradient(100deg, #0066ff 0%, #003d99 100%);
   --display: "Cabinet Grotesk", var(--font-alexandria), system-ui, sans-serif;
   --body: var(--font-inter), var(--font-tajawal), system-ui, sans-serif;
   --serif: var(--font-instrument), Georgia, serif;
@@ -39,8 +39,8 @@
   --line-2: rgba(255, 255, 255, 0.2);
   --plate: #121216;
   --err: #fda29b;
-  --grad: linear-gradient(100deg, #a78bfa 0%, #60a5fa 100%);
-  --cta-grad: linear-gradient(100deg, #5b3fd6 0%, #1d4ed8 100%);
+  --grad: linear-gradient(100deg, #4d94ff 0%, #60a5fa 100%);
+  --cta-grad: linear-gradient(100deg, #0066ff 0%, #003d99 100%);
 }
 
 /* Homepage-only harmonisation of the shared chrome (Navbar, Footer, cookie banner):
@@ -84,8 +84,8 @@
 .pill { display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; font-weight: 600; white-space: nowrap; transition: transform 0.3s var(--ease), background 0.3s, color 0.3s, box-shadow 0.3s; }
 .pill:active { transform: scale(0.98); }
 .pill svg { width: 18px; height: 18px; flex: none; }
-.pillGrad { background: var(--grad); color: #fff !important; padding: 18px 28px; font-size: 16px; box-shadow: 0 12px 30px -14px rgba(91, 76, 230, 0.6); }
-.pillGrad:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -14px rgba(91, 76, 230, 0.7); }
+.pillGrad { background: var(--cta-grad); color: #fff !important; padding: 18px 28px; font-size: 16px; box-shadow: 0 12px 30px -14px rgba(0, 102, 255, 0.6); }
+.pillGrad:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -14px rgba(0, 102, 255, 0.7); }
 .pillWhite { background: #fff; color: #0b0b0f !important; padding: 20px 30px; font-size: 17px; }
 .pillWhite:hover { transform: translateY(-2px); }
 .linkU { display: inline-flex; gap: 8px; font-weight: 600; border-bottom: 2px solid var(--line-2); padding-bottom: 3px; transition: border-color 0.2s; }
@@ -121,7 +121,7 @@
 .heroAlt .linkU { align-items: center; }
 .heroAlt svg { width: 16px; height: 16px; flex: none; }
 
-/* Diagnosis card: dark charcoal/navy in both themes with a soft purple/blue glow. It redefines the
+/* Diagnosis card: dark charcoal/navy in both themes with a soft blue glow. It redefines the
    page tokens locally, so everything inside (headline, form, errors, step 2) reads light on dark. */
 .heroBody.dgCard {
   --ink: #f4f3f8;
@@ -133,18 +133,18 @@
   isolation: isolate;
   margin-top: clamp(28px, 3.6vw, 52px);
   padding: clamp(28px, 4vw, 56px);
-  border: 1px solid rgba(167, 139, 250, 0.28);
+  border: 1px solid rgba(77, 148, 255, 0.28);
   border-radius: 28px;
   background:
-    radial-gradient(70% 90% at 0% 0%, rgba(139, 111, 224, 0.30), transparent 60%),
-    radial-gradient(60% 80% at 100% 100%, rgba(37, 99, 235, 0.26), transparent 62%),
-    linear-gradient(160deg, #15131f 0%, #0c0e1a 100%);
+    radial-gradient(70% 90% at 0% 0%, rgba(0, 102, 255, 0.30), transparent 60%),
+    radial-gradient(60% 80% at 100% 100%, rgba(0, 61, 153, 0.26), transparent 62%),
+    linear-gradient(160deg, #13151f 0%, #0c0e1a 100%);
   color: var(--ink);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 40px 80px -44px rgba(40, 30, 120, 0.6);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 40px 80px -44px rgba(0, 41, 102, 0.6);
   /* Top-aligned: the headline stays put when step 2 makes the form taller. */
   align-items: start;
 }
-:global(.dark) .heroBody.dgCard { border-color: rgba(167, 139, 250, 0.34); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 0 0 1px rgba(96, 165, 250, 0.06), 0 40px 90px -40px rgba(91, 76, 230, 0.45); }
+:global(.dark) .heroBody.dgCard { border-color: rgba(77, 148, 255, 0.34); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 0 0 1px rgba(96, 165, 250, 0.06), 0 40px 90px -40px rgba(0, 102, 255, 0.45); }
 .dgCard .heroSub { color: var(--muted); }
 /* The address row becomes a soft field holding the input and the gradient button. */
 .dgCard .dgRow {
@@ -153,21 +153,21 @@
   background: rgba(255, 255, 255, 0.05);
   transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
 }
-.dgCard .dgRow:focus-within { border-color: rgba(167, 139, 250, 0.75); background: rgba(255, 255, 255, 0.07); box-shadow: 0 0 0 4px rgba(139, 111, 224, 0.22); }
+.dgCard .dgRow:focus-within { border-color: rgba(77, 148, 255, 0.75); background: rgba(255, 255, 255, 0.07); box-shadow: 0 0 0 4px rgba(0, 102, 255, 0.22); }
 .dgCard .dgRow[data-invalid] { border-color: var(--err); }
 .dgCard .dgRow[data-invalid]:focus-within { box-shadow: 0 0 0 4px rgba(255, 163, 154, 0.2); }
 .dgCard .dgUrl { padding: 12px 0; }
 .dgCard .dgUrl::placeholder { color: var(--muted); opacity: 0.75; }
-.dgCard .pillGrad { box-shadow: 0 14px 34px -12px rgba(124, 92, 250, 0.75); }
+.dgCard .pillGrad { box-shadow: 0 14px 34px -12px rgba(0, 102, 255, 0.75); }
 .dgCard .dgCtl { background: transparent; }
-.dgCard input:-webkit-autofill { -webkit-text-fill-color: var(--ink); box-shadow: 0 0 0 1000px #17152a inset; caret-color: var(--ink); }
+.dgCard input:-webkit-autofill { -webkit-text-fill-color: var(--ink); box-shadow: 0 0 0 1000px #15192a inset; caret-color: var(--ink); }
 .dgCard .heroAlt .linkU { border-color: rgba(255, 255, 255, 0.28); }
 .dgCard .heroAlt .linkU:hover { border-color: currentColor; }
-.dgCard .dgGo:focus-visible, .dgCard .dgText:focus-visible, .dgCard .linkU:focus-visible { outline: 2px solid #c4b5fd; outline-offset: 3px; }
+.dgCard .dgGo:focus-visible, .dgCard .dgText:focus-visible, .dgCard .linkU:focus-visible { outline: 2px solid #4d94ff; outline-offset: 3px; }
 /* Trust indicators */
 .dgTrust { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 18px; }
 .dgTrust li { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--ink); }
-.dgTrust svg { width: 18px; height: 18px; flex: none; padding: 3px; border-radius: 50%; color: #c4b5fd; background: rgba(139, 111, 224, 0.22); }
+.dgTrust svg { width: 18px; height: 18px; flex: none; padding: 3px; border-radius: 50%; color: #4d94ff; background: rgba(0, 102, 255, 0.22); }
 @keyframes fade { from { opacity: 0; transform: translateY(14px); } }
 .idxNum { font: 600 12.5px/1 var(--body); letter-spacing: 0.02em; font-variant-numeric: tabular-nums; color: var(--muted); }
 
@@ -320,7 +320,7 @@ textarea.dgCtl { resize: vertical; min-height: 76px; }
   border-color: var(--t-edge);
   color: var(--ink);
   padding: 28px 28px 24px;
-  box-shadow: 0 1px 0 rgba(11, 11, 15, 0.03), 0 20px 40px -28px rgba(40, 30, 120, 0.3);
+  box-shadow: 0 1px 0 rgba(11, 11, 15, 0.03), 0 20px 40px -28px rgba(0, 41, 102, 0.3);
   font-size: 15.5px;
   line-height: 1.6;
 }

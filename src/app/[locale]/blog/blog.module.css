@@ -10,7 +10,7 @@
   --line-2: rgba(11, 11, 15, 0.22);
   --plate: #ecebe5;
   --card: #fbfaf7;
-  --grad: linear-gradient(100deg, #8b6fe0 0%, #2563eb 100%);
+  --grad: linear-gradient(100deg, #0066ff 0%, #003d99 100%);
   --body: "Inter", "Tajawal", system-ui, sans-serif;
   --gut: clamp(16px, 3.6vw, 56px);
 
@@ -28,7 +28,7 @@
   --line-2: rgba(255, 255, 255, 0.2);
   --plate: #121216;
   --card: #0e0e11;
-  --grad: linear-gradient(100deg, #a78bfa 0%, #60a5fa 100%);
+  --grad: linear-gradient(100deg, #4d94ff 0%, #60a5fa 100%);
 }
 
 .root *, .root *::before, .root *::after { box-sizing: border-box; }
@@ -54,10 +54,10 @@
 
 /* ════ Blog article (blog/[slug]) — added rules only; the index rules above are unchanged ════ */
 .root {
-  --cta-grad: linear-gradient(100deg, #6a4ee0 0%, #2563eb 100%);
+  --cta-grad: linear-gradient(100deg, #0066ff 0%, #003d99 100%);
   --display: "Cabinet Grotesk", var(--font-alexandria), system-ui, sans-serif;
 }
-:global(.dark) .root { --cta-grad: linear-gradient(100deg, #5b3fd6 0%, #1d4ed8 100%); }
+:global(.dark) .root { --cta-grad: linear-gradient(100deg, #0066ff 0%, #003d99 100%); }
 
 /* Label row: back link (start) and category (end), as quiet labels */
 .articleTop { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 20px; }

@@ -60,7 +60,7 @@ export default function Footer() {
       <div className={s.wrap}>
         <div className={s.cols}>
           <div className={s.brand}>
-            <Image src="/logo_ibda3.png" alt="Ibda3 Digital" width={44} height={44} />
+            <Image src="/logo-ibda3-blue.png" alt="Ibda3 Digital" width={44} height={44} />
             <p>{t("description")}</p>
             <span className={s.city}>{contact("info_address")}</span>
           </div>

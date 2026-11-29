@@ -39,7 +39,7 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
           <Link href="/" className="flex items-center gap-2">
             <Image
-              src={dark ? "/Logo_horizontal.png" : "/logo_transparent.png"}
+              src={dark ? "/logo-horizontal-blue-dark.png" : "/logo-horizontal-blue-light.png"}
               alt="Ibda3 Digital"
               width={160}
               height={40}
@@ -50,7 +50,7 @@ export default function Navbar() {
             {/* Mobile: same wordmark as desktop, cropped to its content (the PNGs carry wide transparent padding). */}
             <span className="relative block h-9 w-[150px] overflow-hidden xl:hidden">
               <Image
-                src={dark ? "/Logo_horizontal.png" : "/logo_transparent.png"}
+                src={dark ? "/logo-horizontal-blue-dark.png" : "/logo-horizontal-blue-light.png"}
                 alt="Ibda3 Digital"
                 fill
                 sizes="150px"
@@ -67,8 +67,8 @@ export default function Navbar() {
                 href={link.href}
                 className={`px-3 py-2 rounded-lg text-sm whitespace-nowrap transition-colors ${
                   pathname === link.href
-                    ? "text-[#7455d1] dark:text-primary font-medium"
-                    : "text-text-muted hover:text-[#7455d1] dark:hover:text-primary"
+                    ? "text-[#0066FF] dark:text-primary font-medium"
+                    : "text-text-muted hover:text-[#0066FF] dark:hover:text-primary"
                 }`}
               >
                 {link.label}
@@ -78,7 +78,7 @@ export default function Navbar() {
             <ThemeToggle />
             <Link
               href="/contact"
-              className="ml-3 px-5 py-2 whitespace-nowrap bg-[#7455d1] text-white rounded-lg text-sm font-semibold hover:bg-[#6a4bc4] transition-colors active:scale-95"
+              className="ml-3 px-5 py-2 whitespace-nowrap bg-[#0066FF] text-white rounded-lg text-sm font-semibold hover:bg-[#0052CC] transition-colors active:scale-95"
             >
               {t("cta")}
             </Link>
@@ -117,8 +117,8 @@ export default function Navbar() {
                     onClick={() => setOpen(false)}
                     className={`block px-3 py-2 rounded-lg text-sm ${
                       pathname === link.href
-                        ? "text-[#7455d1] dark:text-primary font-medium"
-                        : "text-text-muted hover:text-[#7455d1] dark:hover:text-primary"
+                        ? "text-[#0066FF] dark:text-primary font-medium"
+                        : "text-text-muted hover:text-[#0066FF] dark:hover:text-primary"
                     }`}
                   >
                     {link.label}
@@ -132,7 +132,7 @@ export default function Navbar() {
               <Link
                 href="/contact"
                 onClick={() => setOpen(false)}
-                className="block mt-2 px-4 py-2 bg-[#7455d1] text-white rounded-lg text-sm font-semibold text-center hover:bg-[#6a4bc4] transition-colors"
+                className="block mt-2 px-4 py-2 bg-[#0066FF] text-white rounded-lg text-sm font-semibold text-center hover:bg-[#0052CC] transition-colors"
               >
                 {t("cta")}
               </Link>
