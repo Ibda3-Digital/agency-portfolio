@@ -4,6 +4,7 @@ import { preconnect } from "react-dom";
 import { getLocale } from "next-intl/server";
 import { Inter, Instrument_Serif, JetBrains_Mono, Plus_Jakarta_Sans, Noto_Kufi_Arabic } from "next/font/google";
 import { SpeedInsights } from '@vercel/speed-insights/next';
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
 
@@ -76,6 +77,7 @@ export default async function RootLayout({
           {`(function(){try{var t=localStorage.getItem('theme');if(t==='dark')document.documentElement.classList.add('dark')}catch(e){}})();`}
         </Script>
         {children}
+        <Analytics />
         {/* Google Analytics is opt-in: it loads only after the visitor accepts (stored
             "cookie-consent" === "accepted"). Without that choice, leftover GA cookies from
             earlier visits are removed. CookieConsent calls __ibda3Analytics.load() on Accept. */}
