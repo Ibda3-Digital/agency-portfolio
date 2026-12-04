@@ -50,6 +50,9 @@ export const metadata: Metadata = {
   title: "Ibda3 Digital — Agence Web Marrakech",
   description:
     "Ibda3 Digital — Agence web à Marrakech. Création de sites web, applications mobiles et solutions e-commerce sur mesure.",
+  verification: {
+    other: { "msvalidate.01": "478989004B8ADF32EFBA0E2DFED15173" },
+  },
 };
 
 export default async function RootLayout({
