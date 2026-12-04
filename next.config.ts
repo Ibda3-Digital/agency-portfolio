@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { DETAIL_PAGE_IDS } from "./src/lib/services-catalog";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -21,6 +22,17 @@ const nextConfig: NextConfig = {
     return [
       { source: "/admin/:path*", headers: noindex },
       { source: "/sign/:path*", headers: noindex },
+    ];
+  },
+  // Unprefixed public pages → French with a permanent 308, so Google keeps the /fr URL as canonical.
+  // Only known page paths: "/" keeps the middleware's language detection, anything else falls through to it.
+  async redirects() {
+    const pages = ["/services", "/portfolio", "/blog", "/about", "/contact", "/privacy"];
+    return [
+      ...pages.map((source) => ({ source, destination: `/fr${source}`, permanent: true })),
+      { source: `/services/:slug(${DETAIL_PAGE_IDS.join("|")})`, destination: "/fr/services/:slug", permanent: true },
+      { source: "/portfolio/:slug([a-z0-9-]+)", destination: "/fr/portfolio/:slug", permanent: true },
+      { source: "/blog/:slug([a-z0-9-]+)", destination: "/fr/blog/:slug", permanent: true },
     ];
   },
 };
