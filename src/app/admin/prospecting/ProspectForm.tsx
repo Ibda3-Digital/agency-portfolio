@@ -47,6 +47,27 @@ export default function ProspectForm({ mode, initial }: { mode: "create" | "edit
   const [instagram, setInstagram] = useState(initial?.instagram ?? "");
   const [hasWebsite, setHasWebsite] = useState(initial?.hasWebsite ?? false);
   const [priority, setPriority] = useState(initial?.priority ?? 2);
+  // V2 lead creation: extra details captured only when creating.
+  const [source, setSource] = useState("INSTAGRAM");
+  const [website, setWebsite] = useState("");
+  const [email, setEmail] = useState("");
+  const [problem, setProblem] = useState("");
+  const [notes, setNotes] = useState("");
+  const [dupes, setDupes] = useState<{ id: string; name: string; status: string }[]>([]);
+
+  // Live duplicate warning (create only): same phone, Instagram handle or a similar name.
+  useEffect(() => {
+    if (mode !== "create") return;
+    const q = new URLSearchParams({ name: name.trim(), phone: phone.trim(), instagram: instagram.trim() });
+    const nothingToCheck = name.trim().length < 3 && phone.replace(/\D/g, "").length < 6 && instagram.trim().length < 2;
+    const t = setTimeout(() => {
+      if (nothingToCheck) { setDupes([]); return; }
+      fetch(`/api/admin/duplicates?${q}`).then((r) => (r.ok ? r.json() : { duplicates: [] }))
+        .then((d: { duplicates?: { id: string; name: string; status: string }[] }) => setDupes(d.duplicates ?? []))
+        .catch(() => setDupes([]));
+    }, 350);
+    return () => clearTimeout(t);
+  }, [mode, name, phone, instagram]);
 
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -65,18 +86,20 @@ export default function ProspectForm({ mode, initial }: { mode: "create" | "edit
   const markDirty = () => { if (!dirty) setDirty(true); };
 
   const nameInvalid = !name.trim() && !!error;
-  const phoneInvalid = !phone.trim() && !!error;
+  const phoneInvalid = !phone.trim() && !instagram.trim() && !!error;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim() || !phone.trim()) {
-      setError("Name and phone are required.");
+    if (!name.trim() || (!phone.trim() && !instagram.trim())) {
+      setError("A name and a phone number or Instagram handle are required.");
       return;
     }
     setSaving(true);
     setError("");
 
-    const body = { name, phone, sector, neighborhood, instagram, hasWebsite, priority };
+    const body = mode === "create"
+      ? { name, phone, sector, neighborhood, instagram, hasWebsite, priority, source, website, email }
+      : { name, phone, sector, neighborhood, instagram, hasWebsite, priority };
     const url = mode === "create" ? "/api/admin/prospecting" : `/api/admin/prospecting/${initial?.id}`;
     const method = mode === "create" ? "POST" : "PUT";
 
@@ -88,6 +111,18 @@ export default function ProspectForm({ mode, initial }: { mode: "create" | "edit
       });
       if (res.ok) {
         setDirty(false);
+        if (mode === "create") {
+          const created = await res.json().catch(() => null) as { id?: string } | null;
+          // Observed problem and conversation notes are kept as notes on the new prospect.
+          const toSave = [problem.trim() && `Observed problem: ${problem.trim()}`, notes.trim() && `Conversation notes: ${notes.trim()}`].filter(Boolean) as string[];
+          if (created?.id) {
+            for (const content of toSave) {
+              await fetch(`/api/admin/prospecting/${created.id}/notes`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content }) }).catch(() => null);
+            }
+            router.push(`/admin/prospecting/${created.id}`);
+            return;
+          }
+        }
         router.push("/admin/prospecting");
       } else {
         const data = await res.json().catch(() => ({}));
@@ -124,6 +159,13 @@ export default function ProspectForm({ mode, initial }: { mode: "create" | "edit
     >
       <FormGrid layout="split-70-30">
         <FormGridMain>
+          {mode === "create" && dupes.length > 0 && (
+            <div role="status" className="rounded-xl border border-[var(--os-warning-border)] bg-[var(--os-warning-bg)] px-4 py-3 text-[13px] text-[var(--os-warning-fg)]">
+              Possible duplicate: {dupes.slice(0, 3).map((d, i) => (
+                <span key={d.id}>{i > 0 && ", "}<a href={`/admin/prospecting/${d.id}`} className="font-semibold underline">{d.name}</a> ({d.status})</span>
+              ))}. Open it instead of adding a second lead.
+            </div>
+          )}
           <FormCard
             title="Identity"
             subtitle="Who is this prospect and where are they based?"
@@ -140,9 +182,8 @@ export default function ProspectForm({ mode, initial }: { mode: "create" | "edit
                   />
                 </Field>
                 <Field
-                  label="Phone"
-                  required
-                  hint={whatsappPreview || "Used to build the WhatsApp link."}
+                  label="Phone / WhatsApp"
+                  hint={whatsappPreview || "Phone or Instagram is required. Used to build the WhatsApp link."}
                   error={phoneInvalid ? "Required" : undefined}
                 >
                   <Input
@@ -185,6 +226,16 @@ export default function ProspectForm({ mode, initial }: { mode: "create" | "edit
                   placeholder="@drhindnadim"
                 />
               </Field>
+              {mode === "create" && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <Field label="Website" hint="Leave empty if they have none.">
+                    <Input value={website} onChange={(e) => { setWebsite(e.target.value); markDirty(); }} placeholder="theirsite.ma" />
+                  </Field>
+                  <Field label="Email">
+                    <Input type="email" value={email} onChange={(e) => { setEmail(e.target.value); markDirty(); }} placeholder="name@business.ma" />
+                  </Field>
+                </div>
+              )}
               <div className="rounded-xl border border-[var(--os-control-border)] bg-[var(--os-control-hover)] p-4">
                 <Toggle
                   checked={hasWebsite}
@@ -195,6 +246,30 @@ export default function ProspectForm({ mode, initial }: { mode: "create" | "edit
               </div>
             </div>
           </FormCard>
+
+          {mode === "create" && (
+            <FormCard title="First conversation" subtitle="Saved as notes on the new lead." icon={<MessageCircle className="w-4 h-4" />}>
+              <div className="space-y-5">
+                <Field label="Found via">
+                  <Select value={source} onChange={(e) => { setSource(e.target.value); markDirty(); }}>
+                    <option value="INSTAGRAM">Instagram</option>
+                    <option value="WEBSITE">Website</option>
+                    <option value="REFERRAL">Referral</option>
+                    <option value="WALK_IN">Walk-in</option>
+                    <option value="MANUAL">Other</option>
+                  </Select>
+                </Field>
+                <Field label="Observed problem" hint="What you noticed: no website, broken booking, slow site, orders only by DM…">
+                  <textarea value={problem} onChange={(e) => { setProblem(e.target.value); markDirty(); }} rows={3}
+                    className="w-full rounded-lg border border-[var(--os-control-border)] bg-[var(--os-control-bg)] px-3 py-2 text-[14px] text-[var(--os-text)]" />
+                </Field>
+                <Field label="Conversation notes" hint="What was said so far, and who you spoke to.">
+                  <textarea value={notes} onChange={(e) => { setNotes(e.target.value); markDirty(); }} rows={3}
+                    className="w-full rounded-lg border border-[var(--os-control-border)] bg-[var(--os-control-bg)] px-3 py-2 text-[14px] text-[var(--os-text)]" />
+                </Field>
+              </div>
+            </FormCard>
+          )}
         </FormGridMain>
 
         <FormGridAside>

@@ -28,7 +28,8 @@ export async function GET(req: Request) {
 
 const createSchema = z.object({
   name: z.string().min(1),
-  phone: z.string().min(1),
+  // A phone or an Instagram handle is needed to contact the lead; either one is enough.
+  phone: z.string().optional().default(""),
   whatsappLink: z.string().optional(),
   sector: z.string().min(1),
   neighborhood: z.string().optional().default(""),
@@ -37,6 +38,10 @@ const createSchema = z.object({
   priority: z.number().int().min(1).max(3).optional().default(2),
   status: z.string().optional().default("A_ENVOYER"),
   ownerUserId: z.string().optional(),
+  website: z.string().max(300).optional().default(""),
+  email: z.union([z.literal(""), z.string().email().max(200)]).optional().default(""),
+  /** How a manually added lead was found. Imports and discovery set their own values. */
+  source: z.enum(["MANUAL", "INSTAGRAM", "WEBSITE", "REFERRAL", "WALK_IN"]).optional(),
 });
 
 export async function POST(req: Request) {
@@ -50,6 +55,9 @@ export async function POST(req: Request) {
     const flat = parsed.error.flatten();
     const errors = Object.entries(flat.fieldErrors).map(([k, v]) => `${k}: ${v?.join(", ")}`);
     return NextResponse.json({ error: errors.join("; ") }, { status: 400 });
+  }
+  if (!parsed.data.phone.trim() && !parsed.data.instagram.trim()) {
+    return NextResponse.json({ error: "Add a phone number or an Instagram handle." }, { status: 400 });
   }
 
   // Check for duplicate by phone number or Instagram handle

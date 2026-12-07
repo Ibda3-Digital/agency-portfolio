@@ -154,7 +154,8 @@ export async function findDuplicateProspect(phone: string, instagram?: string) {
   // Match on Instagram handle (case-insensitive, strip leading @)
   if (instagram && instagram.trim().length >= 2) {
     const handle = instagram.replace(/^@/, "").trim();
-    conditions.push({ instagram: { equals: handle, mode: "insensitive" } });
+    // Handles are stored as typed, with or without "@": match both.
+    conditions.push({ instagram: { equals: handle, mode: "insensitive" } }, { instagram: { equals: `@${handle}`, mode: "insensitive" } });
   }
 
   if (conditions.length === 0) return null;
@@ -177,6 +178,9 @@ export async function createProspect(data: {
   status?: string;
   sentAt?: Date | null;
   ownerUserId?: string;
+  website?: string;
+  email?: string;
+  source?: string;
 }) {
   // Never derive WhatsApp from the phone. Only an explicitly supplied link is
   // stored, and it stays UNVERIFIED (schema default) until manually confirmed.
@@ -189,11 +193,14 @@ export async function createProspect(data: {
       sector: data.sector,
       neighborhood: data.neighborhood ?? "",
       instagram: data.instagram ?? "",
-      hasWebsite: data.hasWebsite ?? false,
+      hasWebsite: (data.hasWebsite ?? false) || !!data.website?.trim(),
       priority: data.priority ?? 2,
       status: data.status ?? "A_ENVOYER",
       sentAt: data.sentAt ?? null,
       ownerUserId: data.ownerUserId ?? null,
+      website: data.website ?? "",
+      email: data.email ?? "",
+      ...(data.source ? { source: data.source } : {}),
     },
   });
 }
