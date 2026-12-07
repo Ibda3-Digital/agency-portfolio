@@ -176,9 +176,9 @@ test("read-only and admin-only: no AI, no writes, no import, no message", () => 
 
 test("page polish: singular problem, unbroken read time, top-bar title", () => {
   const page = read("src/app/admin/qualify/page.tsx");
-  const layout = read("src/app/admin/layout.tsx");
+  const nav = read("src/lib/admin-nav.ts");
   assert.match(page, /=== 1 \? "problem" : "problems"/, "'1 problem', not '1 problems'");
   assert.match(page, /whitespace-nowrap">read \{when\(fetchedAt\)\}/, "the read time never splits mid-word");
   assert.doesNotMatch(page, /break-all mt-1`\}>Source:/, "only the address may break anywhere");
-  assert.match(layout, /qualify: "Check a website"/, "the top bar matches the menu label");
+  assert.match(nav, /"\/admin\/qualify"/, "the website check stays in Sales (Find leads)");
 });

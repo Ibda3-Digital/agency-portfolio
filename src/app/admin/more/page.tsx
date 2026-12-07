@@ -17,7 +17,7 @@ export default function MorePage() {
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title="More" />
+      <PageHeader title="Tools" subtitle="Everything kept from the old admin that is not needed every day. Also reachable from search." />
       <div className="grid sm:grid-cols-2 gap-x-8 gap-y-6">
         {MORE_GROUPS.map((group) => (
           <section key={group.label}>

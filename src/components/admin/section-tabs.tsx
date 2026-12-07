@@ -11,7 +11,7 @@ export function SectionTabs({ pathname, search = "" }: { pathname: string; searc
   const section = sectionForPath(pathname, search);
 
   return (
-    <nav aria-label={section.label} className="flex gap-1 mb-5 overflow-x-auto scrollbar-none border-b border-[var(--os-border)]">
+    <nav aria-label={section.label} className="flex gap-[22px] mb-5 overflow-x-auto scrollbar-none border-b border-[var(--os-border)]">
       {section.tabs.map((tab) => {
         const active = tab.href === current.href;
         return (
@@ -20,9 +20,9 @@ export function SectionTabs({ pathname, search = "" }: { pathname: string; searc
             href={tab.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "px-3 py-2.5 -mb-px text-[13px] font-medium whitespace-nowrap border-b-2 transition-colors",
+              "py-2.5 -mb-px text-[14px] font-medium whitespace-nowrap border-b-2 transition-colors",
               active
-                ? "border-[var(--os-purple)] text-[var(--os-purple)]"
+                ? "border-[var(--os-text)] text-[var(--os-text)]"
                 : "border-transparent text-[var(--os-text-muted)] hover:text-[var(--os-text)]"
             )}
           >

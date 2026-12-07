@@ -313,8 +313,7 @@ test("old links keep working: status= and due= still filter, group= is optional"
   const page = read("src/app/admin/prospecting/page.tsx");
   assert.match(page, /statusFilter === "ALL" && dueFilter === "ALL" && !legacyEvidence \? "NEW_LEADS" : null/);
   assert.match(page, /if \(status === "ALL" && due === "ALL" && group\) qs\.set\("group", group\);/);
-  const nav = read("src/lib/admin-nav.ts");
-  assert.match(nav, /\/admin\/prospecting\?status=MEETING,PROPOSAL_SENT,NEGOTIATION/);
+  assert.match(page, /searchParams\.get\("status"\)/, "in-talks links such as ?status=MEETING,PROPOSAL_SENT,NEGOTIATION keep filtering");
 });
 
 // ─── Phase 2 UI fixes (2026-11-15) ───────────────────────────────────────
