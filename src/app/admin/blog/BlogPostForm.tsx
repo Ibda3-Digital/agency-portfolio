@@ -114,7 +114,7 @@ export default function BlogPostForm({ mode, initial }: BlogPostFormProps) {
     }
   }
 
-  const inputClass = "w-full px-3 py-2.5 rounded-xl border border-[var(--os-border)] bg-[var(--os-surface)] text-[#0F172A] os-dark:text-[var(--os-text)] text-sm placeholder:text-[#94A3B8] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:ring-2 focus:ring-[#8B00FF]/20 focus:border-[#8B00FF]/40 transition-all";
+  const inputClass = "w-full px-3 py-2.5 rounded-xl border border-[var(--os-border)] bg-[var(--os-surface)] text-[#0F172A] os-dark:text-[var(--os-text)] text-sm placeholder:text-[#94A3B8] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:ring-2 focus:ring-[#0077B3]/20 focus:border-[#0077B3]/40 transition-all";
   const labelClass = "block text-[12px] font-semibold text-[#475569] os-dark:text-[var(--os-text)] uppercase tracking-wider mb-1.5";
 
   return (

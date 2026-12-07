@@ -271,7 +271,7 @@ export default function ActivityPage() {
     return (
       <div className="flex items-center justify-center h-[60vh]">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-[3px] border-purple-200 os-dark:border-purple-500/30 border-t-[#8B00FF] rounded-full animate-spin" />
+          <div className="w-8 h-8 border-[3px] border-purple-200 os-dark:border-purple-500/30 border-t-[#0077B3] rounded-full animate-spin" />
           <p className="text-[13px] text-[#64748B] os-dark:text-[var(--os-text-soft)] font-medium">Loading activity...</p>
         </div>
       </div>
@@ -348,7 +348,7 @@ export default function ActivityPage() {
         <GlassCard padding="lg">
           <div className="flex items-center gap-2 mb-5">
             <div className="flex items-center justify-center w-8 h-8 rounded-xl bg-[var(--os-hover)] border border-[var(--os-border)]">
-              <Trophy size={16} className="text-[#8B00FF] os-dark:text-[var(--os-purple)]" />
+              <Trophy size={16} className="text-[#0077B3] os-dark:text-[var(--os-purple)]" />
             </div>
             <h3 className="text-[15px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)]">Team Leaderboard</h3>
           </div>
@@ -459,7 +459,7 @@ export default function ActivityPage() {
                               {ACTION_LABELS[a.actionType] ?? a.actionType}{" "}
                               <Link
                                 href={`/admin/prospecting/${a.prospect.id}`}
-                                className="font-semibold text-[#8B00FF] os-dark:text-[var(--os-purple)] hover:text-[#7600D6] os-dark:hover:text-purple-300 transition-colors"
+                                className="font-semibold text-[#0077B3] os-dark:text-[var(--os-purple)] hover:text-[#006699] os-dark:hover:text-purple-300 transition-colors"
                               >
                                 {a.prospect.name}
                               </Link>

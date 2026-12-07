@@ -271,7 +271,7 @@ export function DocumentForm({ document: doc, clients, projects, onClose, onSave
               className={cn(
                 "flex flex-col items-center justify-center gap-2 px-4 py-7 rounded-xl border-2 border-dashed cursor-pointer transition-colors",
                 dragging
-                  ? "border-[#8B00FF] bg-purple-50 os-dark:bg-purple-500/10"
+                  ? "border-[#0077B3] bg-purple-50 os-dark:bg-purple-500/10"
                   : fileError
                     ? "border-red-300 os-dark:border-red-500/30 bg-red-50/40 os-dark:bg-red-500/10"
                     : "border-[#E2E8F0] os-dark:border-[var(--os-border)] bg-[#F8FAFC] os-dark:bg-[var(--os-surface-2)] hover:border-[#CBD5E1] os-dark:hover:border-[var(--os-border)]",
@@ -287,7 +287,7 @@ export function DocumentForm({ document: doc, clients, projects, onClose, onSave
                 <>
                   <Upload className="w-6 h-6 text-[#94A3B8] os-dark:text-[var(--os-text-soft)]" />
                   <p className="text-[13px] text-[#475569] os-dark:text-[var(--os-text)]">
-                    Drop a PDF here, or <span className="text-[#8B00FF] os-dark:text-[var(--os-purple)] font-medium">browse</span>
+                    Drop a PDF here, or <span className="text-[#0077B3] os-dark:text-[var(--os-purple)] font-medium">browse</span>
                   </p>
                   <p className="text-[11px] text-[#94A3B8] os-dark:text-[var(--os-text-soft)]">PDF only · max {MAX_FILE_LABEL}</p>
                 </>

@@ -215,7 +215,7 @@ export default function MeetingsPage() {
               action={
                 <button
                   onClick={() => setModal(true)}
-                  className="inline-flex items-center gap-1.5 h-10 px-4 bg-[#8B00FF] hover:bg-[#7A00E0] text-white rounded-lg text-[13px] font-semibold"
+                  className="inline-flex items-center gap-1.5 h-10 px-4 bg-[#0077B3] hover:bg-[#7A00E0] text-white rounded-lg text-[13px] font-semibold"
                 >
                   <Plus className="w-4 h-4" /> New meeting
                 </button>

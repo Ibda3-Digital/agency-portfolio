@@ -494,7 +494,7 @@ export default function DocumentsPage() {
                           className="text-left group"
                           title="Preview PDF"
                         >
-                          <span className="block text-[13px] font-medium text-[#0F172A] os-dark:text-[var(--os-text)] group-hover:text-[#8B00FF] os-dark:group-hover:text-[var(--os-purple)] transition-colors">
+                          <span className="block text-[13px] font-medium text-[#0F172A] os-dark:text-[var(--os-text)] group-hover:text-[#0077B3] os-dark:group-hover:text-[var(--os-purple)] transition-colors">
                             {doc.title}
                           </span>
                           <span className="block text-[11px] text-[#94A3B8] os-dark:text-[var(--os-text-soft)]">
@@ -507,7 +507,7 @@ export default function DocumentsPage() {
                           {doc.client ? (
                             <Link
                               href={`/admin/clients/${doc.client.id}`}
-                              className="inline-flex items-center gap-1 text-[12px] text-[#8B00FF] os-dark:text-[var(--os-purple)] hover:underline"
+                              className="inline-flex items-center gap-1 text-[12px] text-[#0077B3] os-dark:text-[var(--os-purple)] hover:underline"
                             >
                               <Building2 className="w-3 h-3" />
                               {doc.client.companyName}
@@ -520,7 +520,7 @@ export default function DocumentsPage() {
                           {doc.project ? (
                             <Link
                               href="/admin/pipeline"
-                              className="inline-flex items-center gap-1 text-[11px] text-[#64748B] os-dark:text-[var(--os-text-soft)] hover:text-[#8B00FF] os-dark:hover:text-[var(--os-purple)]"
+                              className="inline-flex items-center gap-1 text-[11px] text-[#64748B] os-dark:text-[var(--os-text-soft)] hover:text-[#0077B3] os-dark:hover:text-[var(--os-purple)]"
                             >
                               <FolderKanban className="w-3 h-3" />
                               {doc.project.name}
@@ -633,13 +633,13 @@ function RowActions({
     "p-1.5 rounded-lg text-[#475569] os-dark:text-[var(--os-text)] transition-colors disabled:opacity-40 disabled:cursor-not-allowed";
   return (
     <div className="flex items-center gap-0.5">
-      <button onClick={onPreview} className={cn(iconCls, "hover:text-[#8B00FF] os-dark:hover:text-[var(--os-purple)] hover:bg-purple-50 os-dark:hover:bg-purple-500/10")} title="Preview">
+      <button onClick={onPreview} className={cn(iconCls, "hover:text-[#0077B3] os-dark:hover:text-[var(--os-purple)] hover:bg-purple-50 os-dark:hover:bg-purple-500/10")} title="Preview">
         <Eye className="w-3.5 h-3.5" />
       </button>
-      <button onClick={onDownload} disabled={busy} className={cn(iconCls, "hover:text-[#8B00FF] os-dark:hover:text-[var(--os-purple)] hover:bg-purple-50 os-dark:hover:bg-purple-500/10")} title="Download">
+      <button onClick={onDownload} disabled={busy} className={cn(iconCls, "hover:text-[#0077B3] os-dark:hover:text-[var(--os-purple)] hover:bg-purple-50 os-dark:hover:bg-purple-500/10")} title="Download">
         {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
       </button>
-      <button onClick={onEdit} className={cn(iconCls, "hover:text-[#8B00FF] os-dark:hover:text-[var(--os-purple)] hover:bg-purple-50 os-dark:hover:bg-purple-500/10")} title="Edit">
+      <button onClick={onEdit} className={cn(iconCls, "hover:text-[#0077B3] os-dark:hover:text-[var(--os-purple)] hover:bg-purple-50 os-dark:hover:bg-purple-500/10")} title="Edit">
         <Pencil className="w-3.5 h-3.5" />
       </button>
       <button

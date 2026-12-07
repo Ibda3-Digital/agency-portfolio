@@ -393,7 +393,7 @@ export default function ContentPlannerPage() {
                   )}
                 >
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-[11px] font-semibold text-[#7C3AED] os-dark:text-[var(--os-purple)]">Day {i + 1}</span>
+                    <span className="text-[11px] font-semibold text-[#006699] os-dark:text-[var(--os-purple)]">Day {i + 1}</span>
                     <span className="text-[11px] text-[var(--os-text-muted)]">{formatDay(day)}</span>
                   </div>
                   <div className="space-y-1 flex-1">
@@ -401,7 +401,7 @@ export default function ContentPlannerPage() {
                   </div>
                   <button
                     onClick={() => openNew(day)}
-                    className="mt-1 self-start inline-flex items-center gap-1 text-[11px] text-[#94A3B8] os-dark:text-[var(--os-text-soft)] hover:text-[#7C3AED] os-dark:hover:text-[var(--os-purple)]"
+                    className="mt-1 self-start inline-flex items-center gap-1 text-[11px] text-[#94A3B8] os-dark:text-[var(--os-text-soft)] hover:text-[#006699] os-dark:hover:text-[var(--os-purple)]"
                     aria-label={`Add a post on ${formatDay(day)}`}
                   >
                     <Plus className="w-3 h-3" /> Add
@@ -443,7 +443,7 @@ export default function ContentPlannerPage() {
                 <span className="inline-flex items-center gap-1.5 text-[12px] text-[#475569] os-dark:text-[var(--os-text)] w-24 shrink-0">
                   <Icon className="w-4 h-4" /> {CONTENT_FORMAT_LABELS[p.format]}
                 </span>
-                <button onClick={() => openEdit(p)} className="text-[13px] font-medium text-[var(--os-text)] hover:text-[#7C3AED] os-dark:hover:text-[var(--os-purple)] text-left truncate min-w-0 flex-1 order-first basis-full sm:order-none sm:basis-0">
+                <button onClick={() => openEdit(p)} className="text-[13px] font-medium text-[var(--os-text)] hover:text-[#006699] os-dark:hover:text-[var(--os-purple)] text-left truncate min-w-0 flex-1 order-first basis-full sm:order-none sm:basis-0">
                   {p.title}
                 </button>
                 {p.nextAction && p.status !== "PUBLISHED" && (

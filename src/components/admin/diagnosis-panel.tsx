@@ -279,7 +279,7 @@ export function DiagnosisPanel({ leadId, email, phone, fullName, onSent }: {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => { setConfirming(true); setConfirmError(null); }}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#8B00FF] px-3 py-2 text-[13px] font-semibold text-white hover:opacity-90"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#0077B3] px-3 py-2 text-[13px] font-semibold text-white hover:opacity-90"
                     >
                       <ExternalLink className="w-4 h-4" /> Open {channelLabel}
                     </a>

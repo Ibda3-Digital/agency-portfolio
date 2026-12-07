@@ -23,7 +23,7 @@ export const MUTED: RGB = [75, 85, 99];          // #4B5563
 export const SUBTLE: RGB = [156, 163, 175];      // #9CA3AF
 export const BORDER: RGB = [229, 231, 235];      // #E5E7EB
 export const BORDER_SOFT: RGB = [243, 244, 246]; // #F3F4F6
-export const ACCENT: RGB = [139, 0, 255];        // #8B00FF
+export const ACCENT: RGB = [0, 119, 179];        // #0077B3 (Ibda3 blue, text-safe on white)
 
 // --- Brand ---
 export const BRAND = {

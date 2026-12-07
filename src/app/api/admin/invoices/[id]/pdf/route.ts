@@ -33,7 +33,7 @@ const MUTED: RGB = [75, 85, 99];         // #4B5563
 const SUBTLE: RGB = [156, 163, 175];     // #9CA3AF
 const BORDER: RGB = [229, 231, 235];     // #E5E7EB
 const BORDER_SOFT: RGB = [243, 244, 246]; // #F3F4F6
-const ACCENT: RGB = [139, 0, 255];       // #8B00FF
+const ACCENT: RGB = [0, 119, 179];       // #0077B3 (Ibda3 blue, text-safe on white)
 
 // --- Status pill palette ---
 const STATUS_PALETTE: Record<string, { bg: RGB; fg: RGB }> = {

@@ -267,7 +267,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
     return (
       <div key={entityType}>
         <div className="flex items-center gap-2 px-4 py-2">
-          <Icon className="w-3.5 h-3.5 text-[#8B00FF] os-dark:text-[var(--os-purple)]" />
+          <Icon className="w-3.5 h-3.5 text-[#0077B3] os-dark:text-[var(--os-purple)]" />
           <span className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] os-dark:text-[var(--os-text-soft)]">
             {meta.label}
           </span>
@@ -316,7 +316,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
               </div>
               <ArrowRight className={cn(
                 "w-4 h-4 shrink-0 transition-colors",
-                isSelected ? "text-[#8B00FF] os-dark:text-[var(--os-purple)]" : "text-[#CBD5E1] os-dark:text-[var(--os-text-faint)]"
+                isSelected ? "text-[#0077B3] os-dark:text-[var(--os-purple)]" : "text-[#CBD5E1] os-dark:text-[var(--os-text-faint)]"
               )} />
             </button>
           );
@@ -329,7 +329,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
     return (
       <div className="py-2">
         <div className="flex items-center gap-2 px-4 py-2">
-          <LayoutDashboard className="w-3.5 h-3.5 text-[#8B00FF] os-dark:text-[var(--os-purple)]" />
+          <LayoutDashboard className="w-3.5 h-3.5 text-[#0077B3] os-dark:text-[var(--os-purple)]" />
           <span className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] os-dark:text-[var(--os-text-soft)]">
             Quick Actions
           </span>
@@ -365,7 +365,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
               </div>
               <ArrowRight className={cn(
                 "w-4 h-4 shrink-0 transition-colors",
-                isSelected ? "text-[#8B00FF] os-dark:text-[var(--os-purple)]" : "text-[#CBD5E1] os-dark:text-[var(--os-text-faint)]"
+                isSelected ? "text-[#0077B3] os-dark:text-[var(--os-purple)]" : "text-[#CBD5E1] os-dark:text-[var(--os-text-faint)]"
               )} />
             </button>
           );
@@ -452,7 +452,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                 {/* Loading */}
                 {loading && (
                   <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-5 h-5 text-[#8B00FF] os-dark:text-[var(--os-purple)] animate-spin" />
+                    <Loader2 className="w-5 h-5 text-[#0077B3] os-dark:text-[var(--os-purple)] animate-spin" />
                   </div>
                 )}
 

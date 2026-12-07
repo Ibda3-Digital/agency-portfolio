@@ -106,7 +106,7 @@ export function DashboardTab() {
         <button
           onClick={recomputeScores}
           disabled={recomputing}
-          className="inline-flex items-center gap-1.5 text-[#8B00FF] os-dark:text-[var(--os-purple)] hover:text-[#7C3AED] os-dark:hover:text-[var(--os-purple)] disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 text-[#0077B3] os-dark:text-[var(--os-purple)] hover:text-[#006699] os-dark:hover:text-[var(--os-purple)] disabled:opacity-50"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${recomputing ? "animate-spin" : ""}`} />
           {recomputing ? "Scoring..." : "Recompute prospect scores"}
@@ -153,9 +153,9 @@ export function DashboardTab() {
             <Trophy className="w-5 h-5 text-[var(--os-primary-fg)]" />
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-[11px] uppercase tracking-wider text-[#8B00FF] os-dark:text-[var(--os-purple)] font-bold mb-0.5">Winning insight</div>
+            <div className="text-[11px] uppercase tracking-wider text-[#0077B3] os-dark:text-[var(--os-purple)] font-bold mb-0.5">Winning insight</div>
             <div className="text-[14px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)]">{data.winningInsight.label}</div>
-            <div className="text-[13px] text-[#8B00FF] os-dark:text-[var(--os-purple)] font-medium">{data.winningInsight.value} <span className="text-[#64748B] os-dark:text-[var(--os-text-soft)] font-normal">· {data.winningInsight.meta}</span></div>
+            <div className="text-[13px] text-[#0077B3] os-dark:text-[var(--os-purple)] font-medium">{data.winningInsight.value} <span className="text-[#64748B] os-dark:text-[var(--os-text-soft)] font-normal">· {data.winningInsight.meta}</span></div>
           </div>
         </div>
       )}
@@ -224,7 +224,7 @@ export function DashboardTab() {
                     </td>
                     <td className="px-4 py-3 text-right text-[13px] text-[#475569] os-dark:text-[var(--os-text)] tabular-nums hidden md:table-cell">{u.meetingsBooked}</td>
                     <td className="px-4 py-3 text-right text-[13px] text-[#475569] os-dark:text-[var(--os-text)] tabular-nums hidden md:table-cell">{u.proposalsSent}</td>
-                    <td className="px-4 py-3 text-right text-[13px] font-semibold text-[#8B00FF] os-dark:text-[var(--os-purple)] tabular-nums">{u.clientsWon}</td>
+                    <td className="px-4 py-3 text-right text-[13px] font-semibold text-[#0077B3] os-dark:text-[var(--os-purple)] tabular-nums">{u.clientsWon}</td>
                   </tr>
                 ))}
               </tbody>
@@ -288,10 +288,10 @@ function VariantPerformance({ variants }: { variants: { variant: string; sent: n
                 )}>
                   {v.variant}
                 </div>
-                {isWinner && <span className="text-[10px] uppercase tracking-wider text-[#8B00FF] os-dark:text-[var(--os-purple)] font-bold">Winner</span>}
+                {isWinner && <span className="text-[10px] uppercase tracking-wider text-[#0077B3] os-dark:text-[var(--os-purple)] font-bold">Winner</span>}
               </div>
               <div className="text-[11px] text-[#64748B] os-dark:text-[var(--os-text-soft)] mb-1.5">{VARIANT_LABELS[v.variant] || v.variant}</div>
-              <div className={cn("text-2xl font-bold tabular-nums", isWinner ? "text-[#8B00FF] os-dark:text-[var(--os-purple)]" : "text-[#0F172A] os-dark:text-[var(--os-text)]")}>
+              <div className={cn("text-2xl font-bold tabular-nums", isWinner ? "text-[#0077B3] os-dark:text-[var(--os-purple)]" : "text-[#0F172A] os-dark:text-[var(--os-text)]")}>
                 {v.replyRate}%
               </div>
               <div className="text-[11px] text-[#94A3B8] os-dark:text-[var(--os-text-soft)] mt-1 tabular-nums">{v.replied} / {v.sent} sends</div>
@@ -439,7 +439,7 @@ function MonthlySnapshot({ monthly }: { monthly: DashboardData["monthly"] }) {
         </div>
         <div className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-surface)] p-4">
           <div className="text-[11px] uppercase tracking-wider text-[#64748B] os-dark:text-[var(--os-text-soft)] font-medium mb-1.5">Clients won</div>
-          <div className="text-2xl font-bold text-[#8B00FF] os-dark:text-[var(--os-purple)] tabular-nums">{monthly.clientsWon}</div>
+          <div className="text-2xl font-bold text-[#0077B3] os-dark:text-[var(--os-purple)] tabular-nums">{monthly.clientsWon}</div>
         </div>
       </div>
     </div>
@@ -450,13 +450,13 @@ function CoachingCard({ icon, label, data, empty }: { icon: React.ReactNode; lab
   return (
     <div className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-surface)] p-4 sm:p-5">
       <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-[#64748B] os-dark:text-[var(--os-text-soft)] font-medium">
-        <span className="text-[#8B00FF] os-dark:text-[var(--os-purple)]">{icon}</span>
+        <span className="text-[#0077B3] os-dark:text-[var(--os-purple)]">{icon}</span>
         {label}
       </div>
       {data ? (
         <div className="mt-3">
           <div className="text-[15px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)]">{data.label}</div>
-          <div className="text-[13px] text-[#8B00FF] os-dark:text-[var(--os-purple)] font-medium mt-1">{data.value}</div>
+          <div className="text-[13px] text-[#0077B3] os-dark:text-[var(--os-purple)] font-medium mt-1">{data.value}</div>
           <div className="text-[11px] text-[#64748B] os-dark:text-[var(--os-text-soft)] mt-0.5">{data.meta}</div>
         </div>
       ) : (

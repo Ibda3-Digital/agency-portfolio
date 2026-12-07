@@ -211,7 +211,7 @@ function Metric({ label, value, icon, tone = "default", subtle, highlight }: { l
     emerald: "text-emerald-700 os-dark:text-emerald-300 border-emerald-200 os-dark:border-emerald-500/30",
     purple:  "text-purple-700 os-dark:text-purple-300 border-purple-200 os-dark:border-purple-500/30",
     indigo:  "text-indigo-700 os-dark:text-indigo-300 border-indigo-200 os-dark:border-indigo-500/30",
-    violet:  "text-[#8B00FF] os-dark:text-[var(--os-purple)] border-purple-300 os-dark:border-purple-500/30",
+    violet:  "text-[#0077B3] os-dark:text-[var(--os-purple)] border-purple-300 os-dark:border-purple-500/30",
   };
   return (
     <div className={cn("rounded-2xl border bg-[var(--os-surface)] p-4", tones[tone] || tones.default, highlight && "shadow-md shadow-slate-900/[0.06]")}>
@@ -287,16 +287,16 @@ function NextQueueSection({ queue, minScore, onMarkSent }: { queue: SatData["nex
                       <td className="px-3 py-2">
                         <div className="flex items-center gap-1.5">
                           <span className="text-[11px] text-[#94A3B8] os-dark:text-[var(--os-text-soft)] tabular-nums w-5">{i + 1}.</span>
-                          <Link href={`/admin/prospecting/${p.id}`} className="text-[13px] font-medium text-[#0F172A] os-dark:text-[var(--os-text)] hover:text-[#7C3AED] os-dark:hover:text-[var(--os-purple)]">{p.name}</Link>
+                          <Link href={`/admin/prospecting/${p.id}`} className="text-[13px] font-medium text-[#0F172A] os-dark:text-[var(--os-text)] hover:text-[#006699] os-dark:hover:text-[var(--os-purple)]">{p.name}</Link>
                         </div>
                       </td>
                       <td className="px-3 py-2 text-[12px] text-[#475569] os-dark:text-[var(--os-text)] hidden md:table-cell">{p.sector}</td>
                       <td className="px-3 py-2 text-[12px] text-[#475569] os-dark:text-[var(--os-text)] hidden lg:table-cell">{p.neighborhood || "—"}</td>
-                      <td className="px-3 py-2 text-right text-[13px] font-bold text-[#7C3AED] os-dark:text-[var(--os-purple)] tabular-nums">{p.score ?? 0}</td>
+                      <td className="px-3 py-2 text-right text-[13px] font-bold text-[#006699] os-dark:text-[var(--os-purple)] tabular-nums">{p.score ?? 0}</td>
                       <td className="px-3 py-2 text-center">
                         <div className="inline-flex items-center gap-1">
                           {p.hasMobile && <span title={p.phone} className="text-[11px] px-1.5 py-0.5 rounded bg-emerald-50 os-dark:bg-emerald-500/10 text-emerald-700 os-dark:text-emerald-300 font-medium">📱 mobile</span>}
-                          {p.hasInstagram && <span title={p.instagram} className="text-[11px] px-1.5 py-0.5 rounded bg-purple-50 os-dark:bg-purple-500/10 text-[#7C3AED] os-dark:text-[var(--os-purple)] font-medium">📷 IG</span>}
+                          {p.hasInstagram && <span title={p.instagram} className="text-[11px] px-1.5 py-0.5 rounded bg-purple-50 os-dark:bg-purple-500/10 text-[#006699] os-dark:text-[var(--os-purple)] font-medium">📷 IG</span>}
                         </div>
                       </td>
                       <td className="px-3 py-2 text-right">
@@ -363,7 +363,7 @@ function ExpansionSection({ cities, unlocked }: { cities: SatData["expansionCiti
                   "inline-flex items-center justify-center w-7 h-7 rounded-lg text-[12px] font-bold",
                   i === 0 && !c.locked ? "bg-gradient-to-br from-emerald-500 to-teal-500 text-white" :
                   c.locked ? "bg-gray-200 os-dark:bg-[var(--os-hover)] text-[#94A3B8] os-dark:text-[var(--os-text-soft)]" :
-                  "bg-purple-100 os-dark:bg-purple-500/15 text-[#7C3AED] os-dark:text-[var(--os-purple)]"
+                  "bg-purple-100 os-dark:bg-purple-500/15 text-[#006699] os-dark:text-[var(--os-purple)]"
                 )}>{i + 1}</span>
                 <span className="text-[15px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)]">{c.label}</span>
                 <span className="text-[11px] text-[#94A3B8] os-dark:text-[var(--os-text-soft)]">{c.populationK}k pop</span>
@@ -384,7 +384,7 @@ function ExpansionSection({ cities, unlocked }: { cities: SatData["expansionCiti
             <div className="flex flex-wrap gap-1 mb-3">
               {c.sectors.map((s) => (
                 <span key={s} className={cn("text-[11px] px-1.5 py-0.5 rounded border",
-                  c.locked ? "bg-gray-50 os-dark:bg-[var(--os-surface-2)] text-[#94A3B8] os-dark:text-[var(--os-text-soft)] border-gray-200 os-dark:border-[var(--os-border)]" : "bg-purple-50 os-dark:bg-purple-500/10 text-[#7C3AED] os-dark:text-[var(--os-purple)] border-purple-100 os-dark:border-purple-500/30"
+                  c.locked ? "bg-gray-50 os-dark:bg-[var(--os-surface-2)] text-[#94A3B8] os-dark:text-[var(--os-text-soft)] border-gray-200 os-dark:border-[var(--os-border)]" : "bg-purple-50 os-dark:bg-purple-500/10 text-[#006699] os-dark:text-[var(--os-purple)] border-purple-100 os-dark:border-purple-500/30"
                 )}>{s}</span>
               ))}
             </div>

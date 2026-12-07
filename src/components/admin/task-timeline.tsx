@@ -444,7 +444,7 @@ export function TaskTimeline({ tasks, team, loading }: TaskTimelineProps) {
             {popup.task.parentLabel && (
               <div className="flex items-center justify-between">
                 <span className="text-[#9CA3AF] os-dark:text-[var(--os-text-soft)]">Related to</span>
-                <span className="text-[#8B00FF] os-dark:text-[var(--os-purple)] font-medium">{popup.task.parentLabel}</span>
+                <span className="text-[#0077B3] os-dark:text-[var(--os-purple)] font-medium">{popup.task.parentLabel}</span>
               </div>
             )}
           </div>

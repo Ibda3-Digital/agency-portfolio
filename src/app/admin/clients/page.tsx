@@ -167,7 +167,7 @@ export default function ClientsPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search clients..."
-            className="h-10 pl-9 pr-3 w-full sm:w-72 bg-[var(--os-surface)] border border-[var(--os-border)] rounded-lg text-[13px] text-[#111827] os-dark:text-[var(--os-text)] placeholder:text-[#9CA3AF] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:border-[#8B00FF] focus:ring-2 focus:ring-[#8B00FF]/15"
+            className="h-10 pl-9 pr-3 w-full sm:w-72 bg-[var(--os-surface)] border border-[var(--os-border)] rounded-lg text-[13px] text-[#111827] os-dark:text-[var(--os-text)] placeholder:text-[#9CA3AF] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:border-[#0077B3] focus:ring-2 focus:ring-[#0077B3]/15"
           />
         </div>
       </div>

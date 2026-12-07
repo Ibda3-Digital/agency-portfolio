@@ -463,7 +463,7 @@ export function BulkSweepTab({
       {/* Presets */}
       <div className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-surface)] p-4 sm:p-5">
         <div className="flex items-center gap-2 mb-3">
-          <Zap className="w-4 h-4 text-[#8B00FF] os-dark:text-[var(--os-purple)]" />
+          <Zap className="w-4 h-4 text-[#0077B3] os-dark:text-[var(--os-purple)]" />
           <h2 className="text-[14px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)]">Quick presets</h2>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -514,7 +514,7 @@ export function BulkSweepTab({
             )}
           </h2>
           <div className="flex items-center gap-2">
-            <button onClick={selectAllCities} disabled={running} className="text-[11px] text-[#7C3AED] os-dark:text-[var(--os-purple)] hover:underline disabled:opacity-50">All</button>
+            <button onClick={selectAllCities} disabled={running} className="text-[11px] text-[#006699] os-dark:text-[var(--os-purple)] hover:underline disabled:opacity-50">All</button>
             <button onClick={clearCities} disabled={running} className="text-[11px] text-[#64748B] os-dark:text-[var(--os-text-soft)] hover:text-[#0F172A] os-dark:hover:text-[var(--os-text)] disabled:opacity-50">Clear</button>
             <span className="text-[11px] text-[#94A3B8] os-dark:text-[var(--os-text-soft)]">{selectedCities.size} of {cities.length} selected</span>
           </div>
@@ -549,7 +549,7 @@ export function BulkSweepTab({
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-[14px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)]">Sectors</h2>
           <div className="flex items-center gap-2">
-            <button onClick={selectAllSectors} className="text-[11px] text-[#7C3AED] os-dark:text-[var(--os-purple)] hover:underline">All</button>
+            <button onClick={selectAllSectors} className="text-[11px] text-[#006699] os-dark:text-[var(--os-purple)] hover:underline">All</button>
             <button onClick={clearSectors} className="text-[11px] text-[#64748B] os-dark:text-[var(--os-text-soft)] hover:text-[#0F172A] os-dark:hover:text-[var(--os-text)]">Clear</button>
             <span className="text-[11px] text-[#94A3B8] os-dark:text-[var(--os-text-soft)]">{selectedSectors.size} selected</span>
           </div>
@@ -561,7 +561,7 @@ export function BulkSweepTab({
               <div key={cat}>
                 <button
                   onClick={() => selectCategorySectors(cat)}
-                  className="text-[11px] uppercase tracking-wider font-bold text-[#64748B] os-dark:text-[var(--os-text-soft)] hover:text-[#7C3AED] os-dark:hover:text-[var(--os-purple)] mb-1.5 flex items-center gap-1.5"
+                  className="text-[11px] uppercase tracking-wider font-bold text-[#64748B] os-dark:text-[var(--os-text-soft)] hover:text-[#006699] os-dark:hover:text-[var(--os-purple)] mb-1.5 flex items-center gap-1.5"
                 >
                   <input type="checkbox" checked={allInCatSelected} readOnly className="rounded border-gray-300 os-dark:border-[var(--os-border-hover)] text-purple-600 os-dark:text-purple-400 pointer-events-none" />
                   {cat}
@@ -595,7 +595,7 @@ export function BulkSweepTab({
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-[14px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)]">Neighborhoods{singleCityKey ? ` · ${cities.find((c) => c.key === singleCityKey)?.label ?? singleCityKey}` : ""}</h2>
           <div className="flex items-center gap-2">
-            <button onClick={selectAllNeighborhoods} className="text-[11px] text-[#7C3AED] os-dark:text-[var(--os-purple)] hover:underline">All</button>
+            <button onClick={selectAllNeighborhoods} className="text-[11px] text-[#006699] os-dark:text-[var(--os-purple)] hover:underline">All</button>
             <button onClick={clearNeighborhoods} className="text-[11px] text-[#64748B] os-dark:text-[var(--os-text-soft)] hover:text-[#0F172A] os-dark:hover:text-[var(--os-text)]">Clear</button>
             <span className="text-[11px] text-[#94A3B8] os-dark:text-[var(--os-text-soft)]">{selectedNeighborhoods.size} selected</span>
           </div>
@@ -836,7 +836,7 @@ export function BulkSweepTab({
                       </td>
                       <td className="px-3 py-2 text-right">
                         {r.mapsUrl && (
-                          <a href={r.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-[#64748B] os-dark:text-[var(--os-text-soft)] hover:text-[#8B00FF] os-dark:hover:text-[var(--os-purple)]">
+                          <a href={r.mapsUrl} target="_blank" rel="noopener noreferrer" className="text-[#64748B] os-dark:text-[var(--os-text-soft)] hover:text-[#0077B3] os-dark:hover:text-[var(--os-purple)]">
                             <ExternalLink className="w-3.5 h-3.5 inline" />
                           </a>
                         )}
@@ -991,7 +991,7 @@ function SummaryStat({ label, value, subtle, highlight, warn }: { label: string;
       highlight ? "border-[var(--os-border-hover)]" : warn ? "border-amber-200 os-dark:border-amber-500/30" : "border-emerald-100 os-dark:border-emerald-500/30"
     )}>
       <div className="text-[11px] uppercase tracking-wider text-[#64748B] os-dark:text-[var(--os-text-soft)] font-medium mb-0.5">{label}</div>
-      <div className={cn("text-2xl font-bold tabular-nums", highlight ? "text-[#8B00FF] os-dark:text-[var(--os-purple)]" : warn ? "text-amber-700 os-dark:text-amber-300" : "text-[#0F172A] os-dark:text-[var(--os-text)]")}>
+      <div className={cn("text-2xl font-bold tabular-nums", highlight ? "text-[#0077B3] os-dark:text-[var(--os-purple)]" : warn ? "text-amber-700 os-dark:text-amber-300" : "text-[#0F172A] os-dark:text-[var(--os-text)]")}>
         {value}
       </div>
       {subtle && <div className="text-[11px] text-[#94A3B8] os-dark:text-[var(--os-text-soft)] mt-0.5">{subtle}</div>}

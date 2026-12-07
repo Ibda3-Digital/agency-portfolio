@@ -18,9 +18,9 @@ export type TestimonialApiState = {
 type Draft = { author: string; consent: string; quote: string; role: string };
 
 const input =
-  "w-full h-11 px-3.5 bg-[var(--os-control-bg)] border border-[#D1D5DB] os-dark:border-[var(--os-control-border)] rounded-lg text-[14px] text-[#111827] os-dark:text-[var(--os-text)] placeholder:text-[#9CA3AF] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:border-[#8B00FF] focus:ring-2 focus:ring-[#8B00FF]/15";
+  "w-full h-11 px-3.5 bg-[var(--os-control-bg)] border border-[#D1D5DB] os-dark:border-[var(--os-control-border)] rounded-lg text-[14px] text-[#111827] os-dark:text-[var(--os-text)] placeholder:text-[#9CA3AF] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:border-[#0077B3] focus:ring-2 focus:ring-[#0077B3]/15";
 const textarea =
-  "w-full px-3.5 py-2.5 bg-[var(--os-control-bg)] border border-[#D1D5DB] os-dark:border-[var(--os-control-border)] rounded-lg text-[14px] leading-relaxed text-[#111827] os-dark:text-[var(--os-text)] placeholder:text-[#9CA3AF] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:border-[#8B00FF] focus:ring-2 focus:ring-[#8B00FF]/15";
+  "w-full px-3.5 py-2.5 bg-[var(--os-control-bg)] border border-[#D1D5DB] os-dark:border-[var(--os-control-border)] rounded-lg text-[14px] leading-relaxed text-[#111827] os-dark:text-[var(--os-text)] placeholder:text-[#9CA3AF] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:border-[#0077B3] focus:ring-2 focus:ring-[#0077B3]/15";
 const lbl = "block text-[13px] font-medium text-[#374151] os-dark:text-[var(--os-text)] mb-1.5";
 const hint = "text-[11px] text-[#9CA3AF] os-dark:text-[var(--os-text-soft)] mt-1";
 
@@ -79,7 +79,7 @@ export default function TestimonialPanel({ projectId, initial }: { projectId?: s
   }
   if (loadError) return <Shell><p role="alert" className="text-[13px] text-red-700 os-dark:text-red-300">{loadError}</p></Shell>;
   if (!saved || !draft) {
-    return <Shell><Loader2 className="w-4 h-4 animate-spin text-[#8B00FF] os-dark:text-[var(--os-purple)]" /></Shell>;
+    return <Shell><Loader2 className="w-4 h-4 animate-spin text-[#0077B3] os-dark:text-[var(--os-purple)]" /></Shell>;
   }
 
   const textDirty = draft.quote.trim() !== saved.quote || draft.role.trim() !== saved.role;
@@ -218,7 +218,7 @@ export default function TestimonialPanel({ projectId, initial }: { projectId?: s
             <div className="space-y-2">
               <label className="flex items-start gap-2 text-[12px] text-[#374151] os-dark:text-[var(--os-text)] cursor-pointer">
                 <input
-                  type="checkbox" className="mt-0.5 w-4 h-4 accent-[#8B00FF]" checked={confirmed}
+                  type="checkbox" className="mt-0.5 w-4 h-4 accent-[#0077B3]" checked={confirmed}
                   onChange={(e) => setConfirmed(e.target.checked)}
                 />
                 <span>The client approved this exact quote, name and role for publication on the website, in every language.</span>

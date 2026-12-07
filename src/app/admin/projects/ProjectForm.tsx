@@ -96,9 +96,9 @@ type InitialData = {
 };
 
 const input =
-  "w-full h-11 px-3.5 bg-[var(--os-control-bg)] border border-[#D1D5DB] os-dark:border-[var(--os-control-border)] rounded-lg text-[14px] text-[#111827] os-dark:text-[var(--os-text)] placeholder:text-[#9CA3AF] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:border-[#8B00FF] focus:ring-2 focus:ring-[#8B00FF]/15";
+  "w-full h-11 px-3.5 bg-[var(--os-control-bg)] border border-[#D1D5DB] os-dark:border-[var(--os-control-border)] rounded-lg text-[14px] text-[#111827] os-dark:text-[var(--os-text)] placeholder:text-[#9CA3AF] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:border-[#0077B3] focus:ring-2 focus:ring-[#0077B3]/15";
 const textarea =
-  "w-full px-3.5 py-2.5 bg-[var(--os-control-bg)] border border-[#D1D5DB] os-dark:border-[var(--os-control-border)] rounded-lg text-[14px] leading-relaxed text-[#111827] os-dark:text-[var(--os-text)] placeholder:text-[#9CA3AF] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:border-[#8B00FF] focus:ring-2 focus:ring-[#8B00FF]/15";
+  "w-full px-3.5 py-2.5 bg-[var(--os-control-bg)] border border-[#D1D5DB] os-dark:border-[var(--os-control-border)] rounded-lg text-[14px] leading-relaxed text-[#111827] os-dark:text-[var(--os-text)] placeholder:text-[#9CA3AF] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:border-[#0077B3] focus:ring-2 focus:ring-[#0077B3]/15";
 const lbl = "block text-[13px] font-medium text-[#374151] os-dark:text-[var(--os-text)] mb-1.5";
 
 export default function ProjectForm({
@@ -548,9 +548,9 @@ export default function ProjectForm({
                   {PROJECT_KINDS.map((k) => (
                     <label
                       key={k}
-                      className={`flex items-center justify-center gap-2 h-10 rounded-lg border text-[13px] font-medium cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#8B00FF]/30 ${
+                      className={`flex items-center justify-center gap-2 h-10 rounded-lg border text-[13px] font-medium cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#0077B3]/30 ${
                         kind === k
-                          ? "border-[#8B00FF] bg-[#8B00FF]/10 text-[#8B00FF] os-dark:text-[var(--os-purple)]"
+                          ? "border-[#0077B3] bg-[#0077B3]/10 text-[#0077B3] os-dark:text-[var(--os-purple)]"
                           : "border-[#D1D5DB] os-dark:border-[var(--os-control-border)] bg-[var(--os-surface)] text-[#374151] os-dark:text-[var(--os-text)] hover:bg-[#F9FAFB] os-dark:hover:bg-[var(--os-hover)]"
                       }`}
                     >
@@ -606,7 +606,7 @@ export default function ProjectForm({
                   >
                     {PROJECT_KIND_LABELS[kind]}
                   </span>
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#8B00FF] os-dark:text-[var(--os-purple)] bg-[#8B00FF]/10 px-2 py-0.5 rounded">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#0077B3] os-dark:text-[var(--os-purple)] bg-[#0077B3]/10 px-2 py-0.5 rounded">
                     {category}
                   </span>
                   {tag && (
@@ -621,7 +621,7 @@ export default function ProjectForm({
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[12px] text-[#8B00FF] os-dark:text-[var(--os-purple)] hover:underline truncate max-w-full"
+                    className="inline-flex items-center gap-1 text-[12px] text-[#0077B3] os-dark:text-[var(--os-purple)] hover:underline truncate max-w-full"
                   >
                     <ExternalLink className="w-3 h-3 shrink-0" />
                     <span className="truncate">{cleanUrl}</span>
@@ -681,7 +681,7 @@ export default function ProjectForm({
                 >
                   {uploading ? (
                     <>
-                      <Loader2 className="w-5 h-5 animate-spin text-[#8B00FF] os-dark:text-[var(--os-purple)]" />
+                      <Loader2 className="w-5 h-5 animate-spin text-[#0077B3] os-dark:text-[var(--os-purple)]" />
                       <span>Uploading...</span>
                     </>
                   ) : (
@@ -714,7 +714,7 @@ export default function ProjectForm({
                   type="checkbox"
                   checked={visible}
                   onChange={(e) => { setVisible(e.target.checked); markDirty(); }}
-                  className="mt-0.5 w-4 h-4 rounded border-[#D1D5DB] os-dark:border-[var(--os-control-border)] accent-[#8B00FF]"
+                  className="mt-0.5 w-4 h-4 rounded border-[#D1D5DB] os-dark:border-[var(--os-control-border)] accent-[#0077B3]"
                 />
                 <div>
                   <p className="text-[13px] font-medium text-[#111827] os-dark:text-[var(--os-text)]">Public on site</p>

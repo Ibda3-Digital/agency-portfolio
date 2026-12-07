@@ -616,7 +616,7 @@ function InvoiceFormModal({
                 </div>
               ))}
             </div>
-            <button type="button" onClick={addItem} className="mt-2 inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--os-brand)] hover:text-[#7C3AED] os-dark:hover:text-[var(--os-purple)] transition-colors">
+            <button type="button" onClick={addItem} className="mt-2 inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--os-brand)] hover:text-[#006699] os-dark:hover:text-[var(--os-purple)] transition-colors">
               <Plus className="w-3.5 h-3.5" />
               Add line item
             </button>

@@ -113,7 +113,7 @@ export default function SystemStatusPage() {
     return (
       <div className="flex items-center justify-center h-[60vh]">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-[3px] border-purple-200 os-dark:border-purple-500/30 border-t-[#8B00FF] rounded-full animate-spin" />
+          <div className="w-8 h-8 border-[3px] border-purple-200 os-dark:border-purple-500/30 border-t-[#0077B3] rounded-full animate-spin" />
           <p className="text-[13px] text-[#64748B] os-dark:text-[var(--os-text-soft)] font-medium">Running diagnostics...</p>
         </div>
       </div>
@@ -132,7 +132,7 @@ export default function SystemStatusPage() {
       <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[var(--os-hover)] border border-[var(--os-border)] flex items-center justify-center">
-            <Shield className="w-5 h-5 text-[#8B00FF] os-dark:text-[var(--os-purple)]" />
+            <Shield className="w-5 h-5 text-[#0077B3] os-dark:text-[var(--os-purple)]" />
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A] os-dark:text-[var(--os-text)] tracking-tight">System Status</h1>
@@ -188,7 +188,7 @@ export default function SystemStatusPage() {
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
           <GlassCard padding="lg" className="h-full">
             <div className="flex items-center gap-2 mb-4">
-              <Users className="w-4 h-4 text-[#8B00FF] os-dark:text-[var(--os-purple)]" />
+              <Users className="w-4 h-4 text-[#0077B3] os-dark:text-[var(--os-purple)]" />
               <h3 className="text-[14px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)]">Team Status</h3>
               <Badge variant="purple" size="sm">{data.team.active}/{data.team.total}</Badge>
             </div>
@@ -215,7 +215,7 @@ export default function SystemStatusPage() {
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
           <GlassCard padding="lg" className="h-full">
             <div className="flex items-center gap-2 mb-4">
-              <Target className="w-4 h-4 text-[#8B00FF] os-dark:text-[var(--os-purple)]" />
+              <Target className="w-4 h-4 text-[#0077B3] os-dark:text-[var(--os-purple)]" />
               <h3 className="text-[14px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)]">CRM Status</h3>
               <Badge variant="default" size="sm">{data.crm.total}</Badge>
             </div>
@@ -232,7 +232,7 @@ export default function SystemStatusPage() {
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
           <GlassCard padding="lg" className="h-full">
             <div className="flex items-center gap-2 mb-4">
-              <Calendar className="w-4 h-4 text-[#8B00FF] os-dark:text-[var(--os-purple)]" />
+              <Calendar className="w-4 h-4 text-[#0077B3] os-dark:text-[var(--os-purple)]" />
               <h3 className="text-[14px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)]">Follow-up Status</h3>
             </div>
             <div className="divide-y divide-[#F1F5F9] os-dark:divide-[var(--os-border)]">
@@ -246,7 +246,7 @@ export default function SystemStatusPage() {
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
           <GlassCard padding="lg" className="h-full">
             <div className="flex items-center gap-2 mb-4">
-              <FileText className="w-4 h-4 text-[#8B00FF] os-dark:text-[var(--os-purple)]" />
+              <FileText className="w-4 h-4 text-[#0077B3] os-dark:text-[var(--os-purple)]" />
               <h3 className="text-[14px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)]">Proposal Status</h3>
               <Badge variant="default" size="sm">{data.proposals.draft + data.proposals.sent + data.proposals.accepted + data.proposals.rejected}</Badge>
             </div>
@@ -262,7 +262,7 @@ export default function SystemStatusPage() {
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}>
           <GlassCard padding="lg" className="h-full">
             <div className="flex items-center gap-2 mb-4">
-              <FolderKanban className="w-4 h-4 text-[#8B00FF] os-dark:text-[var(--os-purple)]" />
+              <FolderKanban className="w-4 h-4 text-[#0077B3] os-dark:text-[var(--os-purple)]" />
               <h3 className="text-[14px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)]">Project Status</h3>
             </div>
             <div className="divide-y divide-[#F1F5F9] os-dark:divide-[var(--os-border)]">
@@ -276,7 +276,7 @@ export default function SystemStatusPage() {
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
           <GlassCard padding="lg" className="h-full">
             <div className="flex items-center gap-2 mb-4">
-              <Database className="w-4 h-4 text-[#8B00FF] os-dark:text-[var(--os-purple)]" />
+              <Database className="w-4 h-4 text-[#0077B3] os-dark:text-[var(--os-purple)]" />
               <h3 className="text-[14px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)]">System Health</h3>
             </div>
             <div className="divide-y divide-[#F1F5F9] os-dark:divide-[var(--os-border)]">
@@ -319,7 +319,7 @@ function ChecksSection({ checks }: { checks: Checks }) {
     { key: "clients",   title: "Clients",   icon: <Users    className="w-4 h-4 text-purple-600 os-dark:text-purple-400" /> },
     { key: "projects",  title: "Projects",  icon: <FolderKanban className="w-4 h-4 text-cyan-600 os-dark:text-cyan-400" /> },
     { key: "tasks",     title: "Tasks",     icon: <Target   className="w-4 h-4 text-amber-600 os-dark:text-amber-400" /> },
-    { key: "crm",       title: "CRM data",  icon: <Database className="w-4 h-4 text-[#8B00FF] os-dark:text-[var(--os-purple)]" /> },
+    { key: "crm",       title: "CRM data",  icon: <Database className="w-4 h-4 text-[#0077B3] os-dark:text-[var(--os-purple)]" /> },
   ];
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>

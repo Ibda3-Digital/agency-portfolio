@@ -253,14 +253,14 @@ function CeoWidget({ top10 }: { top10: Opportunity[] }) {
                   )}>{i + 1}</span>
                 </td>
                 <td className="px-2 py-2">
-                  <Link href={`/admin/prospecting/${o.id}`} className="text-[13px] font-semibold text-[var(--os-text)] hover:text-[#7C3AED] os-dark:hover:text-[var(--os-purple)]">{o.name}</Link>
+                  <Link href={`/admin/prospecting/${o.id}`} className="text-[13px] font-semibold text-[var(--os-text)] hover:text-[#006699] os-dark:hover:text-[var(--os-purple)]">{o.name}</Link>
                   <div className="text-[11px] text-[var(--os-text-soft)]">{o.sector} · {o.city} · {STAGE_LABEL[o.stage] || o.stage}</div>
                 </td>
                 <td className="px-2 py-2 text-right hidden sm:table-cell">
                   <div className="text-[12px] text-[var(--os-text-faint)] tabular-nums">{fmtMAD(o.proposalValue)} × {Math.round(o.probability * 100)}%</div>
                 </td>
                 <td className="px-2 py-2 text-right">
-                  <div className="text-[13px] font-bold text-[#7C3AED] os-dark:text-[var(--os-purple)] tabular-nums">{fmtMAD(o.expectedRevenue)}</div>
+                  <div className="text-[13px] font-bold text-[#006699] os-dark:text-[var(--os-purple)] tabular-nums">{fmtMAD(o.expectedRevenue)}</div>
                 </td>
               </tr>
             ))}
@@ -309,7 +309,7 @@ function ForecastCard({ label, forecast }: { label: string; forecast: Forecast }
   );
 }
 function ForecastRow({ label, value, tone, emphasize }: { label: string; value: number; tone: string; emphasize?: boolean }) {
-  const tones: Record<string, string> = { emerald: "text-emerald-700 os-dark:text-emerald-300", purple: "text-[#7C3AED] os-dark:text-[var(--os-purple)]", rose: "text-rose-700 os-dark:text-rose-300" };
+  const tones: Record<string, string> = { emerald: "text-emerald-700 os-dark:text-emerald-300", purple: "text-[#006699] os-dark:text-[var(--os-purple)]", rose: "text-rose-700 os-dark:text-rose-300" };
   return (
     <div className="flex items-center justify-between">
       <span className="text-[12px] text-[var(--os-text-soft)]">{label}</span>
@@ -347,7 +347,7 @@ function OpportunityTable({ opportunities }: { opportunities: Opportunity[] }) {
                   <td className="px-3 py-2">
                     <div className="flex items-center gap-1.5">
                       <span className="text-[10px] text-[var(--os-text-faint)] tabular-nums w-6">{i + 1}.</span>
-                      <Link href={`/admin/prospecting/${o.id}`} className="text-[13px] font-medium text-[var(--os-text)] hover:text-[#7C3AED] os-dark:hover:text-[var(--os-purple)]">{o.name}</Link>
+                      <Link href={`/admin/prospecting/${o.id}`} className="text-[13px] font-medium text-[var(--os-text)] hover:text-[#006699] os-dark:hover:text-[var(--os-purple)]">{o.name}</Link>
                       {o.qualityLabel === "HOT" && <Flame className="w-3 h-3 text-rose-600 os-dark:text-rose-400" />}
                     </div>
                   </td>
@@ -361,7 +361,7 @@ function OpportunityTable({ opportunities }: { opportunities: Opportunity[] }) {
                       {Math.round(o.probability * 100)}%
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-right text-[13px] font-bold text-[#7C3AED] os-dark:text-[var(--os-purple)] tabular-nums">{fmtMAD(o.expectedRevenue)}</td>
+                  <td className="px-3 py-2 text-right text-[13px] font-bold text-[#006699] os-dark:text-[var(--os-purple)] tabular-nums">{fmtMAD(o.expectedRevenue)}</td>
                 </tr>
               ))}
             </tbody>
@@ -475,7 +475,7 @@ function TeamSection({ team }: { team: TeamRow[] }) {
                   <td className="px-3 py-2 text-right text-[12px] text-[var(--os-text-muted)] tabular-nums">{u.meetings}</td>
                   <td className="px-3 py-2 text-right text-[12px] text-[var(--os-text-muted)] tabular-nums">{u.proposals}</td>
                   <td className="px-3 py-2 text-right text-[12px] text-[var(--os-text-muted)] tabular-nums">{u.contracts}</td>
-                  <td className="px-3 py-2 text-right text-[14px] font-bold text-[#7C3AED] os-dark:text-[var(--os-purple)] tabular-nums">{fmtMAD(u.revenueWon)}</td>
+                  <td className="px-3 py-2 text-right text-[14px] font-bold text-[#006699] os-dark:text-[var(--os-purple)] tabular-nums">{fmtMAD(u.revenueWon)}</td>
                 </tr>
               ))}
             </tbody>

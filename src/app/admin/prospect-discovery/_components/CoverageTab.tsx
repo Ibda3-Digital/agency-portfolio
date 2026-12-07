@@ -64,15 +64,15 @@ export function CoverageTab({ onFindMore }: { onFindMore: (sectorKeys: string[])
         <div className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-surface)] p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
             <div className="flex items-center gap-2">
-              <History className="w-4 h-4 text-[#8B00FF] os-dark:text-[var(--os-purple)]" />
+              <History className="w-4 h-4 text-[#0077B3] os-dark:text-[var(--os-purple)]" />
               <h2 className="text-[14px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)]">Sweep coverage</h2>
             </div>
             <div className="text-[12px] text-[#64748B] os-dark:text-[var(--os-text-soft)]">{data.sweep.totalSweeps} sweeps logged total</div>
           </div>
           <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-4">
             <div className="rounded-xl bg-purple-50/60 os-dark:bg-purple-500/10 border border-purple-200 os-dark:border-purple-500/30 p-3 text-center">
-              <div className="text-2xl font-bold text-[#8B00FF] os-dark:text-[var(--os-purple)] tabular-nums">{data.sweep.sectorCoveragePct}%</div>
-              <div className="text-[11px] uppercase tracking-wider text-[#7C3AED] os-dark:text-[var(--os-purple)] font-medium mt-0.5">Sector coverage</div>
+              <div className="text-2xl font-bold text-[#0077B3] os-dark:text-[var(--os-purple)] tabular-nums">{data.sweep.sectorCoveragePct}%</div>
+              <div className="text-[11px] uppercase tracking-wider text-[#006699] os-dark:text-[var(--os-purple)] font-medium mt-0.5">Sector coverage</div>
             </div>
             <div className="rounded-xl bg-emerald-50/60 os-dark:bg-emerald-500/10 border border-emerald-200 os-dark:border-emerald-500/30 p-3 text-center">
               <div className="text-2xl font-bold text-emerald-700 os-dark:text-emerald-300 tabular-nums">{data.sweep.sectorsSwept}</div>
@@ -131,7 +131,7 @@ export function CoverageTab({ onFindMore }: { onFindMore: (sectorKeys: string[])
       <div className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-surface)] overflow-hidden">
         <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--os-border)] bg-gray-50/60 os-dark:bg-[var(--os-surface-2)]">
           <h2 className="text-[14px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)]">Coverage by sector</h2>
-          <button onClick={load} className="text-[11px] text-[#7C3AED] os-dark:text-[var(--os-purple)] hover:underline inline-flex items-center gap-1">
+          <button onClick={load} className="text-[11px] text-[#006699] os-dark:text-[var(--os-purple)] hover:underline inline-flex items-center gap-1">
             <RefreshCw className="w-3 h-3" /> Refresh
           </button>
         </div>
@@ -154,7 +154,7 @@ export function CoverageTab({ onFindMore }: { onFindMore: (sectorKeys: string[])
                   <td className="px-4 py-2 text-[13px] font-medium text-[#0F172A] os-dark:text-[var(--os-text)]">{row.sector}</td>
                   <td className="px-3 py-2 text-right text-[13px] text-[#0F172A] os-dark:text-[var(--os-text)] tabular-nums">{row.discovered}</td>
                   <td className="px-3 py-2 text-right text-[13px] text-emerald-700 os-dark:text-emerald-300 tabular-nums">{row.contacted}</td>
-                  <td className="px-3 py-2 text-right text-[13px] text-[#7C3AED] os-dark:text-[var(--os-purple)] tabular-nums font-medium">{row.remaining}</td>
+                  <td className="px-3 py-2 text-right text-[13px] text-[#006699] os-dark:text-[var(--os-purple)] tabular-nums font-medium">{row.remaining}</td>
                   <td className="px-4 py-2">
                     <div className="h-1.5 rounded-full bg-gray-100 os-dark:bg-[var(--os-surface-2)] overflow-hidden">
                       <div className="h-full bg-[var(--os-purple)]" style={{ width: `${(row.discovered / maxSectorDiscovered) * 100}%` }} />
@@ -191,7 +191,7 @@ export function CoverageTab({ onFindMore }: { onFindMore: (sectorKeys: string[])
                   <td className="px-4 py-2 text-[13px] font-medium text-[#0F172A] os-dark:text-[var(--os-text)]">{row.neighborhood}</td>
                   <td className="px-3 py-2 text-right text-[13px] text-[#0F172A] os-dark:text-[var(--os-text)] tabular-nums">{row.discovered}</td>
                   <td className="px-3 py-2 text-right text-[13px] text-emerald-700 os-dark:text-emerald-300 tabular-nums">{row.contacted}</td>
-                  <td className="px-3 py-2 text-right text-[13px] text-[#7C3AED] os-dark:text-[var(--os-purple)] tabular-nums font-medium">{row.remaining}</td>
+                  <td className="px-3 py-2 text-right text-[13px] text-[#006699] os-dark:text-[var(--os-purple)] tabular-nums font-medium">{row.remaining}</td>
                   <td className="px-4 py-2">
                     <div className="h-1.5 rounded-full bg-gray-100 os-dark:bg-[var(--os-surface-2)] overflow-hidden">
                       <div className="h-full bg-[var(--os-purple)]" style={{ width: `${(row.discovered / maxNbDiscovered) * 100}%` }} />
@@ -209,7 +209,7 @@ export function CoverageTab({ onFindMore }: { onFindMore: (sectorKeys: string[])
         <div className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-surface)] overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--os-border)] bg-gray-50/60 os-dark:bg-[var(--os-surface-2)]">
             <h2 className="text-[14px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)] flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-[#8B00FF] os-dark:text-[var(--os-purple)]" />
+              <Calendar className="w-4 h-4 text-[#0077B3] os-dark:text-[var(--os-purple)]" />
               Recent sweep activity
             </h2>
             <span className="text-[11px] text-[#64748B] os-dark:text-[var(--os-text-soft)]">last {data.sweep.recentSweeps.length}</span>
@@ -237,7 +237,7 @@ export function CoverageTab({ onFindMore }: { onFindMore: (sectorKeys: string[])
                       <td className="px-3 py-2 text-[12px] text-[#0F172A] os-dark:text-[var(--os-text)]">{s.sector}</td>
                       <td className="px-3 py-2 text-[12px] text-[#475569] os-dark:text-[var(--os-text)] hidden md:table-cell">{s.neighborhood || "city-wide"}</td>
                       <td className="px-3 py-2 text-right text-[12px] tabular-nums text-[#0F172A] os-dark:text-[var(--os-text)]">{s.resultCount}</td>
-                      <td className="px-3 py-2 text-right text-[12px] tabular-nums text-[#7C3AED] os-dark:text-[var(--os-purple)] font-medium">{s.importedCount}</td>
+                      <td className="px-3 py-2 text-right text-[12px] tabular-nums text-[#006699] os-dark:text-[var(--os-purple)] font-medium">{s.importedCount}</td>
                       <td className="px-3 py-2 text-[11px]">
                         <span className={cn(
                           "px-1.5 py-0.5 rounded font-medium",
@@ -259,7 +259,7 @@ export function CoverageTab({ onFindMore }: { onFindMore: (sectorKeys: string[])
       {data.lowCoverageSectors.length > 0 && (
         <div className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-surface)] p-4 sm:p-5">
           <h2 className="text-[14px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)] mb-3 flex items-center gap-2">
-            <Users className="w-4 h-4 text-[#8B00FF] os-dark:text-[var(--os-purple)]" />
+            <Users className="w-4 h-4 text-[#0077B3] os-dark:text-[var(--os-purple)]" />
             Sectors with &lt; 5 prospects ({data.lowCoverageSectors.length})
           </h2>
           <div className="flex flex-wrap gap-1.5">
@@ -289,7 +289,7 @@ function Stat({ label, value, subtle, highlight }: { label: string; value: numbe
       highlight ? "border-[var(--os-border-hover)] bg-[var(--os-surface)] shadow-sm" : "border-[var(--os-border)] bg-[var(--os-surface)]"
     )}>
       <div className="text-[11px] uppercase tracking-wider text-[#64748B] os-dark:text-[var(--os-text-soft)] font-medium mb-1.5">{label}</div>
-      <div className={cn("text-2xl sm:text-3xl font-bold tabular-nums", highlight ? "text-[#8B00FF] os-dark:text-[var(--os-purple)]" : "text-[#0F172A] os-dark:text-[var(--os-text)]")}>
+      <div className={cn("text-2xl sm:text-3xl font-bold tabular-nums", highlight ? "text-[#0077B3] os-dark:text-[var(--os-purple)]" : "text-[#0F172A] os-dark:text-[var(--os-text)]")}>
         {value.toLocaleString()}
       </div>
       {subtle && <div className="text-[11px] text-[#64748B] os-dark:text-[var(--os-text-soft)] mt-0.5">{subtle}</div>}

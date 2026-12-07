@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const variants: Record<string, string> = {
   default: "bg-[#F1F5F9] text-[#475569] os-dark:bg-white/[0.06] os-dark:text-[var(--os-text-soft)]",
-  purple: "bg-purple-100 text-[#7C3AED] os-dark:bg-purple-500/15 os-dark:text-purple-300",
+  purple: "bg-purple-100 text-[#006699] os-dark:bg-purple-500/15 os-dark:text-purple-300",
   blue: "bg-blue-100 text-blue-700 os-dark:bg-blue-500/15 os-dark:text-blue-300",
   green: "bg-emerald-100 text-emerald-700 os-dark:bg-emerald-500/15 os-dark:text-emerald-300",
   amber: "bg-amber-100 text-amber-800 os-dark:bg-amber-500/15 os-dark:text-amber-300",

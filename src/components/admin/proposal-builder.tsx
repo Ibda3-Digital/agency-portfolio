@@ -160,7 +160,7 @@ export function ProposalBuilder({
               <div className="min-w-0">
                 <div className="flex items-center gap-2.5">
                   <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-[var(--os-hover)] border border-[var(--os-border)]">
-                    <FileText className="w-4.5 h-4.5 text-[#8B00FF]" />
+                    <FileText className="w-4.5 h-4.5 text-[#0077B3]" />
                   </div>
                   <div>
                     <h2 id={titleId} className="text-[17px] font-bold text-[#0F172A]">Create Proposal</h2>
@@ -198,18 +198,18 @@ export function ProposalBuilder({
                       className={cn(
                         "shrink-0 w-[180px] p-3.5 rounded-xl border text-left transition-all",
                         selectedPackage === pkg.name
-                          ? "border-[#8B00FF] bg-white ring-2 ring-[#8B00FF]/20"
-                          : "border-[#E5E7EB] bg-white hover:border-[#8B00FF]/30 hover:bg-[#FAFAFE]"
+                          ? "border-[#0077B3] bg-white ring-2 ring-[#0077B3]/20"
+                          : "border-[#E5E7EB] bg-white hover:border-[#0077B3]/30 hover:bg-[#FAFAFE]"
                       )}
                     >
                       <div className="flex items-center gap-2 mb-2">
                         <Package className={cn(
                           "w-4 h-4",
-                          selectedPackage === pkg.name ? "text-[#8B00FF]" : "text-[#64748B]"
+                          selectedPackage === pkg.name ? "text-[#0077B3]" : "text-[#64748B]"
                         )} />
                         <span className={cn(
                           "text-[13px] font-semibold",
-                          selectedPackage === pkg.name ? "text-[#8B00FF]" : "text-[#0F172A]"
+                          selectedPackage === pkg.name ? "text-[#0077B3]" : "text-[#0F172A]"
                         )}>
                           {pkg.name}
                         </span>
@@ -248,8 +248,8 @@ export function ProposalBuilder({
                         className={cn(
                           "flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-left transition-all text-[13px]",
                           checked
-                            ? "border-[#8B00FF]/40 bg-[#8B00FF]/5 text-[#8B00FF] font-medium"
-                            : "border-[#E5E7EB] bg-white text-[#475569] hover:border-[#8B00FF]/20 hover:bg-[#FAFAFE]"
+                            ? "border-[#0077B3]/40 bg-[#0077B3]/5 text-[#0077B3] font-medium"
+                            : "border-[#E5E7EB] bg-white text-[#475569] hover:border-[#0077B3]/20 hover:bg-[#FAFAFE]"
                         )}
                       >
                         <div className={cn(

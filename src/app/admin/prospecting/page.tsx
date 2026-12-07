@@ -783,7 +783,7 @@ function ProspectingContent() {
           value={searchQuery}
           onChange={(e) => handleSearchChange(e.target.value)}
           placeholder="Search by name, Instagram, phone, location..."
-          className="w-full pl-9 pr-9 py-2.5 bg-[var(--os-surface)] border border-[var(--os-border)] rounded-xl text-[13px] text-[var(--os-text)] placeholder:text-[var(--os-text-faint)] focus:outline-none focus:ring-2 focus:ring-[#8B00FF]/20 focus:border-[#8B00FF]/40 transition-all"
+          className="w-full pl-9 pr-9 py-2.5 bg-[var(--os-surface)] border border-[var(--os-border)] rounded-xl text-[13px] text-[var(--os-text)] placeholder:text-[var(--os-text-faint)] focus:outline-none focus:ring-2 focus:ring-[#0077B3]/20 focus:border-[#0077B3]/40 transition-all"
         />
         {searchQuery && (
           <button onClick={() => { setSearchQuery(""); setDebouncedSearch(""); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--os-text-faint)] hover:text-[var(--os-text-muted)]">
@@ -975,7 +975,7 @@ function ProspectingContent() {
           </div>
 
           {advancedCount > 0 && (
-            <button type="button" onClick={() => navigate("ALL", "ALL", 1, "ALL", "ALL", "ALL", dueFilter, "ALL", "ALL", groupFilter)} className="text-[11.5px] text-[#7C3AED] os-dark:text-[var(--os-purple)] hover:underline">
+            <button type="button" onClick={() => navigate("ALL", "ALL", 1, "ALL", "ALL", "ALL", dueFilter, "ALL", "ALL", groupFilter)} className="text-[11.5px] text-[#006699] os-dark:text-[var(--os-purple)] hover:underline">
               Clear filters
             </button>
           )}
