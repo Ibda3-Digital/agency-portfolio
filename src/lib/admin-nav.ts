@@ -1,25 +1,22 @@
 /**
- * Ibda3 OS navigation: a short Client Acquisition flow (Today → Find →
- * Prospects → Deals), a quieter Business group, and More.
+ * Ibda3 OS V2 navigation: six main sections (Today, Sales, Clients, Projects, Money, Marketing)
+ * and three secondary ones (Website, Tools, Settings).
  *
- * Links only. Every URL is an existing page, and every query string is a
- * filter that page already reads (lead-queue `view`, prospecting `status`).
- * Nothing here reads or writes data. Pure and framework-free so it can be
- * regression-tested without a database.
+ * Links only. Every URL is an existing page, and every query string is a filter that page
+ * already reads. Nothing here reads or writes data. Pure and framework-free so it can be
+ * regression-tested without a database. Money is shown only to roles with finance access;
+ * the server enforces that separately (requireFinance in src/lib/authz.ts).
  */
 
 export type NavLink = {
   /** Path, optionally with a query string the target page already understands. */
   href: string;
   label: string;
-  /** On phones the tab already names this page, so its heading is kept for screen readers only. */
-  hideTitleOnPhone?: boolean;
 };
 export type SectionKey =
-  | "today" | "find" | "prospects" | "close"
-  | "clients" | "projects" | "invoices" | "revenue"
-  | "more" | "settings";
-export type NavGroup = "acquisition" | "business" | "more";
+  | "today" | "sales" | "clients" | "projects" | "money" | "marketing"
+  | "website" | "tools" | "settings";
+export type NavGroup = "main" | "secondary";
 export type MainSection = {
   key: SectionKey;
   label: string;
@@ -27,90 +24,93 @@ export type MainSection = {
   /** Where the menu item goes. */
   href: string;
   tabs: readonly NavLink[];
-  /** Pages (optionally with a query) that belong to this section without having a tab of their own. */
+  /** Pages that belong to this section without having a tab of their own. */
   alsoMatches?: readonly string[];
   /** Shown in the phone bottom bar (the rest are in the phone menu). */
   phone?: boolean;
+  /** Only for roles with finance access (owner or admin). */
+  finance?: boolean;
 };
 
-export const NAV_GROUP_LABELS: Record<NavGroup, string> = {
-  acquisition: "Client acquisition",
-  business: "Business",
-  more: "More",
-};
-
-/** Prospect statuses of the "In talks" stage (src/lib/prospect-stages.ts), used as the Close filter. */
-const IN_TALKS = "/admin/prospecting?status=MEETING,PROPOSAL_SENT,NEGOTIATION";
+export const NAV_GROUP_LABELS: Record<NavGroup, string> = { main: "Workspace", secondary: "More" };
 
 export const MAIN_NAV: readonly MainSection[] = [
-  // Today: the daily summary and the Daily Lead Agent ("Today's Leads").
-  { key: "today", label: "Today", group: "acquisition", href: "/admin", tabs: [], phone: true },
+  { key: "today", label: "Today", group: "main", href: "/admin", tabs: [], phone: true },
   {
-    key: "find",
-    label: "Find",
-    group: "acquisition",
-    href: "/admin/batch-discovery",
-    tabs: [
-      { href: "/admin/batch-discovery", label: "Find businesses" },
-      { href: "/admin/qualify", label: "Check a website" },
-    ],
-    // /admin/discovery (template-based discovery) is no longer a tab: no AI runs behind it. The route and its data stay.
-    alsoMatches: ["/admin/discovery", "/admin/workspace/discovery"],
-    phone: true,
-  },
-  {
-    // The one place to manage businesses. "Work through leads" is the optional one-at-a-time
-    // focus mode; every old /admin/lead-queue?view= link still lands on it.
-    key: "prospects",
-    label: "Prospects",
-    group: "acquisition",
+    key: "sales",
+    label: "Sales",
+    group: "main",
     href: "/admin/prospecting",
     tabs: [
-      { href: "/admin/prospecting", label: "Prospect list" },
-      { href: "/admin/lead-queue", label: "Work through leads" },
+      { href: "/admin/prospecting", label: "Pipeline" },
+      { href: "/admin/lead-queue", label: "Focus" },
+      { href: "/admin/leads", label: "Inbox" },
+      { href: "/admin/contracts", label: "Proposals & contracts" },
+      { href: "/admin/meetings", label: "Meetings" },
+      { href: "/admin/batch-discovery", label: "Find leads" },
     ],
-    // A prospect's own page and its workspace sit here.
-    alsoMatches: ["/admin/workspace/prospect"],
+    // A website check and the template-based finder belong to Find leads; record workspaces sit here too.
+    alsoMatches: ["/admin/qualify", "/admin/discovery", "/admin/workspace/prospect", "/admin/workspace/discovery"],
     phone: true,
   },
+  { key: "clients", label: "Clients", group: "main", href: "/admin/clients", tabs: [], phone: true },
+  { key: "projects", label: "Projects", group: "main", href: "/admin/pipeline", tabs: [], phone: true },
   {
-    key: "close",
-    label: "Deals",
-    group: "acquisition",
-    href: IN_TALKS,
+    key: "money",
+    label: "Money",
+    group: "main",
+    href: "/admin/invoices",
     tabs: [
-      { href: IN_TALKS, label: "In talks" },
-      { href: "/admin/meetings", label: "Meetings" },
-      { href: "/admin/contracts", label: "Contracts" },
+      { href: "/admin/invoices", label: "Invoices" },
+      { href: "/admin/revenue", label: "Revenue" },
+    ],
+    finance: true,
+  },
+  {
+    key: "marketing",
+    label: "Marketing",
+    group: "main",
+    href: "/admin/content",
+    tabs: [
+      { href: "/admin/content", label: "Content calendar" },
+      { href: "/admin/outreach", label: "Outreach" },
+      { href: "/admin/inbox", label: "Reply inbox" },
+      { href: "/admin/sales-playbook", label: "Playbook" },
     ],
   },
-  { key: "clients", label: "Clients", group: "business", href: "/admin/clients", tabs: [] },
-  { key: "projects", label: "Client Projects", group: "business", href: "/admin/pipeline", tabs: [] },
-  { key: "invoices", label: "Invoices", group: "business", href: "/admin/invoices", tabs: [] },
-  { key: "revenue", label: "Revenue", group: "business", href: "/admin/revenue", tabs: [] },
-  { key: "more", label: "More tools", group: "more", href: "/admin/more", tabs: [], phone: true },
-  { key: "settings", label: "Settings", group: "more", href: "/admin/settings", tabs: [] },
-];
-
-/** The More page: every tool that is not a menu item or a tab above. */
-export const MORE_GROUPS: readonly { label: string; links: readonly NavLink[] }[] = [
   {
-    label: "Everyday",
-    links: [
-      { href: "/admin/leads", label: "Website Enquiries" },
-      { href: "/admin/tasks", label: "Tasks" },
-      { href: "/admin/content", label: "Content Planner" },
+    key: "website",
+    label: "Website",
+    group: "secondary",
+    href: "/admin/projects",
+    tabs: [
       { href: "/admin/projects", label: "Portfolio" },
-      { href: "/admin/documents", label: "Documents" },
       { href: "/admin/blog", label: "Blog" },
     ],
   },
+  { key: "tools", label: "Tools", group: "secondary", href: "/admin/more", tabs: [], phone: true },
   {
-    label: "Sales",
+    key: "settings",
+    label: "Settings",
+    group: "secondary",
+    href: "/admin/settings",
+    tabs: [
+      { href: "/admin/settings", label: "Settings" },
+      { href: "/admin/team", label: "Team" },
+      { href: "/admin/profile", label: "Profile" },
+    ],
+  },
+];
+
+/** The Tools page: everything kept from the old admin that is not needed every day. */
+export const MORE_GROUPS: readonly { label: string; links: readonly NavLink[] }[] = [
+  {
+    label: "Work",
     links: [
-      { href: "/admin/sales-playbook", label: "Sales Playbook" },
-      { href: "/admin/inbox", label: "Reply Inbox" },
-      { href: "/admin/outreach", label: "Outreach stats" },
+      { href: "/admin/tasks", label: "Tasks" },
+      { href: "/admin/documents", label: "Documents" },
+      { href: "/admin/notifications", label: "Notifications" },
+      { href: "/admin/chat", label: "Team chat" },
     ],
   },
   {
@@ -119,23 +119,19 @@ export const MORE_GROUPS: readonly { label: string; links: readonly NavLink[] }[
       { href: "/admin/command-center", label: "Business report" },
       { href: "/admin/analytics", label: "Prospecting report" },
       { href: "/admin/activity", label: "Activity" },
-      { href: "/admin/notifications", label: "Notifications" },
-      // The previous dashboard: kept reachable, no longer promoted from Today or the command palette.
+      { href: "/admin/workload", label: "Workload" },
+      // The previous dashboard: kept reachable, no longer promoted.
       { href: "/admin/overview", label: "Full dashboard (old)" },
     ],
   },
   {
-    label: "Team",
+    label: "Lead research",
     links: [
-      { href: "/admin/chat", label: "Chat" },
-      { href: "/admin/team", label: "Team" },
-      { href: "/admin/workload", label: "Workload" },
-    ],
-  },
-  {
-    label: "Account",
-    links: [
-      { href: "/admin/profile", label: "Profile" },
+      { href: "/admin/prospect-discovery", label: "Prospect Discovery" },
+      { href: "/admin/marrakech-audit", label: "Marrakech Audit" },
+      { href: "/admin/city-comparison", label: "City Comparison" },
+      { href: "/admin/saturation", label: "Saturation" },
+      { href: "/admin/data-audit", label: "Data Audit" },
     ],
   },
   {
@@ -145,17 +141,12 @@ export const MORE_GROUPS: readonly { label: string; links: readonly NavLink[] }[
       { href: "/admin/webhooks", label: "Webhooks" },
     ],
   },
-  {
-    label: "Old tools",
-    links: [
-      { href: "/admin/prospect-discovery", label: "Prospect Discovery" },
-      { href: "/admin/marrakech-audit", label: "Marrakech Audit" },
-      { href: "/admin/city-comparison", label: "City Comparison" },
-      { href: "/admin/saturation", label: "Saturation" },
-      { href: "/admin/data-audit", label: "Data Audit" },
-    ],
-  },
 ];
+
+/** Sections a role may see. Money is hidden without finance access (the server also refuses it). */
+export function visibleSections(canSeeFinance: boolean): readonly MainSection[] {
+  return MAIN_NAV.filter((s) => !s.finance || canSeeFinance);
+}
 
 /** Path part of a nav href. */
 export function hrefPath(href: string): string {
@@ -169,10 +160,9 @@ function isUnder(pathname: string, path: string): boolean {
 }
 
 /**
- * How well an href matches the current page: -1 for no match, otherwise a
- * score where every query parameter the href requires (and the page has, with
- * the same value) outranks a plain path match. A query href only matches its
- * exact path, never a detail page under it.
+ * How well an href matches the current page: -1 for no match, otherwise a score where every
+ * query parameter the href requires (and the page has, with the same value) outranks a plain
+ * path match. A query href only matches its exact path, never a detail page under it.
  */
 function matchScore(href: string, pathname: string, search: string): number {
   const path = hrefPath(href);
@@ -189,14 +179,11 @@ function sectionHrefs(s: MainSection): string[] {
   return [s.href, ...s.tabs.map((t) => t.href), ...(s.alsoMatches ?? [])];
 }
 
-/**
- * The section a page belongs to, using the query string so Deals ("In talks")
- * can share the prospect list page with Prospects. Anything unclaimed is More.
- */
+/** The section a page belongs to. Anything unclaimed (Tools pages) is Tools. */
 export function sectionForPath(pathname: string, search = ""): MainSection {
-  const more = MAIN_NAV.find((s) => s.key === "more")!;
+  const tools = MAIN_NAV.find((s) => s.key === "tools")!;
   if (pathname === "/admin") return MAIN_NAV[0];
-  let best: MainSection = more;
+  let best: MainSection = tools;
   let bestScore = -1;
   for (const s of MAIN_NAV) {
     if (s.key === "today") continue;
@@ -217,4 +204,9 @@ export function activeTab(pathname: string, search = ""): NavLink | null {
     if (score > bestScore) { best = t; bestScore = score; }
   }
   return best;
+}
+
+/** Keyboard shortcut label for the search palette: ⌘K on Apple devices, Ctrl K elsewhere. */
+export function searchShortcutLabel(platform: string): string {
+  return /mac|iphone|ipad/i.test(platform) ? "⌘K" : "Ctrl K";
 }

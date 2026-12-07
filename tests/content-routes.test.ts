@@ -204,7 +204,7 @@ test("the import script never reads DATABASE_URL or .env and only accepts local 
   assert.doesNotMatch(src("src/lib/content-calendar-import.ts"), /@prisma|@\/lib\/prisma/);
 });
 
-test("navigation: Content Planner sits in More and in the command palette", () => {
-  assert.match(src("src/app/admin/layout.tsx"), /\{ href: "\/admin\/content", label: "Content Planner", icon: CalendarDays \}/);
+test("navigation: the content calendar leads Marketing and is in the command palette", () => {
+  assert.match(src("src/lib/admin-nav.ts"), /\{ href: "\/admin\/content", label: "Content calendar" \}/);
   assert.match(src("src/components/admin/command-palette.tsx"), /href: "\/admin\/content"/);
 });

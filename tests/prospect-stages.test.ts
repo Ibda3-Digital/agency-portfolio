@@ -182,32 +182,15 @@ test("Today summary is read-only and does not filter enquiries", () => {
   assert.doesNotMatch(fn.slice(fn.indexOf("followUps: {")), /VERIFIED_CHANNEL_WHERE[^\n]*followUp/);
 });
 
-test("classic sidebar (SIMPLE_NAV off): six main entries, a secondary section, nothing dropped", () => {
-  const src = read("src/app/admin/layout.tsx");
-  const labelsIn = (from: string, to: string) =>
-    [...src.slice(src.indexOf(from), src.indexOf(to)).matchAll(/label: "([^"]+)", icon/g)].map((m) => m[1]);
-
-  const main = [...labelsIn("const SECTIONS", "const SECONDARY_SECTION"), ...labelsIn("const BOTTOM_NAV", "const HIDDEN_BOTTOM_NAV")];
-  assert.deepEqual(main, ["Today", "Prospects", "Find New", "Clients", "Website Portfolio", "Settings"]);
-
-  const secondary = labelsIn("const SECONDARY_SECTION", "const HIDDEN_SECTIONS");
-  for (const l of ["Website Enquiries", "Documents", "Meetings", "Tasks", "Reply Inbox"]) {
-    assert.ok(secondary.includes(l), `${l} missing from the secondary section`);
-  }
-  // In Focus Mode the secondary section and the folded "All other tools" group are both rendered.
-  assert.match(src, /FOCUS_MODE\s*\?\s*\[\.\.\.SECTIONS, SECONDARY_SECTION, OTHER_TOOLS_SECTION\]/);
-  assert.match(src, /items: \[\.\.\.HIDDEN_SECTIONS\.flatMap\(\(s\) => s\.items\), \.\.\.HIDDEN_BOTTOM_NAV\]/);
-
-  // Every page the sidebar linked before Phase 1 is still linked.
+test("V2 navigation: nothing the old sidebar linked was dropped", () => {
+  const nav = read("src/lib/admin-nav.ts");
   const BEFORE = [
     "/admin", "/admin/prospecting", "/admin/discovery", "/admin/clients", "/admin/projects", "/admin/documents",
     "/admin/command-center", "/admin/outreach", "/admin/inbox", "/admin/leads", "/admin/sales-playbook",
     "/admin/tasks", "/admin/notifications", "/admin/activity", "/admin/meetings", "/admin/pipeline",
     "/admin/contracts", "/admin/invoices", "/admin/revenue", "/admin/analytics", "/admin/marrakech-audit",
     "/admin/city-comparison", "/admin/saturation", "/admin/data-audit", "/admin/prospect-discovery",
-    "/admin/settings", "/admin/system-status", "/admin/webhooks",
+    "/admin/settings", "/admin/system-status", "/admin/webhooks", "/admin/overview",
   ];
-  for (const href of [...BEFORE, "/admin/overview"]) {
-    assert.ok(src.includes(`href: "${href}"`), `${href} dropped from navigation`);
-  }
+  for (const href of BEFORE) assert.ok(nav.includes(`"${href}"`), `${href} dropped from navigation`);
 });

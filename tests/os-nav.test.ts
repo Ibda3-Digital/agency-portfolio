@@ -1,12 +1,12 @@
 /**
- * Client Acquisition navigation. Pure, no database: reads the nav config and the
- * admin folder to prove no page became unreachable, every link (including its
- * query filter) is real, and query-aware active states pick the right entry.
+ * Ibda3 OS V2 navigation. Pure, no database: reads the nav config and the admin folder to prove
+ * no page became unreachable, every link is real, Money is finance-only, and query-aware active
+ * states pick the right entry.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, existsSync } from "node:fs";
-import { MAIN_NAV, MORE_GROUPS, activeTab, hrefPath, sectionForPath } from "../src/lib/admin-nav";
+import { MAIN_NAV, MORE_GROUPS, activeTab, hrefPath, sectionForPath, visibleSections, searchShortcutLabel } from "../src/lib/admin-nav";
 import { nextCitySweepLink } from "../src/lib/next-city-link";
 
 const url = (rel: string) => new URL(`../${rel}`, import.meta.url);
@@ -14,24 +14,19 @@ const tabLinks = MAIN_NAV.flatMap((s) => s.tabs.map((t) => t.href));
 const moreLinks = MORE_GROUPS.flatMap((g) => g.links.map((l) => l.href));
 const allLinks = [...MAIN_NAV.map((s) => s.href), ...tabLinks, ...moreLinks, ...MAIN_NAV.flatMap((s) => s.alsoMatches ?? [])];
 const allPaths = allLinks.map(hrefPath);
+const shell = () => readFileSync(url("src/components/admin/admin-shell.tsx"), "utf8");
 
-test("the menu is Client acquisition, then Business, then More", () => {
-  const byGroup = (g: string) => MAIN_NAV.filter((s) => s.group === g).map((s) => s.label);
-  assert.deepEqual(byGroup("acquisition"), ["Today", "Find", "Prospects", "Deals"]);
-  assert.deepEqual(byGroup("business"), ["Clients", "Client Projects", "Invoices", "Revenue"]);
-  assert.deepEqual(byGroup("more"), ["More tools", "Settings"]);
-  assert.equal(MAIN_NAV.length, 10);
+test("V2 menu: six main sections, then Website, Tools and Settings", () => {
+  assert.deepEqual(MAIN_NAV.filter((s) => s.group === "main").map((s) => s.label), ["Today", "Sales", "Clients", "Projects", "Money", "Marketing"]);
+  assert.deepEqual(MAIN_NAV.filter((s) => s.group === "secondary").map((s) => s.label), ["Website", "Tools", "Settings"]);
 });
 
-test("P6C finder leads Find, P6A is Find's website check, P6B stays on the prospect page", () => {
-  const find = MAIN_NAV.find((s) => s.key === "find")!;
-  assert.equal(find.href, "/admin/batch-discovery");
-  assert.equal(find.tabs[0].href, "/admin/batch-discovery");
-  assert.deepEqual(find.tabs.map((t) => t.label), ["Find businesses", "Check a website"]);
-  assert.ok(!find.tabs.some((t) => t.href === "/admin/discovery"), "template-based discovery isn't presented as an AI tab");
-  assert.equal(find.tabs[1].href, "/admin/qualify");
-  assert.match(readFileSync(url("src/app/admin/prospecting/[id]/page.tsx"), "utf8"), /OutreachDraftPanel/);
-  assert.equal(sectionForPath("/admin/prospecting/abc").key, "prospects");
+test("Money is the only finance section and is hidden without finance access", () => {
+  assert.deepEqual(MAIN_NAV.filter((s) => s.finance).map((s) => s.key), ["money"]);
+  assert.ok(!visibleSections(false).some((s) => s.key === "money"));
+  assert.ok(visibleSections(true).some((s) => s.key === "money"));
+  assert.match(shell(), /visibleSections\(finance\)/);
+  assert.match(shell(), /CREATE_ITEMS\.filter\(\(i\) => !i\.finance \|\| finance\)/);
 });
 
 test("every admin page is reachable from the menu, a tab or More", () => {
@@ -81,105 +76,72 @@ test("no tool is listed twice", () => {
   for (const href of moreLinks) assert.ok(!sidebar.includes(href), `${href} is in the menu and in More`);
 });
 
-test("pages land in the right section, using the query string where pages are shared", () => {
+test("pages land in the right section", () => {
   const cases: [string, string, string][] = [
     ["/admin", "", "today"],
-    ["/admin/batch-discovery", "", "find"],
-    ["/admin/discovery", "", "find"],
-    ["/admin/workspace/discovery/abc", "", "find"],
-    ["/admin/qualify", "", "find"],
-    // Every old lead-queue link lands in Prospects (the optional focus mode).
-    ["/admin/lead-queue", "", "prospects"],
-    ["/admin/lead-queue", "view=ready", "prospects"],
-    ["/admin/lead-queue", "view=followUps", "prospects"],
-    ["/admin/lead-queue", "view=replies", "prospects"],
-    ["/admin/lead-queue", "view=verify", "prospects"],
-    ["/admin/lead-queue", "view=enquiries", "prospects"],
-    ["/admin/outreach", "", "more"],
-    ["/admin/inbox", "", "more"],
-    ["/admin/prospecting", "group=CONTACTED", "prospects"],
-    ["/admin/prospecting", "status=MEETING,PROPOSAL_SENT,NEGOTIATION", "close"],
-    ["/admin/meetings", "scope=today", "close"],
-    ["/admin/contracts", "", "close"],
-    ["/admin/prospecting", "", "prospects"],
-    ["/admin/prospecting", "status=A_ENVOYER&channel=verified", "prospects"],
-    ["/admin/prospecting", "status=MEETING", "prospects"],
-    ["/admin/prospecting/abc", "status=MEETING,PROPOSAL_SENT,NEGOTIATION", "prospects"],
-    ["/admin/workspace/prospect/abc", "", "prospects"],
+    ["/admin/prospecting", "", "sales"],
+    ["/admin/prospecting/abc", "", "sales"],
+    ["/admin/prospecting", "status=MEETING,PROPOSAL_SENT,NEGOTIATION", "sales"],
+    ["/admin/lead-queue", "view=followUps", "sales"],
+    ["/admin/leads/abc", "", "sales"],
+    ["/admin/contracts", "", "sales"],
+    ["/admin/meetings", "scope=today", "sales"],
+    ["/admin/batch-discovery", "", "sales"],
+    ["/admin/qualify", "", "sales"],
+    ["/admin/discovery", "", "sales"],
+    ["/admin/workspace/prospect/abc", "", "sales"],
+    ["/admin/workspace/discovery/abc", "", "sales"],
     ["/admin/clients/abc", "", "clients"],
     ["/admin/pipeline", "", "projects"],
-    ["/admin/invoices", "", "invoices"],
-    ["/admin/revenue", "", "revenue"],
+    ["/admin/invoices", "", "money"],
+    ["/admin/revenue", "", "money"],
+    ["/admin/content", "", "marketing"],
+    ["/admin/outreach", "", "marketing"],
+    ["/admin/inbox", "", "marketing"],
+    ["/admin/projects/abc/edit", "", "website"],
+    ["/admin/blog", "", "website"],
     ["/admin/settings", "", "settings"],
-    ["/admin/more", "", "more"],
-    ["/admin/leads/abc", "", "more"],
-    ["/admin/tasks", "", "more"],
-    ["/admin/projects/abc/edit", "", "more"],
-    ["/admin/prospect-discovery", "", "more"], // must not be caught by /admin/prospecting
+    ["/admin/team", "", "settings"],
+    ["/admin/more", "", "tools"],
+    ["/admin/tasks", "", "tools"],
+    ["/admin/prospect-discovery", "", "tools"], // must not be caught by /admin/prospecting
   ];
   for (const [path, search, key] of cases) assert.equal(sectionForPath(path, search).key, key, `${path}?${search}`);
 });
 
-test("tabs appear only where a tab matches, and the query picks the tab", () => {
-  assert.equal(activeTab("/admin/batch-discovery")?.label, "Find businesses");
-  assert.equal(activeTab("/admin/qualify")?.label, "Check a website");
-  for (const v of ["", "view=followUps", "view=replies", "view=verify"]) assert.equal(activeTab("/admin/lead-queue", v)?.label, "Work through leads", v);
-  assert.equal(activeTab("/admin/prospecting", "status=MEETING,PROPOSAL_SENT,NEGOTIATION")?.label, "In talks");
-  assert.equal(activeTab("/admin/prospecting")?.label, "Prospect list");
-  assert.equal(activeTab("/admin/prospecting/abc")?.label, "Prospect list");
+test("tabs follow the page", () => {
+  assert.equal(activeTab("/admin/prospecting")?.label, "Pipeline");
+  assert.equal(activeTab("/admin/prospecting/abc")?.label, "Pipeline");
+  assert.equal(activeTab("/admin/lead-queue", "view=replies")?.label, "Focus");
+  assert.equal(activeTab("/admin/leads")?.label, "Inbox");
+  assert.equal(activeTab("/admin/revenue")?.label, "Revenue");
+  assert.equal(activeTab("/admin/inbox")?.label, "Reply inbox");
   assert.equal(activeTab("/admin"), null);
   assert.equal(activeTab("/admin/more"), null);
-  assert.equal(activeTab("/admin/workspace/prospect/abc"), null);
-  assert.equal(activeTab("/admin/inbox"), null);
+  assert.equal(activeTab("/admin/qualify"), null);
 });
 
-test("the phone bar keeps five daily entries and the layout passes the query to the nav", () => {
-  assert.deepEqual(MAIN_NAV.filter((s) => s.phone).map((s) => s.key), ["today", "find", "prospects", "more"]);
-  const src = readFileSync(url("src/app/admin/layout.tsx"), "utf8");
-  assert.match(src, /SIMPLE_NAV && tab\?\.hideTitleOnPhone && pathname === tab\.href && "max-lg:\[&_h1\]:sr-only"/);
-  assert.match(src, /SIMPLE_NAV && tab \? sectionForPath\(pathname, search\)\.label : getPageTitle\(pathname\)/);
-  assert.match(src, /<Suspense fallback=\{null\}><SearchSync onChange=\{setSearch\} \/><\/Suspense>/);
+test("shell: phone bar, scroll reset, platform shortcut, login keeps no menu", () => {
+  assert.deepEqual(MAIN_NAV.filter((s) => s.phone).map((s) => s.key), ["today", "sales", "clients", "projects", "tools"]);
+  const src = shell();
+  assert.match(src, /mainRef\.current\?\.scrollTo\(\{ top: 0 \}\)/);
+  assert.match(src, /\(mac \? e\.metaKey : e\.ctrlKey\)/);
+  assert.equal(searchShortcutLabel("MacIntel"), "⌘K");
+  assert.equal(searchShortcutLabel("Win32"), "Ctrl K");
+  assert.equal(searchShortcutLabel("Linux x86_64"), "Ctrl K");
+  assert.match(src, /if \(isLogin\) return <>\{children\}<\/>;/);
   assert.match(src, /<SectionTabs pathname=\{pathname\} search=\{search\} \/>/);
+  for (const s of MAIN_NAV) assert.match(src, new RegExp(`\\b${s.key}: `), `icon for ${s.key}`);
+  assert.match(readFileSync(url("src/app/admin/layout.tsx"), "utf8"), /<AdminShell>\{children\}<\/AdminShell>/);
 });
 
-test("sidebar text uses theme tokens, so dark mode can reach it", () => {
-  const src = readFileSync(url("src/app/admin/layout.tsx"), "utf8");
-  assert.doesNotMatch(src, /text-\[#(0F172A|475569|64748B|94A3B8)\]/);
+test("admin text uses theme tokens and no purple is left in the admin palette", () => {
+  assert.doesNotMatch(shell(), /text-\[#(0F172A|475569|64748B|94A3B8)\]/);
   const css = readFileSync(url("src/app/globals.css"), "utf8");
   assert.equal((css.match(/--os-hover:/g) ?? []).length, 2, "--os-hover needs a light and a dark value");
-});
-
-test("the classic sidebar stays one switch away and the login page keeps no menu", () => {
-  const src = readFileSync(url("src/app/admin/layout.tsx"), "utf8");
-  assert.match(src, /const SIMPLE_NAV = true;/);
-  assert.match(src, /SIMPLE_NAV\s*\?\s*SIMPLE_SECTIONS\s*:\s*FOCUS_MODE/);
-  assert.match(src, /if \(isLogin\) return <>\{children\}<\/>;/);
-});
-
-test("beginner menu: one entry per job, the prospect list first, focus mode and the Daily Lead Agent one click away", () => {
-  const acquisition = MAIN_NAV.filter((s) => s.group === "acquisition");
-  // No two menu entries open the same page (the old Contact / Follow Up / All Prospects overlap).
-  const paths = acquisition.filter((s) => s.key !== "close").map((s) => hrefPath(s.href));
-  assert.equal(new Set(paths).size, paths.length);
-  assert.ok(!MAIN_NAV.some((s) => hrefPath(s.href) === "/admin/lead-queue"), "the focus mode is a tab, not a menu entry");
-  const prospects = MAIN_NAV.find((s) => s.key === "prospects")!;
-  assert.equal(prospects.href, "/admin/prospecting");
-  assert.deepEqual(prospects.tabs.map((t) => [t.label, t.href]), [["Prospect list", "/admin/prospecting"], ["Work through leads", "/admin/lead-queue"]]);
-  // The Daily Lead Agent stays on Today.
-  assert.equal(MAIN_NAV[0].href, "/admin");
-  assert.match(readFileSync(url("src/app/admin/page.tsx"), "utf8"), /<TodaysLeads \/>/);
-  // The list reaches the focus mode through the Prospects tabs (shown on every Prospects page, phone and desktop),
-  // not a second button with the same name; the focus mode links back.
-  assert.equal(activeTab("/admin/prospecting")?.label, "Prospect list");
-  assert.doesNotMatch(readFileSync(url("src/app/admin/prospecting/page.tsx"), "utf8"), /href="\/admin\/lead-queue"/);
-  assert.match(readFileSync(url("src/app/admin/layout.tsx"), "utf8"), /SIMPLE_NAV && <SectionTabs pathname=\{pathname\} search=\{search\} \/>/);
-  assert.match(readFileSync(url("src/app/admin/layout.tsx"), "utf8"), /const SIMPLE_NAV = true;/);
-  const queue = readFileSync(url("src/app/admin/lead-queue/page.tsx"), "utf8");
-  assert.match(queue, />Work through leads<\/h1>/);
-  assert.doesNotMatch(queue, />Command Center<\/h1>/, "not the same name as the Command Center report");
-  // Every icon key matches a menu entry.
-  const layout = readFileSync(url("src/app/admin/layout.tsx"), "utf8");
-  for (const s of MAIN_NAV) assert.match(layout, new RegExp(`\\b${s.key}: `), s.key);
+  const admin = css.slice(css.indexOf("IBDA3 OS Admin Design System"));
+  assert.doesNotMatch(admin, /#7C5CFA|#A78BFA|#6a4ee0|#8B00FF|#B98CFF/i);
+  for (const fam of ["purple", "violet", "indigo", "fuchsia"]) assert.match(css, new RegExp(`--color-${fam}-500: #0077B3`));
 });
 
 test("legacy discovery: active links lead to Find businesses; old routes, records and APIs stay", () => {
@@ -215,8 +177,8 @@ test("legacy discovery: active links lead to Find businesses; old routes, record
     "src/app/api/admin/prospect-discovery/search/route.ts",
     "src/app/api/admin/prospect-discovery/import/route.ts",
   ]) assert.ok(existsSync(url(f)), f);
-  assert.equal(sectionForPath("/admin/discovery").key, "find");
-  assert.equal(sectionForPath("/admin/workspace/discovery/abc").key, "find");
+  assert.equal(sectionForPath("/admin/discovery").key, "sales");
+  assert.equal(sectionForPath("/admin/workspace/discovery/abc").key, "sales");
   assert.ok(MORE_GROUPS.some((g) => g.links.some((l) => l.href === "/admin/prospect-discovery")));
 });
 
@@ -231,7 +193,7 @@ test("outreach next-city button: Marrakech opens Find businesses, other cities k
   // The legacy sweep page and its search API stay, so the non-Marrakech link still works.
   assert.ok(existsSync(url("src/app/admin/prospect-discovery/page.tsx")));
   assert.ok(existsSync(url("src/app/api/admin/prospect-discovery/search/route.ts")));
-  assert.equal(sectionForPath("/admin/prospect-discovery").key, "more");
+  assert.equal(sectionForPath("/admin/prospect-discovery").key, "tools");
 });
 
 test("Reports (Phase 1): login lands on Today; Today links the Business report; the old dashboard stays reachable", () => {
@@ -253,11 +215,11 @@ test("Reports (Phase 1): login lands on Today; Today links the Business report; 
     ["Business report", "/admin/command-center"],
     ["Prospecting report", "/admin/analytics"],
     ["Activity", "/admin/activity"],
-    ["Notifications", "/admin/notifications"],
+    ["Workload", "/admin/workload"],
     ["Full dashboard (old)", "/admin/overview"],
   ]);
   for (const l of reports.links) assert.ok(existsSync(url(`src/app${l.href}/page.tsx`)), l.href);
-  assert.equal(sectionForPath("/admin/overview").key, "more");
+  assert.equal(sectionForPath("/admin/overview").key, "tools");
 
   // Command palette: same names, no entry for the old dashboard, every link a real page.
   const palette = readFileSync(url("src/components/admin/command-palette.tsx"), "utf8");
