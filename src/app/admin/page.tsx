@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, Reply, CalendarClock, Inbox, Calendar, Send, ShieldCheck, ShieldAlert, FileQuestion, History } from "lucide-react";
+import { ArrowRight, Reply, CalendarClock, Inbox, Calendar, Send, ShieldCheck, ShieldAlert, FileQuestion, History, CheckSquare, Receipt, FileText, PenLine, Check } from "lucide-react";
 import { PageHeader } from "@/components/admin/page-header";
 import { TodaysLeads } from "@/components/admin/todays-leads";
 import { GlassCard } from "@/components/admin/glass-card";
@@ -11,6 +11,7 @@ import { Badge } from "@/components/admin/badge";
 import { cn } from "@/lib/utils";
 import { STAGES, stageStatusParam, type StageKey } from "@/lib/prospect-stages";
 import type { LeadQueue } from "@/lib/next-action";
+import type { TodayExtras } from "@/lib/dal/today-extras";
 
 // TODAY — the admin home. One question: what should I do right now?
 // The previous all-metrics dashboard lives on, unchanged, at /admin/overview.
@@ -37,49 +38,42 @@ function shortDate(iso: string | null): string {
   return new Date(iso).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" });
 }
 
-function ActionCard({
-  title, count, href, icon, tone, empty, children,
-}: {
-  title: string; count: number; href: string; icon: React.ReactNode;
-  tone: "green" | "amber" | "blue" | "purple"; empty: string; children?: React.ReactNode;
-}) {
-  const tones = {
-    green:  "bg-emerald-50 os-dark:bg-emerald-500/10 text-emerald-600 os-dark:text-emerald-400",
-    amber:  "bg-amber-50 os-dark:bg-amber-500/10 text-amber-600 os-dark:text-amber-400",
-    blue:   "bg-blue-50 os-dark:bg-blue-500/10 text-blue-600 os-dark:text-blue-400",
-    purple: "bg-purple-50 os-dark:bg-purple-500/10 text-[var(--os-brand)]",
-  };
+const mad = (n: number, cur = "MAD") => `${Math.round(n).toLocaleString("fr-FR")} ${cur}`;
+const hhmm = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+const dayWord = (iso: string) => {
+  const d = new Date(iso); const t = new Date(); t.setHours(0, 0, 0, 0);
+  const n = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - t.getTime()) / 86400000);
+  return n === 0 ? "Today" : n === 1 ? "Tomorrow" : shortDate(iso);
+};
+
+type DoItem = { key: string; icon: React.ReactNode; title: string; sub: string; late?: boolean; href?: string; action?: string; onDone?: () => void };
+
+function DoRow({ item }: { item: DoItem }) {
   return (
-    <GlassCard padding="lg" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-3">
-          <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center", tones[tone])}>{icon}</div>
-          <div>
-            <div className="text-2xl font-bold text-[var(--os-text)] tabular-nums">{count}</div>
-            <div className="text-xs text-[var(--os-text-soft)]">{title}</div>
-          </div>
-        </div>
-        <Link href={href} className="text-xs text-purple-600 os-dark:text-purple-400 hover:text-purple-700 os-dark:hover:text-purple-300 flex items-center gap-1">
-          Open <ArrowRight className="w-3 h-3" />
-        </Link>
+    <div className="flex items-center gap-3 border-t border-[var(--os-border)] px-4 py-[11px] hover:bg-[var(--os-surface-2)]">
+      {item.onDone ? (
+        <button onClick={item.onDone} aria-label={`Mark done: ${item.title}`} className="grid h-5 w-5 shrink-0 place-items-center rounded-md border-[1.5px] border-[var(--os-border-hover)] bg-[var(--os-surface)] hover:border-[var(--os-text)]">
+          <Check className="h-3 w-3 opacity-0 hover:opacity-60" />
+        </button>
+      ) : <span className="w-5 shrink-0" />}
+      <span className={cn("grid h-[30px] w-[30px] shrink-0 place-items-center rounded-lg", item.late ? "bg-[var(--os-danger-bg)] text-[var(--os-danger-fg)]" : "bg-[var(--os-hover)] text-[var(--os-text-muted)]")}>{item.icon}</span>
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-[13.5px] font-medium text-[var(--os-text)]">{item.title}</div>
+        <div className="truncate text-[12.5px] text-[var(--os-text-muted)]">{item.sub}{item.late && <span className="text-[var(--os-danger-fg)]"> · late</span>}</div>
       </div>
-      {count === 0 ? <p className="text-[12px] text-[#9CA3AF] os-dark:text-[var(--os-text-soft)] py-2">{empty}</p> : children}
-    </GlassCard>
+      {item.href && item.action && (
+        <Link href={item.href} className={cn("shrink-0 rounded-lg border px-2.5 py-1.5 text-[12.5px] font-medium", item.late ? "border-[var(--os-text)] bg-[var(--os-text)] text-[var(--os-surface)]" : "border-[var(--os-border-hover)] text-[var(--os-text)] hover:border-[var(--os-text-faint)]")}>{item.action}</Link>
+      )}
+    </div>
   );
 }
 
-function RowList({ rows }: { rows: { key: string; href: string; primary: string; secondary: string }[] }) {
+function Panel({ title, right, children }: { title: string; right?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <ul className="space-y-0.5">
-      {rows.map((r) => (
-        <li key={r.key}>
-          <Link href={r.href} className="flex items-center justify-between gap-2 px-2 py-1.5 -mx-2 rounded-lg hover:bg-gray-50 os-dark:hover:bg-[var(--os-surface-2)] transition-colors">
-            <span className="text-[13px] text-[#1E293B] [.os-dark_&]:text-[var(--os-text)] truncate">{r.primary}</span>
-            <span className="text-[11px] text-[var(--os-text-faint)] shrink-0">{r.secondary}</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <section className="rounded-xl border border-[var(--os-border)] bg-[var(--os-surface)]">
+      <div className="flex items-center gap-2.5 px-4 pb-2.5 pt-3.5"><h2 className="text-[14px] font-semibold text-[var(--os-text)]">{title}</h2><div className="ml-auto">{right}</div></div>
+      {children}
+    </section>
   );
 }
 
@@ -88,6 +82,8 @@ export default function TodayPage() {
   const [data, setData] = useState<Today | null>(null);
   const [error, setError] = useState(false);
   const [queue, setQueue] = useState<LeadQueue | null | undefined>(undefined);
+  const [extras, setExtras] = useState<TodayExtras | null>(null);
+  const [doneTasks, setDoneTasks] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     fetch("/api/admin/today")
@@ -103,7 +99,15 @@ export default function TodayPage() {
       .then((r) => (r.ok ? r.json() : null))
       .then(setQueue)
       .catch(() => setQueue(null));
+    fetch("/api/admin/today/extras").then((r) => (r.ok ? r.json() : null)).then(setExtras).catch(() => setExtras(null));
   }, [router]);
+
+  /** Real action: marks the task done through the existing tasks API. */
+  async function completeTask(id: string) {
+    setDoneTasks((d) => ({ ...d, [id]: true }));
+    const r = await fetch(`/api/admin/tasks/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "DONE" }) }).catch(() => null);
+    if (!r || !r.ok) setDoneTasks((d) => ({ ...d, [id]: false }));
+  }
 
   const dateLabel = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
 
@@ -130,57 +134,90 @@ export default function TodayPage() {
   // Recorded replies only. A possible old reply is a check for Leads, not someone waiting for an answer.
   const replyItems = queue?.items.filter((i) => i.kind === "reply") ?? [];
   const followUpItems = queue?.items.filter((i) => i.group === "followUps") ?? [];
-  const queueEmpty = (text: string) => (queue === null ? "Couldn't load the queue. Open Leads to try again." : text);
   const fuUnbacked = data.followUps.unbacked;
   const unbackedTotal = fuUnbacked.dueToday + fuUnbacked.overdue;
   const unbackedNone = unbackedTotal - fuUnbacked.legacy;
 
+  const money = extras?.money ?? null;
+  const tasks = (extras?.tasks ?? []).filter((t) => !doneTasks[t.id]);
+  const doItems: DoItem[] = [
+    ...replyItems.slice(0, 4).map((i) => ({ key: `r-${i.key}`, icon: <Reply className="h-[15px] w-[15px]" />, title: `Answer ${i.name}`, sub: i.detail, href: "/admin/lead-queue?view=replies", action: "Answer" })),
+    ...followUpItems.slice(0, 4).map((i) => ({ key: `f-${i.key}`, icon: <CalendarClock className="h-[15px] w-[15px]" />, title: `Follow up ${i.name}`, sub: i.detail, href: "/admin/lead-queue?view=followUps", action: "Follow up" })),
+    ...data.enquiries.latest.slice(0, 3).map((l) => ({ key: `e-${l.id}`, icon: <Inbox className="h-[15px] w-[15px]" />, title: `Reply to ${l.fullName}`, sub: `Website enquiry · ${shortDate(l.createdAt)}`, href: `/admin/leads/${l.id}`, action: "Open" })),
+    ...(money?.overdueList ?? []).map((v) => ({ key: `i-${v.id}`, icon: <Receipt className="h-[15px] w-[15px]" />, title: `Payment reminder · ${mad(v.total, v.currency)}`, sub: `${v.clientName} · ${v.invoiceNumber}${v.dueDate ? ` · due ${shortDate(v.dueDate as unknown as string)}` : ""}`, late: true, href: "/admin/invoices", action: "Open invoices" })),
+    ...tasks.map((t) => ({ key: `t-${t.id}`, icon: <CheckSquare className="h-[15px] w-[15px]" />, title: t.title, sub: `Task${t.parentLabel ? ` · ${t.parentLabel}` : ""}${t.dueDate ? ` · due ${shortDate(t.dueDate as unknown as string)}` : ""}`, late: !!t.dueDate && new Date(t.dueDate) < new Date(new Date().setHours(0, 0, 0, 0)), onDone: () => completeTask(t.id) })),
+  ];
+  const inTalks = data.stages.IN_TALKS ?? 0;
+  const figures: [string, string, string, string][] = [
+    ["Due now", String(doItems.length), `${replyItems.length} repl${replyItems.length === 1 ? "y" : "ies"} · ${followUpItems.length} follow-up${followUpItems.length === 1 ? "" : "s"} · ${data.enquiries.new} enquir${data.enquiries.new === 1 ? "y" : "ies"}`, ""],
+    ["In talks", String(inTalks), `${extras?.proposals.length ?? 0} proposal${extras?.proposals.length === 1 ? "" : "s"} out · ${extras?.contracts.length ?? 0} awaiting signature`, "var(--os-accent)"],
+    ["Meetings", String(data.meetingsToday.length), "today", "var(--os-success-fg)"],
+  ];
+  if (money) {
+    figures.push(["Received this month", mad(money.receivedThisMonth), `${money.receivedCount} paid invoice${money.receivedCount === 1 ? "" : "s"}`, "var(--os-success-fg)"]);
+    figures.push(["Waiting to be paid", mad(money.owed), `${mad(money.overdue)} overdue`, "var(--os-warning-fg)"]);
+  }
+
   return (
     <div>
-      <PageHeader
-        title="Today"
-        subtitle={dateLabel}
-        actions={
-          <Link href="/admin/command-center" className="text-xs text-[var(--os-text-soft)] hover:text-[var(--os-text)] flex items-center gap-1">
-            Business report <ArrowRight className="w-3 h-3" />
-          </Link>
-        }
-      />
+      <div className="mb-5 flex flex-wrap items-end gap-3">
+        <div>
+          <div className="text-[12.5px] text-[var(--os-text-muted)]">{dateLabel}</div>
+          <h1 className="mt-0.5 text-[16px] font-semibold text-[var(--os-text)]">{doItems.length ? `${doItems.length} thing${doItems.length === 1 ? "" : "s"} need you today.` : "You are all caught up."}</h1>
+        </div>
+        <Link href="/admin/command-center" className="ml-auto flex items-center gap-1 text-xs text-[var(--os-text-soft)] hover:text-[var(--os-text)]">
+          Business report <ArrowRight className="w-3 h-3" />
+        </Link>
+      </div>
 
-      {/* 1. Do these first */}
-      <h2 className="text-[11px] font-bold text-[var(--os-text-faint)] uppercase tracking-[0.14em] mb-3">Do these first</h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <ActionCard title="Replies waiting for you" count={replyItems.length} href="/admin/lead-queue?view=replies"
-          icon={<Reply className="w-5 h-5" />} tone="green" empty={queueEmpty("No replies recorded.")}>
-          <RowList rows={replyItems.slice(0, 3).map((i) => ({ key: i.key, href: "/admin/lead-queue?view=replies", primary: i.name, secondary: i.detail }))} />
-        </ActionCard>
+      <div className="mb-5 grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))] overflow-hidden rounded-xl border border-[var(--os-border)] bg-[var(--os-surface)]">
+        {figures.map(([label, value, note, dot]) => (
+          <div key={label} className="border-l border-[var(--os-border)] px-[18px] py-3.5 first:border-l-0 max-sm:border-l-0 max-sm:border-t max-sm:first:border-t-0">
+            <div className="flex items-center gap-[7px] text-[12.5px] text-[var(--os-text-muted)]">{dot && <span className="h-[7px] w-[7px] rounded-full" style={{ background: dot }} />}{label}</div>
+            <div className="mt-1 text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-[var(--os-text)]">{value}</div>
+            <div className="mt-0.5 text-[12px] text-[var(--os-text-faint)]">{note}</div>
+          </div>
+        ))}
+      </div>
 
-        <ActionCard title="Follow-ups" count={followUpItems.length} href="/admin/lead-queue?view=followUps"
-          icon={<CalendarClock className="w-5 h-5" />} tone="amber" empty={queueEmpty("No follow-ups need a decision.")}>
-          <RowList rows={followUpItems.slice(0, 3).map((i) => ({ key: i.key, href: "/admin/lead-queue?view=followUps", primary: i.name, secondary: i.detail }))} />
-        </ActionCard>
-
-        <ActionCard title="New website enquiries" count={data.enquiries.new} href="/admin/leads?status=NEW"
-          icon={<Inbox className="w-5 h-5" />} tone="blue"
-          empty={data.enquiries.markedTest > 0
-            ? `No new enquiries. ${data.enquiries.markedTest} marked as internal test${data.enquiries.markedTest === 1 ? "" : "s"} ${data.enquiries.markedTest === 1 ? "is" : "are"} not counted.`
-            : "No new enquiries."}>
-          <RowList rows={data.enquiries.latest.map((l) => ({ key: l.id, href: `/admin/leads/${l.id}`, primary: l.fullName, secondary: shortDate(l.createdAt) }))} />
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+        <Panel title="Do now" right={<Link href="/admin/prospecting" className="flex items-center gap-1 text-[12.5px] text-[var(--os-text-muted)] hover:text-[var(--os-text)]">Open pipeline <ArrowRight className="w-3 h-3" /></Link>}>
+          {queue === null && <p className="border-t border-[var(--os-border)] px-4 py-3 text-[12.5px] text-[var(--os-text-muted)]">Couldn&apos;t load the queue. Open Leads to try again.</p>}
+          {doItems.length ? doItems.map((i) => <DoRow key={i.key} item={i} />) : <p className="border-t border-[var(--os-border)] px-4 py-7 text-center text-[13px] text-[var(--os-text-muted)]">Nothing due. Enjoy the quiet.</p>}
           {/* Nothing guesses which enquiries are tests; only ones marked "Internal test" by hand are left out. */}
-          <p className="text-[11px] text-[var(--os-text-faint)] mt-2">
+          <p className="border-t border-[var(--os-border)] px-4 py-2.5 text-[11.5px] text-[var(--os-text-faint)]">
             If one of these is an internal test, open it and set its status to &ldquo;Internal test&rdquo; to stop counting it.
             {data.enquiries.markedTest > 0 && <> {data.enquiries.markedTest} already marked as internal test{data.enquiries.markedTest === 1 ? "" : "s"} {data.enquiries.markedTest === 1 ? "is" : "are"} not counted.</>}
           </p>
-        </ActionCard>
-
-        <ActionCard title="Meetings today" count={data.meetingsToday.length} href="/admin/meetings?scope=today"
-          icon={<Calendar className="w-5 h-5" />} tone="purple" empty="No meetings today.">
-          <RowList rows={data.meetingsToday.map((m) => ({
-            key: m.id, href: "/admin/meetings?scope=today",
-            primary: `${m.title}${m.client?.companyName ?? m.prospect?.name ? ` · ${m.client?.companyName ?? m.prospect?.name}` : ""}`,
-            secondary: new Date(m.startAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
-          }))} />
-        </ActionCard>
+        </Panel>
+        <div className="flex flex-col gap-5">
+          <Panel title="Agenda" right={<Link href="/admin/meetings" className="text-[12.5px] text-[var(--os-text-muted)] hover:text-[var(--os-text)]">All meetings</Link>}>
+            {(extras?.meetings ?? data.meetingsToday).length === 0 && <p className="border-t border-[var(--os-border)] px-4 py-5 text-[13px] text-[var(--os-text-muted)]">No meetings today or tomorrow.</p>}
+            {(extras?.meetings ?? data.meetingsToday).map((m) => (
+              <Link key={m.id} href="/admin/meetings" className="flex items-center gap-3 border-t border-[var(--os-border)] px-4 py-[11px] hover:bg-[var(--os-surface-2)]">
+                <div className="w-14 shrink-0"><div className="text-[15px] font-semibold tabular-nums text-[var(--os-text)]">{hhmm(m.startAt as unknown as string)}</div><div className="text-[12px] text-[var(--os-text-muted)]">{dayWord(m.startAt as unknown as string)}</div></div>
+                <div className="min-w-0"><div className="truncate text-[13.5px] font-medium text-[var(--os-text)]">{m.title}</div><div className="truncate text-[12.5px] text-[var(--os-text-muted)]"><Calendar className="mr-1 inline h-3 w-3" />{m.client?.companyName ?? m.prospect?.name ?? m.type}</div></div>
+              </Link>
+            ))}
+          </Panel>
+          <Panel title="Waiting on clients">
+            {extras && extras.proposals.length + extras.contracts.length === 0 && <p className="border-t border-[var(--os-border)] px-4 py-5 text-[13px] text-[var(--os-text-muted)]">No proposals or contracts waiting.</p>}
+            {extras?.proposals.map((p) => (
+              <Link key={p.id} href={p.prospect ? `/admin/prospecting/${p.prospect.id}` : "/admin/contracts"} className="flex items-center gap-3 border-t border-[var(--os-border)] px-4 py-[11px] hover:bg-[var(--os-surface-2)]">
+                <span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-lg bg-[var(--os-hover)] text-[var(--os-text-muted)]"><FileText className="h-[15px] w-[15px]" /></span>
+                <div className="min-w-0 flex-1"><div className="truncate text-[13.5px] font-medium text-[var(--os-text)]">{p.prospect?.name ?? p.client?.companyName ?? "Proposal"}</div><div className="truncate text-[12.5px] text-[var(--os-text-muted)]">Proposal{p.packageName ? ` · ${p.packageName}` : ""}{p.sentAt ? ` · sent ${shortDate(p.sentAt as unknown as string)}` : ""}</div></div>
+                <span className="shrink-0 text-[13px] font-medium tabular-nums text-[var(--os-text)]">{mad(p.amount, p.currency)}</span>
+              </Link>
+            ))}
+            {extras?.contracts.map((c) => (
+              <Link key={c.id} href="/admin/contracts" className="flex items-center gap-3 border-t border-[var(--os-border)] px-4 py-[11px] hover:bg-[var(--os-surface-2)]">
+                <span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-lg bg-[var(--os-hover)] text-[var(--os-text-muted)]"><PenLine className="h-[15px] w-[15px]" /></span>
+                <div className="min-w-0 flex-1"><div className="truncate text-[13.5px] font-medium text-[var(--os-text)]">{c.client?.companyName ?? c.prospect?.name ?? c.title}</div><div className="truncate text-[12.5px] text-[var(--os-text-muted)]">Contract · awaiting signature</div></div>
+                <span className="shrink-0 text-[13px] font-medium tabular-nums text-[var(--os-text)]">{mad(c.amount, c.currency)}</span>
+              </Link>
+            ))}
+          </Panel>
+        </div>
       </div>
 
       {/* Follow-up dates without current evidence — shown, never presented as confirmed work */}
