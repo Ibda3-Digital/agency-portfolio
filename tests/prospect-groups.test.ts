@@ -366,7 +366,7 @@ test("list page: mobile tab grid, labelled score only, Clients without send badg
   assert.match(page, /className="grid grid-cols-2 [^"]*sm:flex/);
   assert.match(page, /p\.score != null && !!p\.scoreLabel && <ScoreBadge/);
   assert.match(page, /showsSendEvidence\(prospect\.summary\?\.group\) && <SendChip/);
-  assert.match(page, /<td colSpan=\{4\}[^>]*>\{renderMenuItems\(p, "row"\)\}<\/td>/);
+  assert.match(page, /<td colSpan=\{5\}[^>]*>\{renderMenuItems\(p, "row"\)\}<\/td>/);
   assert.match(page, /id=\{`actions-\$\{where\}-\$\{p\.id\}`\}/); // card and table copies never share an id
   assert.doesNotMatch(page, /<details>\s*<summary title="More actions"/);
   // Send-confirm safeguards unchanged: four armed sends, nothing recorded on click.

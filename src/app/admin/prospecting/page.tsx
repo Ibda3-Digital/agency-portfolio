@@ -4,7 +4,7 @@ import { Fragment, Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Plus, Upload, Send, CheckCircle, PhoneOff, Pencil, Trash2, Phone, LayoutGrid, List, Target, Search, X, Zap, ArrowUpDown, ShieldCheck, ShieldAlert, FileQuestion, MoreHorizontal, ArrowRight, Archive, MessageCircleQuestion, ExternalLink } from "lucide-react";
+import { Plus, Upload, Send, CheckCircle, PhoneOff, Pencil, Trash2, Phone, LayoutGrid, List, Target, Search, X, Zap, ArrowUpDown, ShieldCheck, ShieldAlert, FileQuestion, MoreHorizontal, ArrowRight, Archive, MessageCircleQuestion, ExternalLink, Columns3 } from "lucide-react";
 import { FaWhatsapp, FaInstagram } from "react-icons/fa";
 import { PageHeader } from "@/components/admin/page-header";
 import { FilterTabs } from "@/components/admin/filter-tabs";
@@ -17,7 +17,7 @@ import { browserToday, recordConfirmedSend, type NextFollowUp } from "@/lib/lead
 import type { SendChannel } from "@/lib/next-action";
 import { cn } from "@/lib/utils";
 import { PROSPECT_SEGMENTS, SEGMENT_LABELS, SEGMENT_TOKENS, type ProspectSegment } from "@/lib/prospect-segments";
-import { stageForStatusParam, getChannelState, CHANNEL_LABELS } from "@/lib/prospect-stages";
+import { stageForStatusParam, getChannelState, CHANNEL_LABELS, STAGES, getStage } from "@/lib/prospect-stages";
 import {
   VISIBLE_GROUPS, VISIBLE_SEND_LABELS, REPLY_LABELS, LEGACY_EVIDENCE_LABELS, getDisplayGroupByKey,
   displayStageOf, isLegacyEvidenceParam, showsSendEvidence,
@@ -339,7 +339,19 @@ function ProspectingContent() {
   const [pages, setPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [importing, setImporting] = useState(false);
-  const [view, setView] = useState<"list" | "grid">("list");
+  const [view, setViewState] = useState<"list" | "grid" | "board">("list");
+  // The chosen view is remembered in this browser only.
+  useEffect(() => {
+    // Read after mount (never during the server render); deferred so the first paint stays the default.
+    const t = setTimeout(() => {
+      try { const v = localStorage.getItem("os-sales-view"); if (v === "list" || v === "grid" || v === "board") setViewState(v); } catch { /* private mode */ }
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);
+  function setView(v: "list" | "grid" | "board") {
+    setViewState(v);
+    try { localStorage.setItem("os-sales-view", v); } catch { /* private mode */ }
+  }
   const [copied, setCopied] = useState<string | null>(null);
   const [pendingSend, setPendingSend] = useState<{ prospect: Prospect; channel: SendChannel; kind: "first" | "follow_up"; body: string } | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
@@ -683,6 +695,20 @@ function ProspectingContent() {
     );
   }
 
+  /** Quick contact: WhatsApp and Instagram go through the same confirmed, recorded send flow as the menu; Call only dials. */
+  function renderQuickContact(p: Prospect) {
+    const digits = p.phone?.replace(/\D/g, "") || "";
+    const btn = "inline-grid h-7 w-7 place-items-center rounded-[7px] border border-[var(--os-border)] bg-[var(--os-surface)] text-[var(--os-text-muted)] hover:border-[var(--os-text-faint)] hover:text-[var(--os-text)]";
+    if (!digits && !p.instagram) return <span className="text-[11px] text-[var(--os-text-faint)]">no contact</span>;
+    return (
+      <span className="inline-flex flex-wrap gap-1">
+        {digits && <button type="button" onClick={() => handleSendWA(p)} className={btn} title={`WhatsApp ${p.phone}`} aria-label={`WhatsApp ${p.name}`}><FaWhatsapp className="h-3.5 w-3.5" /></button>}
+        {p.instagram && <button type="button" onClick={() => handleSendIG(p)} className={btn} title={`Instagram @${p.instagram.replace(/^@/, "")}`} aria-label={`Instagram ${p.name}`}><FaInstagram className="h-3.5 w-3.5" /></button>}
+        {digits && <a href={`tel:${p.phone}`} className={btn} title={`Call ${p.phone}`} aria-label={`Call ${p.name}`}><Phone className="h-3.5 w-3.5" /></a>}
+      </span>
+    );
+  }
+
   function renderName(p: Prospect) {
     return (
       <div className="min-w-0">
@@ -704,6 +730,7 @@ function ProspectingContent() {
           <StageBadge prospect={p} />
         </div>
         <div className="flex items-center gap-1.5 flex-wrap mb-3"><Chips prospect={p} /></div>
+        <div className="mb-2.5">{renderQuickContact(p)}</div>
         <div className="flex items-start justify-between gap-2 pt-2.5 border-t border-[var(--os-border)]">
           <div className="pt-0.5">{renderNextAction(p)}</div>
           {renderMenuButton(p, "card")}
@@ -735,6 +762,9 @@ function ProspectingContent() {
               </button>
               <button onClick={() => setView("grid")} title="Cards" className={cn("p-1.5 rounded-md transition-colors", view === "grid" ? "bg-[var(--os-surface)] text-[var(--os-text)] shadow-sm shadow-slate-900/[0.04]" : "text-[var(--os-text-muted)] hover:text-[var(--os-text)]")}>
                 <LayoutGrid className="w-4 h-4" />
+              </button>
+              <button onClick={() => setView("board")} title="Pipeline board" aria-label="Pipeline board" className={cn("p-1.5 rounded-md transition-colors", view === "board" ? "bg-[var(--os-surface)] text-[var(--os-text)] shadow-sm shadow-slate-900/[0.04]" : "text-[var(--os-text-muted)] hover:text-[var(--os-text)]")}>
+                <Columns3 className="w-4 h-4" />
               </button>
             </div>
             <input ref={fileRef} type="file" accept=".csv" onChange={handleImport} className="hidden" />
@@ -974,6 +1004,7 @@ function ProspectingContent() {
                   <th className="text-left px-4 py-2.5 text-[var(--os-text-muted)] font-medium text-[11px] uppercase tracking-wider">Prospect</th>
                   <th className="text-left px-4 py-2.5 text-[var(--os-text-muted)] font-medium text-[11px] uppercase tracking-wider">Status</th>
                   <th className="text-left px-4 py-2.5 text-[var(--os-text-muted)] font-medium text-[11px] uppercase tracking-wider">Next step</th>
+                  <th className="text-left px-4 py-2.5 text-[var(--os-text-muted)] font-medium text-[11px] uppercase tracking-wider">Contact</th>
                   <th className="px-4 py-2.5"><span className="sr-only">More</span></th>
                 </tr>
               </thead>
@@ -984,11 +1015,12 @@ function ProspectingContent() {
                       <td className="px-4 py-3">{renderName(p)}</td>
                       <td className="px-4 py-3"><div className="flex flex-col items-start gap-1"><StageBadge prospect={p} /><div className="flex flex-wrap gap-1"><Chips prospect={p} /></div></div></td>
                       <td className="px-4 py-3">{renderNextAction(p)}</td>
+                      <td className="px-4 py-3">{renderQuickContact(p)}</td>
                       <td className="px-4 py-3 text-right w-12">{renderMenuButton(p, "row")}</td>
                     </tr>
                     {openMenuId === p.id && (
                       <tr className="border-b border-[var(--os-border)] bg-gray-50/60 os-dark:bg-[var(--os-surface-2)]">
-                        <td colSpan={4} className="px-4 pb-3 pt-0">{renderMenuItems(p, "row")}</td>
+                        <td colSpan={5} className="px-4 pb-3 pt-0">{renderMenuItems(p, "row")}</td>
                       </tr>
                     )}
                   </Fragment>
@@ -997,6 +1029,24 @@ function ProspectingContent() {
             </table>
             </div>
           </div>
+          {pagination}
+        </>
+      ) : view === "board" ? (
+        /* Pipeline board: this page's prospects by stage. Stages change only through the actions on each card. */
+        <>
+          <div className="grid auto-cols-[minmax(232px,1fr)] grid-flow-col gap-2.5 overflow-x-auto pb-1.5">
+            {STAGES.map((st) => {
+              const items = displayedProspects.filter((p) => getStage(p.status)?.key === st.key);
+              return (
+                <section key={st.key} aria-label={st.label} className="flex min-h-[280px] flex-col gap-2 rounded-xl border border-[var(--os-border)] bg-[var(--os-surface-2)] p-2.5">
+                  <div className="flex items-center gap-2 px-1 pb-1 pt-0.5 text-[13.5px] font-semibold text-[var(--os-text)]">{st.label}<span className="font-medium text-[var(--os-text-faint)]">{items.length}</span></div>
+                  {items.map((p) => <div key={p.id} className="min-w-0 overflow-hidden rounded-[10px] border border-[var(--os-border)] bg-[var(--os-surface)] p-3 [&_.os-btn-primary]:whitespace-normal [&_.os-btn-primary]:text-left">{renderCard(p)}</div>)}
+                  {items.length === 0 && <p className="px-1 py-3 text-[12px] text-[var(--os-text-faint)]">None on this page</p>}
+                </section>
+              );
+            })}
+          </div>
+          <p className="mt-2 text-[11.5px] text-[var(--os-text-faint)]">Showing the prospects on this page of results, grouped by stage. Use the groups and filters above to narrow the list.</p>
           {pagination}
         </>
       ) : (

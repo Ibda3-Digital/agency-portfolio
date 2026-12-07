@@ -20,8 +20,9 @@ export async function GET(req: Request) {
     conditions.push({ phone: { contains: digits.slice(-8) } });
   }
   if (instagram && instagram.length >= 2) {
-    const handle = instagram.replace(/^@/, "");
-    conditions.push({ instagram: { equals: handle, mode: "insensitive" } });
+    const handle = instagram.replace(/^@/, "").trim();
+    // Handles are stored as typed, with or without "@": match both.
+    conditions.push({ instagram: { equals: handle, mode: "insensitive" } }, { instagram: { equals: `@${handle}`, mode: "insensitive" } });
   }
   if (name && name.length >= 3) {
     conditions.push({ name: { contains: name, mode: "insensitive" } });
