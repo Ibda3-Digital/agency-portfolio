@@ -1,14 +1,15 @@
 "use client";
 
+import { MoneySummary } from "@/components/admin/money-summary";
+import { PaymentsDialog } from "@/components/admin/payments-dialog";
 import { useDialog } from "@/components/admin/dialog";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Receipt, DollarSign, AlertCircle, Clock, Plus, Download,
+  Receipt, AlertCircle, Plus, Download,
   CheckCircle, Trash2, X, Loader2,
 } from "lucide-react";
 import { PageHeader } from "@/components/admin/page-header";
-import { StatCard } from "@/components/admin/stat-card";
 import { FilterTabs } from "@/components/admin/filter-tabs";
 import { EmptyState } from "@/components/admin/empty-state";
 import { Badge } from "@/components/admin/badge";
@@ -34,6 +35,8 @@ type Invoice = {
   paidAt: string | null;
   notes: string | null;
   createdAt: string;
+  /** V2: payments recorded against this invoice (none for invoices paid before payment tracking). */
+  payments?: { id: string; amount: number; method: string; paidAt: string; reference: string }[];
 };
 
 type Proposal = {
@@ -89,6 +92,8 @@ export default function InvoicesPage() {
   const [showForm, setShowForm] = useState(false);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ kind: "error" | "success"; msg: string } | null>(null);
+  const [payFor, setPayFor] = useState<Invoice | null>(null);
+  const [moneyKey, setMoneyKey] = useState(0);
 
   /* fetch data */
   useEffect(() => {
@@ -111,12 +116,6 @@ export default function InvoicesPage() {
   }, [invoices, filter]);
 
   /* stats */
-  const stats = useMemo(() => {
-    const totalRevenue = invoices.filter((i) => i.status === "PAID").reduce((s, i) => s + i.total, 0);
-    const outstanding = invoices.filter((i) => ["SENT", "OVERDUE"].includes(i.status)).reduce((s, i) => s + i.total, 0);
-    const overdueCount = invoices.filter((i) => i.status === "OVERDUE").length;
-    return { total: invoices.length, totalRevenue, outstanding, overdueCount };
-  }, [invoices]);
 
   const tabs = STATUSES.map((s) => ({
     value: s,
@@ -125,16 +124,16 @@ export default function InvoicesPage() {
   }));
 
   /* actions */
-  async function markPaid(id: string) {
-    const res = await fetch(`/api/admin/invoices/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: "PAID" }),
-    });
-    if (res.ok) {
-      const updated = await res.json();
-      setInvoices((prev) => prev.map((i) => (i.id === id ? updated : i)));
-    }
+  /** V2: payments are recorded one by one (partial, cash…); the invoice becomes PAID when the balance reaches zero. */
+  function markPaid(id: string) {
+    const inv = invoices.find((i) => i.id === id);
+    if (inv) setPayFor(inv);
+  }
+
+  async function reloadInvoices() {
+    const r = await fetch("/api/admin/invoices");
+    if (r.ok) { const d = await r.json(); setInvoices(d.invoices ?? d); }
+    setMoneyKey((k) => k + 1);
   }
 
   async function deleteInvoice(id: string) {
@@ -221,13 +220,8 @@ export default function InvoicesPage() {
         }
       />
 
-      {/* Stats row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
-        <StatCard value={stats.total} label="Total invoices" icon={<Receipt className="w-5 h-5" />} index={0} />
-        <RevenueStatCard value={stats.totalRevenue} />
-        <StatCard value={stats.outstanding} label="Outstanding" icon={<Clock className="w-5 h-5" />} index={2} suffix=" MAD" />
-        <StatCard value={stats.overdueCount} label="Overdue" icon={<AlertCircle className="w-5 h-5" />} index={3} />
-      </div>
+      {/* V2 money figures: received (with cash), outstanding, expenses, profit */}
+      <MoneySummary refreshKey={moneyKey} />
 
       {/* Filters */}
       <div className="mb-4">
@@ -282,7 +276,7 @@ export default function InvoicesPage() {
                       {downloadingId === inv.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
                     </button>
                     {inv.status !== "PAID" && inv.status !== "CANCELLED" && (
-                      <button onClick={() => markPaid(inv.id)} className="p-1.5 rounded-lg text-[var(--os-text-muted)] hover:text-emerald-600 os-dark:hover:text-emerald-400 hover:bg-emerald-50 os-dark:hover:bg-emerald-500/10 transition-colors" title="Mark Paid"><CheckCircle className="w-3.5 h-3.5" /></button>
+                      <button onClick={() => markPaid(inv.id)} className="p-1.5 rounded-lg text-[var(--os-text-muted)] hover:text-emerald-600 os-dark:hover:text-emerald-400 hover:bg-emerald-50 os-dark:hover:bg-emerald-500/10 transition-colors" title="Record payment" aria-label="Record payment"><CheckCircle className="w-3.5 h-3.5" /></button>
                     )}
                     <button onClick={() => deleteInvoice(inv.id)} className="p-1.5 rounded-lg text-[var(--os-text-muted)] hover:text-red-600 os-dark:hover:text-red-400 hover:bg-red-50 os-dark:hover:bg-red-500/10 transition-colors" title="Delete"><Trash2 className="w-3.5 h-3.5" /></button>
                   </div>
@@ -318,6 +312,12 @@ export default function InvoicesPage() {
                         <span className="text-[14px] font-semibold text-[var(--os-text)]">
                           {formatMAD(inv.total)} <span className="text-[10px] font-normal text-[#9CA3AF] os-dark:text-[var(--os-text-soft)]">{inv.currency}</span>
                         </span>
+                        {!!inv.payments?.length && (
+                          <span className="block text-[11px] text-[var(--os-text-soft)]">
+                            Paid {formatMAD(inv.payments.reduce((t, p) => t + p.amount, 0))}
+                            {inv.status !== "PAID" && <> · balance {formatMAD(Math.max(0, inv.total - inv.payments.reduce((t, p) => t + p.amount, 0)))}</>}
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-3">
                         <Badge variant={STATUS_BADGE[inv.status] as "blue" | "green" | "red" | "default"} dot size="sm">{inv.status}</Badge>
@@ -339,7 +339,8 @@ export default function InvoicesPage() {
                             <button
                               onClick={() => markPaid(inv.id)}
                               className="p-1.5 rounded-lg text-[var(--os-text-muted)] hover:text-emerald-600 os-dark:hover:text-emerald-400 hover:bg-emerald-50 os-dark:hover:bg-emerald-500/10 transition-colors"
-                              title="Mark as Paid"
+                              title="Record payment"
+                              aria-label="Record payment"
                             >
                               <CheckCircle className="w-4 h-4" />
                             </button>
@@ -390,26 +391,11 @@ export default function InvoicesPage() {
           </button>
         </div>
       )}
+      {payFor && <PaymentsDialog invoice={payFor} onClose={() => setPayFor(null)} onChanged={reloadInvoices} />}
     </div>
   );
 }
 
-/* ---------- Revenue stat (custom for MAD formatting) ---------- */
-function RevenueStatCard({ value }: { value: number }) {
-  return (
-    <div className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-surface)] p-4 sm:p-5 shadow-sm">
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-[var(--os-hover)] border border-[var(--os-border)] text-[var(--os-text-muted)] os-dark:text-[var(--os-text-soft)]">
-          <DollarSign className="w-5 h-5" />
-        </div>
-      </div>
-      <div className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--os-brand)]">
-        {formatMAD(value)}<span className="text-[12px] sm:text-[13px] font-medium text-[#9CA3AF] os-dark:text-[var(--os-text-soft)] ml-1.5">MAD</span>
-      </div>
-      <div className="text-[12px] sm:text-[13px] text-[var(--os-text-soft)] mt-1 font-medium">Revenue (paid)</div>
-    </div>
-  );
-}
 
 /* ========== Create Invoice Form Modal ========== */
 type CreateInvoiceData = {

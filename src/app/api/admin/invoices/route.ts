@@ -65,6 +65,7 @@ export async function GET(req: Request) {
     prisma.invoice.findMany({
       where,
       orderBy: { createdAt: "desc" },
+      include: { payments: { select: { id: true, amount: true, method: true, paidAt: true, reference: true }, orderBy: { paidAt: "asc" } } },
       skip: (page - 1) * limit,
       take: limit,
     }),

@@ -567,9 +567,86 @@ model Invoice {
   createdByName String    @map("created_by_name")
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
+  /// V2: individual payments (partial, cash, transfer…). Historical invoices marked PAID before
+  /// payment tracking have none; they are reported separately, never back-filled.
+  payments      InvoicePayment[]
 
   @@index([status])
   @@map("invoices")
+}
+
+/// V2 Money: one payment received against an invoice. Many per invoice (partial payments).
+model InvoicePayment {
+  id             String   @id @default(cuid())
+  invoiceId      String   @map("invoice_id")
+  amount         Float
+  method         String   // BANK_TRANSFER | CASH | CHEQUE | CARD
+  paidAt         DateTime @map("paid_at")
+  reference      String   @default("")
+  /// Client-generated key: a repeated submit of the same form returns the first payment instead of a second one.
+  idempotencyKey String?  @unique @map("idempotency_key")
+  createdById    String   @map("created_by_id")
+  createdByName  String   @map("created_by_name")
+  createdAt      DateTime @default(now()) @map("created_at")
+  invoice        Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@index([invoiceId])
+  @@index([paidAt])
+  @@map("invoice_payments")
+}
+
+/// V2 Money: money spent by the agency.
+model Expense {
+  id            String   @id @default(cuid())
+  spentAt       DateTime @map("spent_at")
+  category      String   // ADS | FREELANCERS | SOFTWARE | HOSTING | OFFICE | EQUIPMENT | OTHER
+  vendor        String   @default("")
+  amount        Float
+  currency      String   @default("MAD")
+  method        String   @default("BANK_TRANSFER") // BANK_TRANSFER | CASH | CHEQUE | CARD
+  notes         String   @default("")
+  createdById   String   @map("created_by_id")
+  createdByName String   @map("created_by_name")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@index([spentAt])
+  @@map("expenses")
+}
+
+/// V2 Marketing: a paid advertising campaign run on Meta, Instagram, Google or TikTok (tracking only).
+model AdCampaign {
+  id            String     @id @default(cuid())
+  platform      String     // META | INSTAGRAM | GOOGLE | TIKTOK | OTHER
+  name          String
+  status        String     @default("ACTIVE") // ACTIVE | PAUSED | ENDED
+  dailyBudget   Float      @default(0) @map("daily_budget")
+  currency      String     @default("MAD")
+  createdById   String     @map("created_by_id")
+  createdByName String     @map("created_by_name")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+  results       AdResult[]
+
+  @@map("ad_campaigns")
+}
+
+/// V2 Marketing: results of one campaign for one week, entered from the ad platform.
+model AdResult {
+  id            String     @id @default(cuid())
+  campaignId    String     @map("campaign_id")
+  weekStart     DateTime   @map("week_start")
+  spend         Float      @default(0)
+  conversations Int        @default(0)
+  qualified     Int        @default(0)
+  conversions   Int        @default(0)
+  revenue       Float      @default(0)
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+  campaign      AdCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, weekStart])
+  @@map("ad_results")
 }
 
 model BlogPost {
@@ -876,6 +953,8 @@ model ContentPost {
   title            String
   format           String // REEL | CAROUSEL | POST | STORY
   status           String    @default("IDEA") // IDEA | DRAFT | READY | SCHEDULED | PUBLISHED
+  /// V2: where the post goes. Existing posts default to Instagram, which the planner was built for.
+  channel          String    @default("INSTAGRAM") // INSTAGRAM | FACEBOOK | LINKEDIN | TIKTOK | BLOG
   plannedAt        DateTime? @map("planned_at")
   pillar           String    @default("")
   hook             String    @default("")
