@@ -8,7 +8,7 @@
   --f-soft: #6f6f7a;
   --f-line: rgba(255, 255, 255, 0.1);
   --f-line-2: rgba(255, 255, 255, 0.2);
-  --f-grad: linear-gradient(100deg, #4d94ff 0%, #60a5fa 100%);
+  --f-grad: #00aaff;
   --f-glow: 0.16;
   /* next/font family names directly: var(--font-inter) also carries "Inter Fallback" (local
      Arial), which has Arabic glyphs and would win over Tajawal. */
@@ -25,8 +25,6 @@
   font: 400 16px/1.6 var(--body);
 }
 :global(.dark) .f { --f-bg: #050507; --f-glow: 0.12; border-top: 1px solid rgba(255, 255, 255, 0.11); }
-.f::before { content: ""; position: absolute; z-index: -1; width: 900px; height: 900px; border-radius: 50%; top: -520px; inset-inline-end: -260px; background: radial-gradient(circle, #0066ff 0%, transparent 62%); opacity: var(--f-glow); pointer-events: none; }
-.f::after { content: ""; position: absolute; z-index: -1; width: 700px; height: 700px; border-radius: 50%; bottom: -420px; inset-inline-start: -200px; background: radial-gradient(circle, #2563eb 0%, transparent 62%); opacity: calc(var(--f-glow) * 0.8); pointer-events: none; }
 .f *, .f *::before, .f *::after { box-sizing: border-box; }
 .f :where(a) { color: inherit; text-decoration: none; }
 .f :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
@@ -40,7 +38,7 @@
 .brand img { display: block; width: 44px; height: 44px; border-radius: 10px; }
 .brand p { margin: 14px 0 0; max-width: 34ch; font: 400 15px/1.7 var(--body); color: var(--f-muted); }
 .city { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font: 500 13.5px/1.4 var(--body); color: var(--f-ink); }
-.city::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--f-grad); box-shadow: 0 0 0 4px rgba(77, 148, 255, 0.15); }
+.city::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--f-grad); }
 .colH { margin: 0 0 14px; font: 400 11.5px/1.6 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--f-soft); }
 .f[dir="rtl"] .colH { font-family: var(--font-arabic), system-ui, sans-serif; letter-spacing: 0; font-size: 13px; }
 .links { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
@@ -62,7 +60,7 @@
 /* 2. Oversized wordmark */
 .mark { container-type: inline-size; border-top: 1px solid var(--f-line); padding-top: clamp(16px, 2.2vw, 28px); }
 .mark p { margin: 0; direction: ltr; text-align: center; white-space: nowrap; font: 800 15.2cqw/0.78 "Cabinet Grotesk", system-ui, sans-serif; letter-spacing: -0.045em;
-          background: linear-gradient(180deg, rgba(242, 241, 238, 0.95) 0%, rgba(242, 241, 238, 0.55) 55%, rgba(77, 148, 255, 0.18) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+          color: rgba(242, 241, 238, 0.92);
           padding-bottom: 0.04em; user-select: none; }
 .mark p span { padding-inline-end: 0.06em; margin-inline-end: -0.06em; background: var(--f-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 

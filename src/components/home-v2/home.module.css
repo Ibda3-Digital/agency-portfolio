@@ -9,8 +9,8 @@
   --line-2: rgba(11, 11, 15, 0.22);
   --plate: #ecebe5;
   --err: #b42318;
-  --grad: linear-gradient(100deg, #0066ff 0%, #003d99 100%);
-  --cta-grad: linear-gradient(100deg, #0066ff 0%, #003d99 100%);
+  --grad: #00aaff;
+  --cta-grad: #00aaff;
   --display: "Cabinet Grotesk", var(--font-alexandria), system-ui, sans-serif;
   --body: var(--font-inter), var(--font-tajawal), system-ui, sans-serif;
   --serif: var(--font-instrument), Georgia, serif;
@@ -39,8 +39,8 @@
   --line-2: rgba(255, 255, 255, 0.2);
   --plate: #121216;
   --err: #fda29b;
-  --grad: linear-gradient(100deg, #4d94ff 0%, #60a5fa 100%);
-  --cta-grad: linear-gradient(100deg, #0066ff 0%, #003d99 100%);
+  --grad: #00aaff;
+  --cta-grad: #00aaff;
 }
 
 /* Homepage-only harmonisation of the shared chrome (Navbar, Footer, cookie banner):
@@ -84,8 +84,8 @@
 .pill { display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; font-weight: 600; white-space: nowrap; transition: transform 0.3s var(--ease), background 0.3s, color 0.3s, box-shadow 0.3s; }
 .pill:active { transform: scale(0.98); }
 .pill svg { width: 18px; height: 18px; flex: none; }
-.pillGrad { background: var(--cta-grad); color: #fff !important; padding: 18px 28px; font-size: 16px; box-shadow: 0 12px 30px -14px rgba(0, 102, 255, 0.6); }
-.pillGrad:hover { transform: translateY(-2px); box-shadow: 0 16px 34px -14px rgba(0, 102, 255, 0.7); }
+.pillGrad { background: var(--cta-grad); color: #0a0a0a !important; padding: 18px 28px; font-size: 16px; box-shadow: none; }
+.pillGrad:hover { transform: translateY(-2px); box-shadow: none; }
 .pillWhite { background: #fff; color: #0b0b0f !important; padding: 20px 30px; font-size: 17px; }
 .pillWhite:hover { transform: translateY(-2px); }
 .linkU { display: inline-flex; gap: 8px; font-weight: 600; border-bottom: 2px solid var(--line-2); padding-bottom: 3px; transition: border-color 0.2s; }
@@ -121,49 +121,69 @@
 .heroAlt .linkU { align-items: center; }
 .heroAlt svg { width: 16px; height: 16px; flex: none; }
 
-/* Diagnosis card: calm dark navy in both themes, one faint blue wash, so the gradient button is the
-   only strong blue in the section. It redefines the page tokens locally, so everything inside
-   (headline, form, errors, step 2) reads light on dark.
-   Contrast on the card (#0c0e17–#12141d): --ink ~16:1, --muted ~7.8:1, --field-edge ~3.5:1, --focus ~6:1. */
+/* Diagnosis card: an editorial black panel in both themes. A labelled top rule (kicker + trust line),
+   a large serif headline in the homepage slogan's voice, silver copy, and one solid white CTA.
+   No gradients, glows, shadows or accent colour. It redefines the page tokens locally, so everything
+   inside (headline, form, errors, step 2) reads light on dark.
+   Contrast on #111111: --ink ~18.9:1, --muted ~9.4:1, --dim ~5.2:1, --field-edge ~3.3:1. */
 .heroBody.dgCard {
-  --ink: #f4f3f8;
-  --muted: #a9a8bd;
+  --ink: #ffffff;
+  --muted: #b3b3b3;
+  --dim: #8c8c8c;
   --line: rgba(255, 255, 255, 0.12);
-  --line-2: rgba(255, 255, 255, 0.22);
+  --line-2: rgba(255, 255, 255, 0.24);
   --err: #ffa39a;
-  --focus: #4d94ff;
-  --field-edge: rgba(255, 255, 255, 0.38);
-  --field-bg: rgba(255, 255, 255, 0.04);
-  --field-bg-on: rgba(255, 255, 255, 0.065);
-  --ring: 0 0 0 3px rgba(77, 148, 255, 0.38);
-  --ring-err: 0 0 0 3px rgba(255, 163, 154, 0.3);
+  --focus: #ffffff;
+  --field-edge: rgba(255, 255, 255, 0.3);
+  --field-bg: transparent;
+  --field-bg-on: rgba(255, 255, 255, 0.03);
+  --ring: 0 0 0 1px var(--focus);
+  --ring-err: 0 0 0 1px var(--err);
   position: relative;
   isolation: isolate;
   margin-top: clamp(28px, 3.6vw, 52px);
-  padding: clamp(32px, 4.6vw, 68px);
+  padding: clamp(28px, 3.4vw, 52px) clamp(28px, 4.6vw, 72px) clamp(40px, 5.4vw, 84px);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 28px;
-  background:
-    radial-gradient(70% 110% at 0% 0%, rgba(0, 102, 255, 0.11), transparent 62%),
-    linear-gradient(160deg, #12141d 0%, #0c0e17 100%);
+  border-radius: 6px;
+  background: #111111;
   color: var(--ink);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 32px 70px -44px rgba(4, 12, 32, 0.55);
+  box-shadow: none;
+  row-gap: clamp(36px, 4.6vw, 72px);
   /* Top-aligned: the headline stays put when step 2 makes the form taller. */
   align-items: start;
 }
-:global(.dark) .heroBody.dgCard { border-color: rgba(255, 255, 255, 0.1); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset; }
-.dgCard .heroSub { color: var(--muted); }
-.dgCard input:-webkit-autofill { -webkit-text-fill-color: var(--ink); box-shadow: 0 0 0 1000px #161926 inset; caret-color: var(--ink); }
+:global(.dark) .heroBody.dgCard { border-color: rgba(255, 255, 255, 0.1); }
+/* Top rule: kicker at the start edge, the trust line at the end edge. */
+.dgTop { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 32px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.dgKicker { margin: 0; font: 600 11.5px/1.4 var(--body); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink); }
+.root[dir="rtl"] .dgKicker { letter-spacing: 0.04em; font-size: 12.5px; }
+.dgTrust { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 0; }
+.dgTrust li { font-size: 12.5px; font-weight: 500; color: var(--dim); }
+.dgTrust li + li::before { content: ""; display: inline-block; width: 1px; height: 10px; margin-inline: 14px; vertical-align: -1px; background: var(--line-2); }
+.root[dir="rtl"] .dgTrust li { font-size: 13px; }
+/* Headline: the homepage slogan's serif, at a section scale. */
+.dgCard .heroCopy { grid-column: 1 / span 7; }
+.dgCard .heroTitle { font-family: var(--serif); font-weight: 400; font-size: clamp(2.6rem, 5vw, 5.1rem); line-height: 1; letter-spacing: -0.03em; text-wrap: balance; }
+.dgLine { display: block; }
+.root[dir="rtl"] .dgCard .heroTitle { font-family: var(--display); font-weight: 700; letter-spacing: 0; line-height: 1.3; font-size: clamp(2.3rem, 4.2vw, 4.2rem); }
+.dgCard .heroSub { margin-top: clamp(20px, 2vw, 28px); color: var(--muted); font-size: 1.05rem; line-height: 1.6; max-width: 40ch; }
+/* Form column starts at the headline's second line, so the two read as one composition. */
+.dgCard .heroForm { grid-column: 8 / -1; padding-top: clamp(0px, 1.6vw, 26px); }
+.dgCard input:-webkit-autofill { -webkit-text-fill-color: var(--ink); box-shadow: 0 0 0 1000px #1a1a1a inset; caret-color: var(--ink); }
+/* Solid white CTA with black text (inside the card only; .pillGrad keeps its look elsewhere). */
+.dgCard .pillGrad { background: #ffffff; color: #111111 !important; box-shadow: none; transition: background-color 0.2s; }
+.dgCard .pillGrad:hover { background: #e4e4e4; box-shadow: none; transform: none; }
+.dgArrow svg { width: 18px; height: 18px; display: block; transition: transform 0.25s var(--ease); }
+.dgGo:hover .dgArrow svg { transform: translateX(3px); }
+.dgCard .dgSpin { border-color: rgba(17, 17, 17, 0.25); border-top-color: #111111; }
+.dgCard .dgLabel { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+.root[dir="rtl"] .dgCard .dgLabel { letter-spacing: 0; font-size: 13.5px; }
 /* WhatsApp: a quiet secondary text link under the form. */
-.dgCard .heroAlt { margin-top: 24px; font-size: 14px; color: var(--muted); }
-.dgCard .heroAlt .linkU { font-weight: 500; border-bottom-width: 1px; border-color: rgba(255, 255, 255, 0.24); transition: color 0.2s, border-color 0.2s; }
+.dgCard .heroAlt { margin-top: 28px; font-size: 14px; color: var(--muted); }
+.dgCard .heroAlt .linkU { font-weight: 500; border-bottom-width: 1px; border-color: var(--line-2); transition: color 0.2s, border-color 0.2s; }
 .dgCard .heroAlt .linkU:hover { color: var(--ink); border-color: currentColor; }
 .dgCard .heroAlt svg { width: 15px; height: 15px; }
 .dgCard .dgText:focus-visible, .dgCard .linkU:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-/* Trust indicators: a quiet inline row of small reassurance items. */
-.dgTrust { list-style: none; margin: 28px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
-.dgTrust li { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--muted); }
-.dgTrust svg { width: 14px; height: 14px; flex: none; color: var(--focus, #4d94ff); }
 @keyframes fade { from { opacity: 0; transform: translateY(14px); } }
 .idxNum { font: 600 12.5px/1 var(--body); letter-spacing: 0.02em; font-variant-numeric: tabular-nums; color: var(--muted); }
 
@@ -174,8 +194,8 @@
 .root[dir="rtl"] .dgLabel { font-size: 14.5px; }
 .dgRow {
   display: flex; align-items: stretch; gap: 8px;
-  min-height: 74px; padding: 7px; padding-inline-start: 24px;
-  border: 1px solid var(--field-edge); border-radius: 20px;
+  min-height: 68px; padding: 6px; padding-inline-start: 22px;
+  border: 1px solid var(--field-edge); border-radius: 6px;
   background: var(--field-bg);
   transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
 }
@@ -183,14 +203,13 @@
 .dgRow[data-invalid] { border-color: var(--err); }
 .dgRow[data-invalid]:focus-within { box-shadow: var(--ring-err); }
 @media (hover: hover) {
-  .dgRow:not(:focus-within):not([data-invalid]):hover { border-color: rgba(255, 255, 255, 0.5); }
+  .dgRow:not(:focus-within):not([data-invalid]):hover { border-color: rgba(255, 255, 255, 0.55); }
 }
-.dgUrl { flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--ink); font: 600 clamp(1.2rem, 1.6vw, 1.45rem)/1.3 var(--display); letter-spacing: -0.01em; outline: none; }
+.dgUrl { flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--ink); font: 500 clamp(1.1rem, 1.4vw, 1.3rem)/1.3 var(--body); letter-spacing: -0.005em; outline: none; }
 .dgUrl::placeholder, .dgCtl::placeholder { color: var(--muted); opacity: 0.8; }
-.dgGo { flex: none; justify-content: center; min-height: 52px; border: 0; border-radius: 14px; cursor: pointer; box-shadow: 0 8px 22px -12px rgba(0, 102, 255, 0.75); }
-.dgGo:hover { box-shadow: 0 12px 26px -12px rgba(0, 102, 255, 0.85); }
+.dgGo { flex: none; justify-content: center; min-height: 52px; border: 0; border-radius: 4px; cursor: pointer; box-shadow: none; }
 /* Inside the bar the button fills its height and stays put on hover. */
-.dgRow .dgGo { padding-block: 0; padding-inline: 28px; border-radius: 14px; }
+.dgRow .dgGo { padding-block: 0; padding-inline: 26px; border-radius: 3px; }
 .dgRow .dgGo:hover { transform: none; }
 .dgGo:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .dgGo:disabled { opacity: 0.75; cursor: progress; transform: none; }
@@ -210,7 +229,7 @@
 .dgFields .label { display: block; margin-bottom: 8px; color: var(--ink); }
 .dgReq { color: var(--err); margin-inline-start: 3px; }
 .dgOpt { font-weight: 500; color: var(--muted); }
-.dgCtl { display: block; width: 100%; min-height: 52px; padding: 13px 18px; border: 1px solid var(--field-edge); border-radius: 14px; background: var(--field-bg); color: var(--ink); font: 500 16px/1.45 var(--body); outline: none; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s; }
+.dgCtl { display: block; width: 100%; min-height: 52px; padding: 13px 18px; border: 1px solid var(--field-edge); border-radius: 4px; background: var(--field-bg); color: var(--ink); font: 500 16px/1.45 var(--body); outline: none; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s; }
 .dgCtl:focus { border-color: var(--focus); background: var(--field-bg-on); box-shadow: var(--ring); }
 .dgCtl[aria-invalid="true"] { border-color: var(--err); }
 .dgCtl[aria-invalid="true"]:focus { box-shadow: var(--ring-err); }
@@ -220,7 +239,7 @@ textarea.dgCtl { resize: vertical; min-height: 96px; }
 .dgText:hover { color: var(--ink); border-color: currentColor; }
 .dgText:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .dgText:disabled { opacity: 0.5; cursor: default; }
-.dgAlert { margin: 18px 0 0; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--err) 55%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--err) 9%, transparent); font-size: 14.5px; outline: none; }
+.dgAlert { margin: 18px 0 0; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--err) 55%, transparent); border-radius: 4px; background: color-mix(in srgb, var(--err) 9%, transparent); font-size: 14.5px; outline: none; }
 .dgAlert a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .dgSpin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.45); border-top-color: #fff; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -247,7 +266,7 @@ textarea.dgCtl { resize: vertical; min-height: 96px; }
 .go { grid-column: 12; justify-self: end; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line-2); display: grid; place-items: center; margin-inline-end: 4px; transition: background 0.4s, border-color 0.4s, transform 0.5s var(--ease); }
 @media (hover: hover) {
   .offer li:hover::before { transform: scaleX(1); }
-  .offer li:hover .row, .offer li:hover .rowNum, .offer li:hover .rowDesc { color: #fff; }
+  .offer li:hover .row, .offer li:hover .rowNum, .offer li:hover .rowDesc { color: #0a0a0a; }
   .offer li:hover .rowName { transform: translateX(12px); }
   .root[dir="rtl"] .offer li:hover .rowName { transform: translateX(-12px); }
   .offer li:hover .go { background: #fff; color: #111; border-color: #fff; transform: rotate(-45deg); }
@@ -334,7 +353,7 @@ textarea.dgCtl { resize: vertical; min-height: 96px; }
   border-color: var(--t-edge);
   color: var(--ink);
   padding: 28px 28px 24px;
-  box-shadow: 0 1px 0 rgba(11, 11, 15, 0.03), 0 20px 40px -28px rgba(0, 41, 102, 0.3);
+  box-shadow: 0 1px 0 rgba(11, 11, 15, 0.03), 0 20px 40px -28px rgba(0, 0, 0, 0.3);
   font-size: 15.5px;
   line-height: 1.6;
 }
@@ -349,18 +368,18 @@ textarea.dgCtl { resize: vertical; min-height: 96px; }
 .tCard figcaption span span:last-child { opacity: 1; color: var(--muted); font-size: 13.5px; }
 
 /* ── 6. Contact: full-width gradient (deeper stops keep white text ≥ 4.5:1) ── */
-.cta { position: relative; overflow: hidden; background: var(--cta-grad); color: #fff; padding-block: clamp(64px, 8vw, 130px) clamp(48px, 5vw, 80px); }
-.ctaLabel { margin: 1em 0; color: rgba(255, 255, 255, 0.88); }
-.ctaLabel .secNum { color: #fff; }
+.cta { position: relative; overflow: hidden; background: var(--cta-grad); color: #0a0a0a; padding-block: clamp(64px, 8vw, 130px) clamp(48px, 5vw, 80px); }
+.ctaLabel { margin: 1em 0; color: rgba(10, 10, 10, 0.88); }
+.ctaLabel .secNum { color: #0a0a0a; }
 .ctaBig { margin: 10px 0 0; font-size: clamp(5rem, 21vw, 22rem); line-height: 0.8; }
 .root[dir="rtl"] .ctaBig { line-height: 1.2; }
 .ctaRow { margin-top: clamp(28px, 4vw, 56px); align-items: end; row-gap: 28px; }
-.ctaRow p { grid-column: 1 / span 5; margin: 0; font-size: 1.15rem; color: rgba(255, 255, 255, 0.92); }
+.ctaRow p { grid-column: 1 / span 5; margin: 0; font-size: 1.15rem; color: rgba(10, 10, 10, 0.92); }
 .ctaActions { grid-column: 7 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 14px 24px; }
 .pillWhite:focus-visible, .ctaLink:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
-.ctaLink { border-color: rgba(255, 255, 255, 0.45); }
-.ctaLink:hover { border-color: #fff; }
-.ctaInfo { display: flex; flex-wrap: wrap; gap: 10px 32px; margin-top: clamp(40px, 5vw, 72px); padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.3); font: 500 14.5px/1.5 var(--body); color: rgba(255, 255, 255, 0.92); }
+.ctaLink { border-color: rgba(10, 10, 10, 0.45); }
+.ctaLink:hover { border-color: #0a0a0a; }
+.ctaInfo { display: flex; flex-wrap: wrap; gap: 10px 32px; margin-top: clamp(40px, 5vw, 72px); padding-top: 20px; border-top: 1px solid rgba(10, 10, 10, 0.3); font: 500 14.5px/1.5 var(--body); color: rgba(10, 10, 10, 0.92); }
 .ctaInfo a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 /* Scroll reveals: only once RevealController confirms JS + motion are available. */
@@ -370,6 +389,7 @@ textarea.dgCtl { resize: vertical; min-height: 96px; }
 /* ── Responsive ── */
 @media (max-width: 1100px) {
   .heroCopy, .heroForm { grid-column: 1 / -1; }
+  .dgCard .heroCopy, .dgCard .heroForm { grid-column: 1 / -1; padding-top: 0; }
   .heroTitle { max-width: 20ch; }
   .secHead .label { grid-column: 1 / -1; padding-top: 0; margin-bottom: 14px; }
   .secHead h2, .secHead p { grid-column: 1 / -1; }
@@ -407,10 +427,12 @@ textarea.dgCtl { resize: vertical; min-height: 96px; }
   .labList li { flex: none; width: 46%; scroll-snap-align: start; }
   .pillWhite { width: 100%; justify-content: center; }
   /* Diagnosis card on phones: tighter frame. */
-  .heroBody.dgCard { margin-top: 22px; padding: 28px 20px; border-radius: 22px; }
-  .dgTrust { margin-top: 18px; gap: 6px 16px; }
-  .dgTrust li { font-size: 12.5px; }
-  .root[dir="rtl"] .dgTrust li { font-size: 13px; }
+  .heroBody.dgCard { margin-top: 22px; padding: 22px 20px 32px; border-radius: 4px; row-gap: 28px; }
+  .dgTop { flex-direction: column; align-items: flex-start; gap: 10px; padding-bottom: 14px; }
+  .dgTrust { gap: 4px 16px; }
+  .dgTrust li + li::before { display: none; }
+  .dgCard .heroTitle { font-size: clamp(2.4rem, 11vw, 3.2rem); }
+  .root[dir="rtl"] .dgCard .heroTitle { font-size: clamp(2.1rem, 9.5vw, 2.8rem); }
 }
 /* Small phones: the bar splits; the address field keeps the boxed style and the button
    sits directly under it at full width. */
@@ -418,14 +440,14 @@ textarea.dgCtl { resize: vertical; min-height: 96px; }
   .dgRow, .dgRow:focus-within, .dgRow[data-invalid], .dgRow[data-invalid]:focus-within { flex-direction: column; gap: 10px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
   .dgUrl {
     flex: none; min-height: 60px; padding-block: 0; padding-inline: 18px;
-    border: 1px solid var(--field-edge); border-radius: 16px; background: var(--field-bg);
-    font-size: 1.15rem;
+    border: 1px solid var(--field-edge); border-radius: 4px; background: var(--field-bg);
+    font-size: 1.1rem;
     transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
   }
   .dgUrl:focus { border-color: var(--focus); background: var(--field-bg-on); box-shadow: var(--ring); }
   .dgRow[data-invalid] .dgUrl { border-color: var(--err); }
   .dgRow[data-invalid] .dgUrl:focus { box-shadow: var(--ring-err); }
-  .dgRow .dgGo { width: 100%; min-height: 54px; padding-block: 14px; }
+  .dgRow .dgGo { width: 100%; min-height: 54px; padding-block: 14px; border-radius: 4px; }
 }
 /* Phones: the site's fixed cookie banner covers up to ~215px of the viewport on a first visit.
    Keyboard focus and scroll-into-view keep targets above that strip (homepage only). */

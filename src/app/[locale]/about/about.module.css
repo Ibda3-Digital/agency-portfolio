@@ -9,8 +9,8 @@
   --line-2: rgba(11, 11, 15, 0.22);
   --plate: #ecebe5;
   --card: #fbfaf7;
-  --accent: #0052CC; /* brand blue (strong): 5:1+ on --bg and --plate */
-  --grad: linear-gradient(100deg, #0066ff 0%, #003d99 100%);
+  --accent: #006699; /* brand blue, darkened for text: 5.7:1 on --bg */
+  --grad: #00aaff;
   --display: "Cabinet Grotesk", var(--font-alexandria), system-ui, sans-serif;
   --body: "Inter", "Tajawal", system-ui, sans-serif;
   --gut: clamp(16px, 3.6vw, 56px);
@@ -30,8 +30,8 @@
   --line-2: rgba(255, 255, 255, 0.2);
   --plate: #121216;
   --card: #0e0e11;
-  --accent: #4d94ff;
-  --grad: linear-gradient(100deg, #4d94ff 0%, #60a5fa 100%);
+  --accent: #00aaff;
+  --grad: #00aaff;
 }
 
 .root *, .root *::before, .root *::after { box-sizing: border-box; }
