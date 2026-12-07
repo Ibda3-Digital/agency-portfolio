@@ -10,6 +10,7 @@ import { StatCard } from "@/components/admin/stat-card";
 import { GlassCard } from "@/components/admin/glass-card";
 import { Badge } from "@/components/admin/badge";
 import { EmptyState } from "@/components/admin/empty-state";
+import { ProjectPanel, type PanelProject } from "@/components/admin/project-panel";
 import { cn } from "@/lib/utils";
 import {
   CLIENT_PROJECT_STATUSES,
@@ -22,7 +23,8 @@ import {
 type ClientProject = {
   id: string; name: string; clientName: string; description: string;
   services: string; status: string; priority: string;
-  budget: number; amountPaid: number; currency: string;
+  /** null for roles without finance access (the API redacts it). */
+  budget: number | null; amountPaid: number | null; currency: string; clientId?: string | null;
   startDate: string | null; dueDate: string | null; completedAt: string | null;
   progress: number; ownerUserId: string | null; ownerName: string | null;
   sortOrder: number; createdAt: string;
@@ -41,6 +43,8 @@ export default function PipelinePage() {
   const [dragOverCol, setDragOverCol] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<string>("createdAt");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
+  const [openId, setOpenId] = useState<string | null>(null);
+  const openProject = projects.find((p) => p.id === openId) ?? null;
 
   useEffect(() => {
     fetch("/api/admin/pipeline")
@@ -84,7 +88,9 @@ export default function PipelinePage() {
   });
 
   const activeProjects = projects.filter((p) => isActiveClientProjectStatus(p.status));
-  const totalBudget = projects.reduce((s, p) => s + p.budget, 0);
+  const totalBudget = projects.reduce((s, p) => s + (p.budget ?? 0), 0);
+  // Budgets come back as null without finance access: then the budget figure is not shown at all.
+  const showBudget = projects.some((p) => p.budget !== null);
   const avgProgress = projects.length > 0 ? Math.round(projects.reduce((s, p) => s + p.progress, 0) / projects.length) : 0;
 
   const visibleStatuses = STATUSES.filter((s) => projects.some((p) => p.status === s) || ["NEW", "DISCOVERY", "DESIGN", "DEVELOPMENT", "REVIEW", "LIVE"].includes(s));
@@ -92,7 +98,7 @@ export default function PipelinePage() {
   if (loading) {
     return (
       <div>
-        <PageHeader title="Client Projects" subtitle="Delivery pipeline" />
+        <PageHeader title="Projects" subtitle="Client delivery" />
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
           {[...Array(4)].map((_, i) => <div key={i} className="os-skeleton h-28 rounded-xl" />)}
         </div>
@@ -103,8 +109,8 @@ export default function PipelinePage() {
   return (
     <div>
       <PageHeader
-        title="Client Projects"
-        subtitle="Delivery pipeline"
+        title="Projects"
+        subtitle="Client delivery: click a project for its milestones"
         count={projects.length}
         actions={
           <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
@@ -126,7 +132,7 @@ export default function PipelinePage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
         <StatCard value={projects.length} label="Total Projects" icon={<FolderKanban className="w-5 h-5" />} index={0} />
         <StatCard value={activeProjects.length} label="Active" icon={<Kanban className="w-5 h-5" />} accent index={1} />
-        <StatCard value={Math.round(totalBudget / 1000)} suffix="K" label="Budget (MAD)" icon={<DollarSign className="w-5 h-5" />} index={2} />
+        {showBudget && <StatCard value={Math.round(totalBudget / 1000)} suffix="K" label="Budget (MAD)" icon={<DollarSign className="w-5 h-5" />} index={2} />}
         <StatCard value={avgProgress} suffix="%" label="Avg Progress" icon={<Calendar className="w-5 h-5" />} index={3} />
       </div>
 
@@ -135,7 +141,7 @@ export default function PipelinePage() {
           icon={<FolderKanban className="w-7 h-7" />}
           title="No projects yet"
           description="Create your first client project to start tracking delivery."
-          action={<button onClick={() => setShowCreate(true)} className="text-sm text-[var(--os-brand)] hover:text-[#7600D6] os-dark:hover:text-[var(--os-purple)] font-medium">Create project</button>}
+          action={<button onClick={() => setShowCreate(true)} className="text-sm text-[var(--os-brand)] hover:text-[var(--os-text)] os-dark:hover:text-[var(--os-accent-ink)] font-medium">Create project</button>}
         />
       ) : view === "kanban" ? (
         <div className="overflow-x-auto pb-4 -mx-4 px-4">
@@ -146,7 +152,7 @@ export default function PipelinePage() {
               return (
                 <div
                   key={status}
-                  className={cn("flex-1 min-w-[240px] max-w-[300px] rounded-xl border p-3", cols.border, cols.bg, dragOverCol === status && "ring-2 ring-[#8B00FF]/30")}
+                  className={cn("flex-1 min-w-[240px] max-w-[300px] rounded-xl border p-3", cols.border, cols.bg, dragOverCol === status && "ring-2 ring-[#00AAFF]/40")}
                   onDragOver={(e) => handleDragOver(e, status)}
                   onDragLeave={handleDragLeave}
                   onDrop={() => handleDrop(status)}
@@ -164,6 +170,10 @@ export default function PipelinePage() {
                         key={p.id}
                         draggable
                         onDragStart={() => handleDragStart(p.id)}
+                        onClick={() => setOpenId(p.id)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => { if (e.key === "Enter") setOpenId(p.id); }}
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: dragId === p.id ? 0.5 : 1, y: 0 }}
                         className="p-3 rounded-lg bg-[var(--os-surface)] border border-[var(--os-border)] hover:border-[var(--os-border-hover)] hover:shadow-sm transition-all cursor-grab active:cursor-grabbing"
@@ -173,10 +183,10 @@ export default function PipelinePage() {
                           <GripVertical className="w-3.5 h-3.5 text-[#CBD5E1] os-dark:text-[var(--os-text-faint)] shrink-0" />
                         </div>
                         <p className="text-[11px] text-[var(--os-text-soft)] mb-2">{p.clientName}</p>
-                        {p.budget > 0 && <p className="text-[11px] font-medium text-[var(--os-text)] mb-1.5">{p.budget.toLocaleString()} {p.currency}</p>}
+                        {p.budget !== null && p.budget > 0 && <p className="text-[11px] font-medium text-[var(--os-text)] mb-1.5">{p.budget.toLocaleString()} {p.currency}</p>}
                         <div className="flex items-center gap-2 mb-2">
                           <div className="flex-1 h-1.5 bg-[var(--os-hover)] rounded-full overflow-hidden">
-                            <div className="h-full rounded-full bg-[var(--os-purple)]" style={{ width: `${p.progress}%` }} />
+                            <div className="h-full rounded-full bg-[#00AAFF]" style={{ width: `${p.progress}%` }} />
                           </div>
                           <span className="text-[10px] font-medium text-[var(--os-text-soft)]">{p.progress}%</span>
                         </div>
@@ -221,18 +231,18 @@ export default function PipelinePage() {
               </thead>
               <tbody>
                 {sorted.map((p) => (
-                  <tr key={p.id} className="border-b border-[var(--os-border)] hover:bg-gray-50 os-dark:hover:bg-[var(--os-surface-2)] transition-colors">
+                  <tr key={p.id} onClick={() => setOpenId(p.id)} className="cursor-pointer border-b border-[var(--os-border)] hover:bg-gray-50 os-dark:hover:bg-[var(--os-surface-2)] transition-colors">
                     <td className="px-4 py-2.5">
                       <span className="text-[var(--os-text)] font-medium text-[13px]">{p.name}</span>
                       {p.services && <p className="text-[10px] text-[var(--os-text-soft)] truncate max-w-[200px]">{p.services}</p>}
                     </td>
                     <td className="px-4 py-2.5 text-[var(--os-text-muted)] text-xs">{p.clientName}</td>
                     <td className="px-4 py-2.5"><Badge variant={isClientProjectStatus(p.status) ? "purple" : "default"} size="sm">{clientProjectStatusLabel(p.status)}</Badge></td>
-                    <td className="px-4 py-2.5 text-[var(--os-text)] text-xs font-medium">{p.budget > 0 ? `${p.budget.toLocaleString()} ${p.currency}` : "—"}</td>
+                    <td className="px-4 py-2.5 text-[var(--os-text)] text-xs font-medium">{p.budget !== null && p.budget > 0 ? `${p.budget.toLocaleString()} ${p.currency}` : "—"}</td>
                     <td className="px-4 py-2.5">
                       <div className="flex items-center gap-2">
                         <div className="w-16 h-1.5 bg-[var(--os-hover)] rounded-full overflow-hidden">
-                          <div className="h-full rounded-full bg-[var(--os-purple)]" style={{ width: `${p.progress}%` }} />
+                          <div className="h-full rounded-full bg-[#00AAFF]" style={{ width: `${p.progress}%` }} />
                         </div>
                         <span className="text-[10px] text-[var(--os-text-soft)]">{p.progress}%</span>
                       </div>
@@ -250,6 +260,10 @@ export default function PipelinePage() {
 
       <AnimatePresence>
         {showCreate && <CreateProjectModal onClose={() => setShowCreate(false)} onCreated={refetch} />}
+        {openProject && (
+          <ProjectPanel project={openProject as PanelProject} onClose={() => setOpenId(null)}
+            onChanged={(c) => setProjects((prev) => prev.map((p) => (p.id === c.id ? { ...p, ...c } : p)))} />
+        )}
       </AnimatePresence>
     </div>
   );
@@ -288,39 +302,39 @@ function CreateProjectModal({ onClose, onCreated }: { onClose: () => void; onCre
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-[12px] font-medium text-[var(--os-text-muted)] mb-1.5">Project Name *</label>
-                <input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} required className="w-full px-3 py-2.5 bg-[var(--os-control-hover)] border border-[var(--os-control-border)] rounded-xl text-[13px] text-[var(--os-text)] focus:outline-none focus:ring-2 focus:ring-[#8B00FF]/20" />
+                <input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} required className="w-full px-3 py-2.5 bg-[var(--os-control-hover)] border border-[var(--os-control-border)] rounded-xl text-[13px] text-[var(--os-text)] focus:outline-none focus:ring-2 focus:ring-[#0077B3]/20" />
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-[var(--os-text-muted)] mb-1.5">Client Name *</label>
-                <input value={form.clientName} onChange={(e) => setForm((f) => ({ ...f, clientName: e.target.value }))} required className="w-full px-3 py-2.5 bg-[var(--os-control-hover)] border border-[var(--os-control-border)] rounded-xl text-[13px] text-[var(--os-text)] focus:outline-none focus:ring-2 focus:ring-[#8B00FF]/20" />
+                <input value={form.clientName} onChange={(e) => setForm((f) => ({ ...f, clientName: e.target.value }))} required className="w-full px-3 py-2.5 bg-[var(--os-control-hover)] border border-[var(--os-control-border)] rounded-xl text-[13px] text-[var(--os-text)] focus:outline-none focus:ring-2 focus:ring-[#0077B3]/20" />
               </div>
             </div>
             <div>
               <label className="block text-[12px] font-medium text-[var(--os-text-muted)] mb-1.5">Services</label>
-              <input value={form.services} onChange={(e) => setForm((f) => ({ ...f, services: e.target.value }))} placeholder="Website, SEO, Branding..." className="w-full px-3 py-2.5 bg-[var(--os-control-hover)] border border-[var(--os-control-border)] rounded-xl text-[13px] text-[var(--os-text)] focus:outline-none focus:ring-2 focus:ring-[#8B00FF]/20" />
+              <input value={form.services} onChange={(e) => setForm((f) => ({ ...f, services: e.target.value }))} placeholder="Website, SEO, Branding..." className="w-full px-3 py-2.5 bg-[var(--os-control-hover)] border border-[var(--os-control-border)] rounded-xl text-[13px] text-[var(--os-text)] focus:outline-none focus:ring-2 focus:ring-[#0077B3]/20" />
             </div>
             <div>
               <label className="block text-[12px] font-medium text-[var(--os-text-muted)] mb-1.5">Description</label>
-              <textarea value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} rows={2} className="w-full px-3 py-2.5 bg-[var(--os-control-hover)] border border-[var(--os-control-border)] rounded-xl text-[13px] text-[var(--os-text)] focus:outline-none focus:ring-2 focus:ring-[#8B00FF]/20 resize-none" />
+              <textarea value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} rows={2} className="w-full px-3 py-2.5 bg-[var(--os-control-hover)] border border-[var(--os-control-border)] rounded-xl text-[13px] text-[var(--os-text)] focus:outline-none focus:ring-2 focus:ring-[#0077B3]/20 resize-none" />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="block text-[12px] font-medium text-[var(--os-text-muted)] mb-1.5">Budget (MAD)</label>
-                <input type="number" value={form.budget} onChange={(e) => setForm((f) => ({ ...f, budget: e.target.value }))} className="w-full px-3 py-2.5 bg-[var(--os-control-hover)] border border-[var(--os-control-border)] rounded-xl text-[13px] text-[var(--os-text)] focus:outline-none focus:ring-2 focus:ring-[#8B00FF]/20" />
+                <input type="number" value={form.budget} onChange={(e) => setForm((f) => ({ ...f, budget: e.target.value }))} className="w-full px-3 py-2.5 bg-[var(--os-control-hover)] border border-[var(--os-control-border)] rounded-xl text-[13px] text-[var(--os-text)] focus:outline-none focus:ring-2 focus:ring-[#0077B3]/20" />
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-[var(--os-text-muted)] mb-1.5">Start Date</label>
-                <input type="date" value={form.startDate} onChange={(e) => setForm((f) => ({ ...f, startDate: e.target.value }))} className="w-full px-3 py-2.5 bg-[var(--os-control-hover)] border border-[var(--os-control-border)] rounded-xl text-[13px] text-[var(--os-text)] focus:outline-none focus:ring-2 focus:ring-[#8B00FF]/20" />
+                <input type="date" value={form.startDate} onChange={(e) => setForm((f) => ({ ...f, startDate: e.target.value }))} className="w-full px-3 py-2.5 bg-[var(--os-control-hover)] border border-[var(--os-control-border)] rounded-xl text-[13px] text-[var(--os-text)] focus:outline-none focus:ring-2 focus:ring-[#0077B3]/20" />
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-[var(--os-text-muted)] mb-1.5">Due Date</label>
-                <input type="date" value={form.dueDate} onChange={(e) => setForm((f) => ({ ...f, dueDate: e.target.value }))} className="w-full px-3 py-2.5 bg-[var(--os-control-hover)] border border-[var(--os-control-border)] rounded-xl text-[13px] text-[var(--os-text)] focus:outline-none focus:ring-2 focus:ring-[#8B00FF]/20" />
+                <input type="date" value={form.dueDate} onChange={(e) => setForm((f) => ({ ...f, dueDate: e.target.value }))} className="w-full px-3 py-2.5 bg-[var(--os-control-hover)] border border-[var(--os-control-border)] rounded-xl text-[13px] text-[var(--os-text)] focus:outline-none focus:ring-2 focus:ring-[#0077B3]/20" />
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-[12px] font-medium text-[var(--os-text-muted)] mb-1.5">Priority</label>
-                <select value={form.priority} onChange={(e) => setForm((f) => ({ ...f, priority: e.target.value }))} className="w-full px-3 py-2.5 bg-[var(--os-control-hover)] border border-[var(--os-control-border)] rounded-xl text-[13px] text-[var(--os-text)] focus:outline-none focus:ring-2 focus:ring-[#8B00FF]/20 cursor-pointer">
+                <select value={form.priority} onChange={(e) => setForm((f) => ({ ...f, priority: e.target.value }))} className="w-full px-3 py-2.5 bg-[var(--os-control-hover)] border border-[var(--os-control-border)] rounded-xl text-[13px] text-[var(--os-text)] focus:outline-none focus:ring-2 focus:ring-[#0077B3]/20 cursor-pointer">
                   <option value="LOW">Low</option>
                   <option value="MEDIUM">Medium</option>
                   <option value="HIGH">High</option>
@@ -329,7 +343,7 @@ function CreateProjectModal({ onClose, onCreated }: { onClose: () => void; onCre
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-[var(--os-text-muted)] mb-1.5">Owner</label>
-                <input value={form.ownerName} onChange={(e) => setForm((f) => ({ ...f, ownerName: e.target.value }))} placeholder="Team member name" className="w-full px-3 py-2.5 bg-[var(--os-control-hover)] border border-[var(--os-control-border)] rounded-xl text-[13px] text-[var(--os-text)] focus:outline-none focus:ring-2 focus:ring-[#8B00FF]/20" />
+                <input value={form.ownerName} onChange={(e) => setForm((f) => ({ ...f, ownerName: e.target.value }))} placeholder="Team member name" className="w-full px-3 py-2.5 bg-[var(--os-control-hover)] border border-[var(--os-control-border)] rounded-xl text-[13px] text-[var(--os-text)] focus:outline-none focus:ring-2 focus:ring-[#0077B3]/20" />
               </div>
             </div>
             {error && <div className="px-3 py-2 bg-red-50 os-dark:bg-red-500/10 border border-red-100 os-dark:border-red-500/30 rounded-xl text-red-600 os-dark:text-red-400 text-[13px]">{error}</div>}

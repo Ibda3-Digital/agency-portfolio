@@ -261,7 +261,7 @@ export function MeetingsCalendar({ onStatusChange }: MeetingsCalendarProps) {
                       : isToday
                         ? "bg-purple-50/40 os-dark:bg-purple-500/10"
                         : isWeekend
-                          ? "bg-[#FAFAFA] os-dark:bg-[var(--os-surface-2)] hover:bg-[#F5F3FF]/50"
+                          ? "bg-[#FAFAFA] os-dark:bg-[var(--os-surface-2)] hover:bg-[#E6F6FF]/50"
                           : "bg-[var(--os-surface)] hover:bg-[var(--os-control-hover)]",
                   )}
                 >
@@ -271,7 +271,7 @@ export function MeetingsCalendar({ onStatusChange }: MeetingsCalendarProps) {
                       className={cn(
                         "inline-flex items-center justify-center w-6 h-6 text-[12px] font-medium rounded-full",
                         isToday
-                          ? "bg-[#8B00FF] text-white font-semibold"
+                          ? "bg-[#0077B3] text-white font-semibold"
                           : isSelected
                             ? "text-[var(--os-brand)] font-semibold"
                             : "text-[#374151] os-dark:text-[var(--os-text)]"
@@ -319,7 +319,7 @@ export function MeetingsCalendar({ onStatusChange }: MeetingsCalendarProps) {
       {/* Loading overlay */}
       {loading && (
         <div className="flex items-center justify-center py-4">
-          <div className="w-5 h-5 border-2 border-purple-200 os-dark:border-purple-500/30 border-t-[#8B00FF] rounded-full animate-spin" />
+          <div className="w-5 h-5 border-2 border-purple-200 os-dark:border-purple-500/30 border-t-[#0077B3] rounded-full animate-spin" />
         </div>
       )}
 

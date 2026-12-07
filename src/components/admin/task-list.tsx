@@ -217,7 +217,7 @@ export function TaskList({
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="What needs to happen?"
-              className="w-full h-10 px-3 bg-[var(--os-surface)] border border-[var(--os-border-hover)] rounded-lg text-[13px] text-[#111827] os-dark:text-[var(--os-text)] placeholder:text-[#9CA3AF] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:border-[#8B00FF] focus:ring-2 focus:ring-[#8B00FF]/15"
+              className="w-full h-10 px-3 bg-[var(--os-surface)] border border-[var(--os-border-hover)] rounded-lg text-[13px] text-[#111827] os-dark:text-[var(--os-text)] placeholder:text-[#9CA3AF] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:border-[#0077B3] focus:ring-2 focus:ring-[#0077B3]/15"
             />
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <select
@@ -251,7 +251,7 @@ export function TaskList({
               <button
                 type="submit"
                 disabled={creating || !newTitle.trim()}
-                className="h-9 px-4 bg-[#8B00FF] hover:bg-[#7A00E0] text-white rounded-lg text-[12px] font-semibold disabled:opacity-60 inline-flex items-center gap-1.5"
+                className="h-9 px-4 bg-[#0077B3] hover:bg-[#7A00E0] text-white rounded-lg text-[12px] font-semibold disabled:opacity-60 inline-flex items-center gap-1.5"
               >
                 {creating && <Loader2 className="w-3 h-3 animate-spin" />}
                 {creating ? "Adding..." : "Add task"}

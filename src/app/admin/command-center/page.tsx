@@ -322,7 +322,7 @@ export default function CommandCenterPage() {
                       <p className="text-[13px] text-[#111827] os-dark:text-[var(--os-text)] truncate">{m.title}</p>
                       <p className="text-[11px] text-[#9CA3AF] os-dark:text-[var(--os-text-soft)]">
                         {linkedHref ? (
-                          <Link href={linkedHref} className="hover:text-[#8B00FF] os-dark:hover:text-[var(--os-purple)]">{linkedLabel}</Link>
+                          <Link href={linkedHref} className="hover:text-[#0077B3] os-dark:hover:text-[var(--os-purple)]">{linkedLabel}</Link>
                         ) : linkedLabel}
                         {m.owner ? ` · ${m.owner.fullName}` : ""}
                         {` · ${new Date(m.startAt).toLocaleString("fr-FR", { weekday: "short", day: "2-digit", hour: "2-digit", minute: "2-digit" })}`}
@@ -339,7 +339,7 @@ export default function CommandCenterPage() {
       {/* Top performers */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <GlassCard padding="lg" className="">
-          <SectionHeader title="Top salesperson" subtitle="By signed contract value (MAD)." icon={<Crown className="w-4 h-4 text-[#8B00FF] os-dark:text-[var(--os-purple)]" />} />
+          <SectionHeader title="Top salesperson" subtitle="By signed contract value (MAD)." icon={<Crown className="w-4 h-4 text-[#0077B3] os-dark:text-[var(--os-purple)]" />} />
           {topSalesperson ? (
             <div className="flex items-center gap-4">
               <span className="flex items-center justify-center w-14 h-14 rounded-full bg-[var(--os-hover)] border border-[var(--os-border)] text-[var(--os-text)] text-[16px] font-bold">
@@ -348,7 +348,7 @@ export default function CommandCenterPage() {
               <div>
                 <p className="text-[16px] font-bold text-[#111827] os-dark:text-[var(--os-text)]">{topSalesperson.fullName ?? "Unknown"}</p>
                 <p className="text-[12px] text-[#6B7280] os-dark:text-[var(--os-text)]">{topSalesperson.deals} deal{topSalesperson.deals === 1 ? "" : "s"}</p>
-                <p className="text-[18px] font-bold text-[#8B00FF] os-dark:text-[var(--os-purple)] mt-1">{fmt(topSalesperson.revenue)} <span className="text-[11px] font-normal text-[#9CA3AF] os-dark:text-[var(--os-text-soft)]">MAD</span></p>
+                <p className="text-[18px] font-bold text-[#0077B3] os-dark:text-[var(--os-purple)] mt-1">{fmt(topSalesperson.revenue)} <span className="text-[11px] font-normal text-[#9CA3AF] os-dark:text-[var(--os-text-soft)]">MAD</span></p>
               </div>
             </div>
           ) : (
@@ -454,7 +454,7 @@ function MoneyDetail({ money }: { money: Money }) {
 
 function KPI({ label, value, suffix, tone, hint }: { label: string; value: string; suffix?: string; tone: "purple" | "blue" | "emerald" | "amber" | "indigo" | "cyan" | "red" | "ok"; hint?: string }) {
   const tones: Record<typeof tone, { ring: string; text: string; bg: string }> = {
-    purple:  { ring: "border-[var(--os-border)]",  text: "text-[#8B00FF] os-dark:text-[var(--os-purple)]",  bg: "bg-[var(--os-surface)]" },
+    purple:  { ring: "border-[var(--os-border)]",  text: "text-[#0077B3] os-dark:text-[var(--os-purple)]",  bg: "bg-[var(--os-surface)]" },
     blue:    { ring: "border-blue-200 os-dark:border-blue-500/30",    text: "text-blue-600 os-dark:text-blue-400",   bg: "bg-gradient-to-br from-blue-50 to-sky-50 os-dark:from-blue-500/10 os-dark:to-sky-500/5" },
     emerald: { ring: "border-emerald-200 os-dark:border-emerald-500/30", text: "text-emerald-600 os-dark:text-emerald-400",bg: "bg-gradient-to-br from-emerald-50 to-green-50 os-dark:from-emerald-500/10 os-dark:to-green-500/5" },
     amber:   { ring: "border-amber-200 os-dark:border-amber-500/30",   text: "text-amber-600 os-dark:text-amber-400",  bg: "bg-gradient-to-br from-amber-50 to-yellow-50 os-dark:from-amber-500/10 os-dark:to-yellow-500/5" },
@@ -491,7 +491,7 @@ function SectionHeader({ title, subtitle, link, icon }: { title: string; subtitl
         {subtitle && <p className="text-[12px] text-[#6B7280] os-dark:text-[var(--os-text)] mt-0.5">{subtitle}</p>}
       </div>
       {link && (
-        <Link href={link.href} className="text-[11px] font-medium text-[#8B00FF] os-dark:text-[var(--os-purple)] hover:text-[#7A00E0] os-dark:hover:text-purple-300 flex items-center gap-0.5 shrink-0">
+        <Link href={link.href} className="text-[11px] font-medium text-[#0077B3] os-dark:text-[var(--os-purple)] hover:text-[#7A00E0] os-dark:hover:text-purple-300 flex items-center gap-0.5 shrink-0">
           {link.label} <ArrowRight className="w-3 h-3" />
         </Link>
       )}

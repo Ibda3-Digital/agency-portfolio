@@ -343,7 +343,7 @@ export default function ProspectDiscoveryPage() {
           {/* Search form */}
           <div className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-surface)] p-4 sm:p-5">
             <h2 className="text-[14px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)] mb-3 flex items-center gap-2">
-              <Search className="w-4 h-4 text-[#8B00FF] os-dark:text-[var(--os-purple)]" />
+              <Search className="w-4 h-4 text-[#0077B3] os-dark:text-[var(--os-purple)]" />
               Search businesses
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -520,8 +520,8 @@ export default function ProspectDiscoveryPage() {
                               <div className="text-[13px] font-medium text-[#0F172A] os-dark:text-[var(--os-text)]">{item.name}</div>
                               <div className="text-[11px] text-[#64748B] os-dark:text-[var(--os-text-soft)]">
                                 {item.neighborhood ? `${item.neighborhood} · ` : ""}{item.city}
-                                {item.website && <a href={item.website} target="_blank" rel="noopener noreferrer" className="ml-2 text-[#8B00FF] os-dark:text-[var(--os-purple)] hover:underline">website</a>}
-                                {item.instagram && <span className="ml-2 text-[#7C3AED] os-dark:text-[var(--os-purple)]">{item.instagram.startsWith("@") ? item.instagram : "@" + item.instagram}</span>}
+                                {item.website && <a href={item.website} target="_blank" rel="noopener noreferrer" className="ml-2 text-[#0077B3] os-dark:text-[var(--os-purple)] hover:underline">website</a>}
+                                {item.instagram && <span className="ml-2 text-[#006699] os-dark:text-[var(--os-purple)]">{item.instagram.startsWith("@") ? item.instagram : "@" + item.instagram}</span>}
                               </div>
                             </td>
                             <td className="px-3 py-2.5 text-[12px] text-[#475569] os-dark:text-[var(--os-text)] hidden md:table-cell tabular-nums">
@@ -543,14 +543,14 @@ export default function ProspectDiscoveryPage() {
                             <td className="px-3 py-2.5">
                               <div className="flex items-center justify-end gap-2">
                                 {item.mapsUrl && (
-                                  <a href={item.mapsUrl} target="_blank" rel="noopener noreferrer" className="p-1 rounded text-[#64748B] os-dark:text-[var(--os-text-soft)] hover:text-[#8B00FF] os-dark:hover:text-[var(--os-purple)]" title="Open source">
+                                  <a href={item.mapsUrl} target="_blank" rel="noopener noreferrer" className="p-1 rounded text-[#64748B] os-dark:text-[var(--os-text-soft)] hover:text-[#0077B3] os-dark:hover:text-[var(--os-purple)]" title="Open source">
                                     <ExternalLink className="w-3.5 h-3.5" />
                                   </a>
                                 )}
                                 <button
                                   onClick={() => handleImport([item.sourceId])}
                                   disabled={disabled || importing}
-                                  className="text-[11px] font-medium text-[#8B00FF] os-dark:text-[var(--os-purple)] hover:bg-purple-50 os-dark:hover:bg-purple-500/10 px-2 py-1 rounded disabled:opacity-40 disabled:cursor-not-allowed"
+                                  className="text-[11px] font-medium text-[#0077B3] os-dark:text-[var(--os-purple)] hover:bg-purple-50 os-dark:hover:bg-purple-500/10 px-2 py-1 rounded disabled:opacity-40 disabled:cursor-not-allowed"
                                 >
                                   Import
                                 </button>
@@ -587,7 +587,7 @@ export default function ProspectDiscoveryPage() {
         <div className="mt-4 flex justify-center">
           <button
             onClick={() => setTab("coverage")}
-            className="text-[12px] text-[#7C3AED] os-dark:text-[var(--os-purple)] hover:underline inline-flex items-center gap-1"
+            className="text-[12px] text-[#006699] os-dark:text-[var(--os-purple)] hover:underline inline-flex items-center gap-1"
           >
             View coverage stats & find more →
           </button>
@@ -640,10 +640,10 @@ function ProviderStatusBanner({ provider }: { provider: "GOOGLE" | "OSM" }) {
           <span className="font-medium"> Add <code className="px-1 py-0.5 bg-[var(--os-surface)] rounded text-[11px] text-[#475569] os-dark:text-[var(--os-text)] font-mono">GOOGLE_PLACES_API_KEY</code> to unlock 5–10× more businesses with ratings, reviews, and full contact data.</span>
         </div>
         <div className="flex flex-wrap gap-3 mt-2 text-[11.5px]">
-          <a href="https://console.cloud.google.com/apis/library/places-backend.googleapis.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#7C3AED] os-dark:text-[var(--os-purple)] font-medium hover:underline">
+          <a href="https://console.cloud.google.com/apis/library/places-backend.googleapis.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#006699] os-dark:text-[var(--os-purple)] font-medium hover:underline">
             1. Enable Places API <ExternalLink className="w-3 h-3" />
           </a>
-          <a href="https://vercel.com/ayoubkhyat-2573s-projects/ibda3-digital/settings/environment-variables" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#7C3AED] os-dark:text-[var(--os-purple)] font-medium hover:underline">
+          <a href="https://vercel.com/ayoubkhyat-2573s-projects/ibda3-digital/settings/environment-variables" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#006699] os-dark:text-[var(--os-purple)] font-medium hover:underline">
             2. Add GOOGLE_PLACES_API_KEY on Vercel <ExternalLink className="w-3 h-3" />
           </a>
           <span className="text-[#94A3B8] os-dark:text-[var(--os-text-soft)]">3. Redeploy — UI auto-switches</span>
@@ -684,7 +684,7 @@ function TargetsWidget({ targets, onUpdate }: { targets: Target[]; onUpdate: () 
   return (
     <div className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-surface)] p-4 sm:p-5">
       <div className="flex items-center gap-2 mb-3">
-        <TargetIcon className="w-4 h-4 text-[#8B00FF] os-dark:text-[var(--os-purple)]" />
+        <TargetIcon className="w-4 h-4 text-[#0077B3] os-dark:text-[var(--os-purple)]" />
         <h2 className="text-[14px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)]">Today&apos;s prospecting targets</h2>
       </div>
       {saveError && (
@@ -719,7 +719,7 @@ function TargetsWidget({ targets, onUpdate }: { targets: Target[]; onUpdate: () 
                   ) : (
                     <button
                       onClick={() => { setEditingUser(t.userId); setEditValue(t.targetImports); }}
-                      className="text-[11px] text-[#64748B] os-dark:text-[var(--os-text-soft)] hover:text-[#8B00FF] os-dark:hover:text-[var(--os-purple)]"
+                      className="text-[11px] text-[#64748B] os-dark:text-[var(--os-text-soft)] hover:text-[#0077B3] os-dark:hover:text-[var(--os-purple)]"
                     >
                       Edit target
                     </button>
@@ -810,7 +810,7 @@ function CampaignModal({
       <div {...dialogProps} className="relative w-full max-w-xl bg-[var(--os-surface)] rounded-2xl border border-[var(--os-border)] shadow-2xl my-8">
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--os-border)]">
           <div className="flex items-center gap-2">
-            <Megaphone className="w-4 h-4 text-[#8B00FF] os-dark:text-[var(--os-purple)]" />
+            <Megaphone className="w-4 h-4 text-[#0077B3] os-dark:text-[var(--os-purple)]" />
             <h2 id={titleId} className="text-lg font-semibold text-[#0F172A] os-dark:text-[var(--os-text)]">New campaign</h2>
           </div>
           <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg text-[#475569] os-dark:text-[var(--os-text)] hover:text-[#0F172A] os-dark:hover:text-[var(--os-text)] hover:bg-[#F1F5F9] os-dark:hover:bg-[var(--os-hover)]"><X className="w-5 h-5" /></button>

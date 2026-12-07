@@ -177,7 +177,7 @@ export function ScheduleMeetingModal({ open, onClose, onCreated, context, defaul
                         onClick={() => setType(t.value)}
                         className={`flex flex-col items-center gap-1 px-2 py-3 rounded-xl border text-[11px] font-medium transition-all ${
                           active
-                            ? "border-[#8B00FF] bg-[#F3E8FF] text-[#7E22CE]"
+                            ? "border-[#0077B3] bg-[#F3E8FF] text-[#7E22CE]"
                             : "border-[#E5E7EB] bg-white text-[#374151] hover:border-[#D1D5DB] hover:bg-[#FAFAFE]"
                         }`}
                         title={t.label}

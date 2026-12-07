@@ -114,7 +114,7 @@ export function SequencesTab() {
                   <td className="px-4 py-3">
                     <Link href={`/admin/prospecting/${item.prospectId}`} className="block group">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[13px] font-medium text-[#0F172A] os-dark:text-[var(--os-text)] group-hover:text-[#8B00FF] os-dark:group-hover:text-[var(--os-purple)]">{item.prospectName}</span>
+                        <span className="text-[13px] font-medium text-[#0F172A] os-dark:text-[var(--os-text)] group-hover:text-[#0077B3] os-dark:group-hover:text-[var(--os-purple)]">{item.prospectName}</span>
                         {item.scoreLabel && (
                           <span className={cn("text-[11px] px-1.5 py-0.5 rounded-full font-medium", SCORE_BADGE[item.scoreLabel])}>
                             {item.scoreLabel}
@@ -149,7 +149,7 @@ export function SequencesTab() {
                       </button>
                       <Link
                         href={`/admin/prospecting/${item.prospectId}`}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#475569] os-dark:text-[var(--os-text)] hover:text-[#8B00FF] os-dark:hover:text-[var(--os-purple)]"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#475569] os-dark:text-[var(--os-text)] hover:text-[#0077B3] os-dark:hover:text-[var(--os-purple)]"
                       >
                         Open
                         <ArrowRight className="w-3 h-3" />

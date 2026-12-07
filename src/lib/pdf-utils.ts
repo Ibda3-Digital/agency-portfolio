@@ -7,8 +7,8 @@ const BRAND = {
   email: "ibda3.digital0@gmail.com",
   phone: "+212 625 461 645",
   website: "ibda3-digital.vercel.app",
-  purple: [139, 0, 255] as [number, number, number],    // #8B00FF
-  purpleLight: [167, 139, 250] as [number, number, number], // #A78BFA
+  purple: [0, 119, 179] as [number, number, number],    // #0077B3 (Ibda3 blue; key kept for callers)
+  purpleLight: [76, 195, 255] as [number, number, number], // #4CC3FF
   dark: [15, 15, 26] as [number, number, number],       // #0F0F1A
   grey: [156, 163, 175] as [number, number, number],    // #9CA3AF
   text: [50, 50, 60] as [number, number, number],

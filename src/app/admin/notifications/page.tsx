@@ -154,7 +154,7 @@ export default function NotificationsPage() {
 
       {loading ? (
         <div className="flex items-center justify-center h-64">
-          <Loader2 className="w-6 h-6 text-[#8B00FF] os-dark:text-[var(--os-purple)] animate-spin" />
+          <Loader2 className="w-6 h-6 text-[#0077B3] os-dark:text-[var(--os-purple)] animate-spin" />
         </div>
       ) : filtered.length === 0 ? (
         <EmptyState
@@ -199,7 +199,7 @@ function Row({ n, onClick }: { n: Notification; onClick: () => void }) {
           <p className={cn("text-[13px] leading-snug", n.read ? "text-[#475569] os-dark:text-[var(--os-text)]" : "text-[#111827] os-dark:text-[var(--os-text)] font-medium")}>
             {n.title}
           </p>
-          {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-[#8B00FF] mt-1.5 shrink-0" />}
+          {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-[#0077B3] mt-1.5 shrink-0" />}
         </div>
         {n.body && (
           <p className="text-[12px] text-[#6B7280] os-dark:text-[var(--os-text)] mt-0.5 line-clamp-2">{n.body}</p>

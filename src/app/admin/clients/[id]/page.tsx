@@ -102,7 +102,7 @@ const TABS = [
 ] as const;
 
 const input =
-  "w-full h-11 px-3.5 bg-[var(--os-surface)] border border-[var(--os-border-hover)] rounded-lg text-[14px] text-[#111827] os-dark:text-[var(--os-text)] placeholder:text-[#9CA3AF] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:border-[#8B00FF] focus:ring-2 focus:ring-[#8B00FF]/15";
+  "w-full h-11 px-3.5 bg-[var(--os-surface)] border border-[var(--os-border-hover)] rounded-lg text-[14px] text-[#111827] os-dark:text-[var(--os-text)] placeholder:text-[#9CA3AF] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:border-[#0077B3] focus:ring-2 focus:ring-[#0077B3]/15";
 const lbl = "block text-[13px] font-medium text-[#374151] os-dark:text-[var(--os-text)] mb-1.5";
 
 function relativeDate(iso: string | null | undefined): string {
@@ -272,7 +272,7 @@ export default function ClientDetailPage() {
                 className={cn(
                   "inline-flex items-center gap-1.5 px-3 py-3 text-[13px] font-medium whitespace-nowrap border-b-2 -mb-px transition-colors",
                   active
-                    ? "border-[#8B00FF] text-[var(--os-brand)]"
+                    ? "border-[#0077B3] text-[var(--os-brand)]"
                     : "border-transparent text-[#6B7280] os-dark:text-[var(--os-text)] hover:text-[#111827] os-dark:hover:text-[var(--os-text)]",
                 )}
               >
@@ -683,7 +683,7 @@ function ActivityTab({ activities }: { activities: ClientActivity[] }) {
       {activities.map((a) => (
         <div key={a.id} className="flex gap-3">
           <div className="flex flex-col items-center">
-            <span className="w-2 h-2 rounded-full bg-[#8B00FF]" />
+            <span className="w-2 h-2 rounded-full bg-[#0077B3]" />
             <span className="w-px flex-1 bg-[#E5E7EB] mt-1" />
           </div>
           <div className="flex-1 pb-3 -mt-0.5">
@@ -850,7 +850,7 @@ function OutcomeEditor({ initialOutcome, initialNextAction, onSave }: { initialO
           onChange={(e) => setOutcome(e.target.value)}
           rows={2}
           placeholder="What was discussed? Decisions made?"
-          className="w-full px-3 py-2 bg-[var(--os-surface)] border border-[var(--os-border-hover)] rounded-lg text-[13px] text-[#111827] os-dark:text-[var(--os-text)] placeholder:text-[#9CA3AF] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:border-[#8B00FF] focus:ring-2 focus:ring-[#8B00FF]/15"
+          className="w-full px-3 py-2 bg-[var(--os-surface)] border border-[var(--os-border-hover)] rounded-lg text-[13px] text-[#111827] os-dark:text-[var(--os-text)] placeholder:text-[#9CA3AF] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:border-[#0077B3] focus:ring-2 focus:ring-[#0077B3]/15"
         />
       </div>
       <div>
@@ -859,7 +859,7 @@ function OutcomeEditor({ initialOutcome, initialNextAction, onSave }: { initialO
           value={nextAction}
           onChange={(e) => setNextAction(e.target.value)}
           placeholder="What's the next step? Saving this will create a follow-up task."
-          className="w-full h-10 px-3 bg-[var(--os-surface)] border border-[var(--os-border-hover)] rounded-lg text-[13px] text-[#111827] os-dark:text-[var(--os-text)] placeholder:text-[#9CA3AF] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:border-[#8B00FF] focus:ring-2 focus:ring-[#8B00FF]/15"
+          className="w-full h-10 px-3 bg-[var(--os-surface)] border border-[var(--os-border-hover)] rounded-lg text-[13px] text-[#111827] os-dark:text-[var(--os-text)] placeholder:text-[#9CA3AF] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:border-[#0077B3] focus:ring-2 focus:ring-[#0077B3]/15"
         />
       </div>
       {dirty && (

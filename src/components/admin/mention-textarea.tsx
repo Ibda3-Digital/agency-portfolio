@@ -156,7 +156,7 @@ export const MentionTextarea = forwardRef<HTMLTextAreaElement, Props>(function M
         onKeyDown={handleKeyDown}
         onBlur={handleBlur}
         className={cn(
-          "w-full px-3.5 py-2.5 bg-white border border-[#D1D5DB] rounded-lg text-[14px] leading-relaxed text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#8B00FF] focus:ring-2 focus:ring-[#8B00FF]/15",
+          "w-full px-3.5 py-2.5 bg-white border border-[#D1D5DB] rounded-lg text-[14px] leading-relaxed text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#0077B3] focus:ring-2 focus:ring-[#0077B3]/15",
           className,
         )}
         {...rest}

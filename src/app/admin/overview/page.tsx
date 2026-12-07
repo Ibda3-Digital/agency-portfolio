@@ -119,7 +119,7 @@ export default function OverviewPage() {
   function MeetingWidget({ title, scope, list, icon, tone }: { title: string; scope: string; list: Meeting[]; icon: React.ReactNode; tone: "blue" | "purple" | "red" }) {
     const tones: Record<typeof tone, { border: string; iconBg: string; iconText: string; count: string }> = {
       blue:   { border: list.length > 0 ? "border-blue-200 os-dark:border-blue-500/30" : "border-[var(--os-border)]", iconBg: "bg-blue-50 os-dark:bg-blue-500/10",   iconText: "text-blue-600 os-dark:text-blue-400",   count: "text-blue-600 os-dark:text-blue-400" },
-      purple: { border: list.length > 0 ? "border-purple-200 os-dark:border-purple-500/30" : "border-[var(--os-border)]", iconBg: "bg-purple-50 os-dark:bg-purple-500/10", iconText: "text-[#8B00FF] os-dark:text-[var(--os-purple)]", count: "text-[#8B00FF] os-dark:text-[var(--os-purple)]" },
+      purple: { border: list.length > 0 ? "border-purple-200 os-dark:border-purple-500/30" : "border-[var(--os-border)]", iconBg: "bg-purple-50 os-dark:bg-purple-500/10", iconText: "text-[#0077B3] os-dark:text-[var(--os-purple)]", count: "text-[#0077B3] os-dark:text-[var(--os-purple)]" },
       red:    { border: list.length > 0 ? "border-red-200 os-dark:border-red-500/30" : "border-[var(--os-border)]", iconBg: "bg-red-50 os-dark:bg-red-500/10",    iconText: "text-red-600 os-dark:text-red-400",    count: "text-red-600 os-dark:text-red-400" },
     };
     const s = tones[tone];
@@ -171,7 +171,7 @@ export default function OverviewPage() {
     tone: "purple" | "amber" | "red";
   }) {
     const toneStyles: Record<typeof tone, { border: string; iconBg: string; iconText: string; count: string }> = {
-      purple: { border: count > 0 ? "border-purple-200 os-dark:border-purple-500/30" : "border-[var(--os-border)]", iconBg: "bg-purple-50 os-dark:bg-purple-500/10", iconText: "text-[#8B00FF] os-dark:text-[var(--os-purple)]", count: "text-[#8B00FF] os-dark:text-[var(--os-purple)]" },
+      purple: { border: count > 0 ? "border-purple-200 os-dark:border-purple-500/30" : "border-[var(--os-border)]", iconBg: "bg-purple-50 os-dark:bg-purple-500/10", iconText: "text-[#0077B3] os-dark:text-[var(--os-purple)]", count: "text-[#0077B3] os-dark:text-[var(--os-purple)]" },
       amber:  { border: count > 0 ? "border-amber-200 os-dark:border-amber-500/30" : "border-[var(--os-border)]", iconBg: "bg-amber-50 os-dark:bg-amber-500/10", iconText: "text-amber-600 os-dark:text-amber-400", count: "text-amber-600 os-dark:text-amber-400" },
       red:    { border: count > 0 ? "border-red-200 os-dark:border-red-500/30" : "border-[var(--os-border)]", iconBg: "bg-red-50 os-dark:bg-red-500/10", iconText: "text-red-600 os-dark:text-red-400", count: "text-red-600 os-dark:text-red-400" },
     };

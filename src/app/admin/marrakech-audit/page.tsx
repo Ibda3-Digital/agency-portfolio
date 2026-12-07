@@ -159,7 +159,7 @@ export default function MarrakechAuditPage() {
                 {actionable.map((p) => (
                   <tr key={p.id} className="border-b border-[var(--os-border)] last:border-0 hover:bg-gray-50/60 os-dark:hover:bg-[var(--os-hover)]">
                     <td className="px-3 py-2">
-                      <Link href={`/admin/prospecting/${p.id}`} className="text-[13px] font-medium text-[#0F172A] os-dark:text-[var(--os-text)] hover:text-[#7C3AED] os-dark:hover:text-[var(--os-purple)]">
+                      <Link href={`/admin/prospecting/${p.id}`} className="text-[13px] font-medium text-[#0F172A] os-dark:text-[var(--os-text)] hover:text-[#006699] os-dark:hover:text-[var(--os-purple)]">
                         {p.name}
                       </Link>
                       {p.neighborhood && <div className="text-[11px] text-[#94A3B8] os-dark:text-[var(--os-text-soft)]">{p.neighborhood}</div>}
@@ -174,16 +174,16 @@ export default function MarrakechAuditPage() {
                     </td>
                     <td className="px-3 py-2 text-[12px]">
                       {p.instagram
-                        ? <a href={`https://instagram.com/${p.instagram}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#7C3AED] os-dark:text-[var(--os-purple)] hover:underline">
+                        ? <a href={`https://instagram.com/${p.instagram}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[#006699] os-dark:text-[var(--os-purple)] hover:underline">
                             <FaInstagram className="w-3 h-3" /> @{p.instagram}
                           </a>
                         : <span className="text-[#CBD5E1] os-dark:text-[var(--os-text-faint)]">—</span>}
                     </td>
                     <td className="px-3 py-2 text-[12px] text-[#475569] os-dark:text-[var(--os-text)] hidden lg:table-cell">{relativeDate(p.lastActivity)}</td>
                     <td className="px-3 py-2 text-[11px] text-[#64748B] os-dark:text-[var(--os-text-soft)] hidden lg:table-cell">{p.source}</td>
-                    <td className="px-3 py-2 text-right text-[13px] font-bold text-[#7C3AED] os-dark:text-[var(--os-purple)] tabular-nums">{p.score ?? 0}</td>
+                    <td className="px-3 py-2 text-right text-[13px] font-bold text-[#006699] os-dark:text-[var(--os-purple)] tabular-nums">{p.score ?? 0}</td>
                     <td className="px-3 py-2 text-right">
-                      <Link href={`/admin/prospecting/${p.id}`} className="text-[#94A3B8] os-dark:text-[var(--os-text-soft)] hover:text-[#7C3AED] os-dark:hover:text-[var(--os-purple)]" title="Open">
+                      <Link href={`/admin/prospecting/${p.id}`} className="text-[#94A3B8] os-dark:text-[var(--os-text-soft)] hover:text-[#006699] os-dark:hover:text-[var(--os-purple)]" title="Open">
                         <ExternalLink className="w-3.5 h-3.5 inline" />
                       </Link>
                     </td>
@@ -215,7 +215,7 @@ function RawRow({ label, value, muted, highlight }: { label: string; value: numb
       <span className={cn("text-[13px]", muted ? "text-[#94A3B8] os-dark:text-[var(--os-text-soft)]" : "text-[#475569] os-dark:text-[var(--os-text)]")}>{label}</span>
       <span className={cn(
         "text-[18px] font-bold tabular-nums",
-        muted ? "text-[#94A3B8] os-dark:text-[var(--os-text-soft)]" : highlight ? "text-[#8B00FF] os-dark:text-[var(--os-purple)]" : "text-[#0F172A] os-dark:text-[var(--os-text)]"
+        muted ? "text-[#94A3B8] os-dark:text-[var(--os-text-soft)]" : highlight ? "text-[#0077B3] os-dark:text-[var(--os-purple)]" : "text-[#0F172A] os-dark:text-[var(--os-text)]"
       )}>
         {value.toLocaleString()}
       </span>

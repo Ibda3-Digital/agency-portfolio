@@ -524,7 +524,7 @@ function ScoreboardCard({ scoreboard, loading, actionableHot }: { scoreboard: Sc
   return (
     <div className="rounded-2xl border border-[var(--os-border)] bg-[var(--os-surface)] p-4 sm:p-5 shadow-sm">
       <div className="flex items-center gap-2 mb-3">
-        <Crown className="w-4 h-4 text-[#8B00FF] os-dark:text-[var(--os-purple)]" />
+        <Crown className="w-4 h-4 text-[#0077B3] os-dark:text-[var(--os-purple)]" />
         <h2 className="text-[14px] font-semibold text-[var(--os-text)]">Today&apos;s scoreboard</h2>
         <span className="ml-auto text-[11px] text-[#64748B] os-dark:text-[var(--os-text-soft)]">all team members</span>
       </div>
@@ -563,12 +563,12 @@ function ScoreCard({ label, value, icon, subtle, highlight, pool }: { label: str
         : "border-[var(--os-border)] bg-[var(--os-surface)]"
     )}>
       <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider font-medium mb-1">
-        <span className={cn(highlight ? "text-[#8B00FF] os-dark:text-[var(--os-purple)]" : pool ? "text-rose-600 os-dark:text-rose-400" : "text-[#7C3AED] os-dark:text-[var(--os-purple)]")}>{icon}</span>
+        <span className={cn(highlight ? "text-[#0077B3] os-dark:text-[var(--os-purple)]" : pool ? "text-rose-600 os-dark:text-rose-400" : "text-[#006699] os-dark:text-[var(--os-purple)]")}>{icon}</span>
         <span className={pool ? "text-rose-700 os-dark:text-rose-300" : "text-[#64748B] os-dark:text-[var(--os-text-soft)]"}>{label}</span>
       </div>
       <div className={cn(
         "text-xl sm:text-2xl font-bold tabular-nums",
-        highlight ? "text-[#8B00FF] os-dark:text-[var(--os-purple)]" : pool ? "text-rose-700 os-dark:text-rose-300" : "text-[#0F172A] os-dark:text-[var(--os-text)]"
+        highlight ? "text-[#0077B3] os-dark:text-[var(--os-purple)]" : pool ? "text-rose-700 os-dark:text-rose-300" : "text-[#0F172A] os-dark:text-[var(--os-text)]"
       )}>
         {value}
       </div>
@@ -650,7 +650,7 @@ function CoverageBlock({ coverage, loading }: { coverage: Coverage | null; loadi
           </div>
           {recommendations.length > 4 && (
             <details className="mt-2 text-[11px]">
-              <summary className="cursor-pointer text-[#7C3AED] os-dark:text-[var(--os-purple)] hover:underline">Show all {recommendations.length} cities</summary>
+              <summary className="cursor-pointer text-[#006699] os-dark:text-[var(--os-purple)] hover:underline">Show all {recommendations.length} cities</summary>
               <div className="mt-2 space-y-1.5">
                 {recommendations.slice(4).map((c, i) => (
                   <div key={c.key} className="flex items-center gap-2 text-[11.5px]">
@@ -839,13 +839,13 @@ function ProspectRow({ p, onAction, onSend, onFollowUp, templates }: { p: QueueP
       <div className="flex items-start gap-3 flex-wrap">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap mb-0.5">
-            <Link href={`/admin/prospecting/${p.id}`} className="text-[14px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)] hover:text-[#7C3AED] os-dark:hover:text-[var(--os-purple)]">
+            <Link href={`/admin/prospecting/${p.id}`} className="text-[14px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)] hover:text-[#006699] os-dark:hover:text-[var(--os-purple)]">
               {p.name}
             </Link>
             <span className="text-[11px] px-1.5 py-0.5 rounded bg-rose-50 os-dark:bg-rose-500/10 text-rose-700 os-dark:text-rose-300 font-bold uppercase tracking-wider"><Flame className="w-2.5 h-2.5 inline -mt-0.5" /> HOT</span>
             <span className="text-[11px] text-[#64748B] os-dark:text-[var(--os-text-soft)]">{p.sector}</span>
             {p.neighborhood && <span className="text-[11px] text-[#94A3B8] os-dark:text-[var(--os-text-soft)]">· {p.neighborhood}</span>}
-            {p.score !== null && <span className="text-[11px] text-[#7C3AED] os-dark:text-[var(--os-purple)] font-medium">score {p.score}</span>}
+            {p.score !== null && <span className="text-[11px] text-[#006699] os-dark:text-[var(--os-purple)] font-medium">score {p.score}</span>}
             {isFollowupCapped(p) && (
               <span title="Already messaged twice — no pre-filled template will load" className="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 os-dark:bg-[var(--os-surface-2)] text-slate-600 os-dark:text-[var(--os-text)] font-medium">✓ Followed up</span>
             )}
@@ -892,7 +892,7 @@ function PredictionsTab({ predictions, loading, onAction, onSend, onFollowUp, te
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap mb-1">
                 <span className="text-[12px] text-[#94A3B8] os-dark:text-[var(--os-text-soft)] tabular-nums font-medium">#{i + 1}</span>
-                <Link href={`/admin/prospecting/${p.id}`} className="text-[14px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)] hover:text-[#7C3AED] os-dark:hover:text-[var(--os-purple)]">{p.name}</Link>
+                <Link href={`/admin/prospecting/${p.id}`} className="text-[14px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)] hover:text-[#006699] os-dark:hover:text-[var(--os-purple)]">{p.name}</Link>
                 <span className="text-[11px] text-[#64748B] os-dark:text-[var(--os-text-soft)]">{p.sector}</span>
                 {p.neighborhood && <span className="text-[11px] text-[#94A3B8] os-dark:text-[var(--os-text-soft)]">· {p.neighborhood}</span>}
               </div>
@@ -1047,10 +1047,10 @@ function FocusTab({ prospects, onAction, onSend, onFollowUp, templates }: { pros
 
         {/* Detail / playbook links */}
         <div className="flex items-center gap-3 mt-3 pt-3 border-t border-[var(--os-border)] text-[11px]">
-          <Link href={`/admin/prospecting/${current.id}`} className="text-[#7C3AED] os-dark:text-[var(--os-purple)] hover:underline inline-flex items-center gap-1">
+          <Link href={`/admin/prospecting/${current.id}`} className="text-[#006699] os-dark:text-[var(--os-purple)] hover:underline inline-flex items-center gap-1">
             Full profile <ExternalLink className="w-3 h-3" />
           </Link>
-          <Link href={`/admin/sales-playbook`} className="text-[#7C3AED] os-dark:text-[var(--os-purple)] hover:underline inline-flex items-center gap-1">
+          <Link href={`/admin/sales-playbook`} className="text-[#006699] os-dark:text-[var(--os-purple)] hover:underline inline-flex items-center gap-1">
             Sales Playbook <BookOpen className="w-3 h-3" />
           </Link>
         </div>
@@ -1142,7 +1142,7 @@ function AllHotTab({ prospects, loading, onAction, onSend, onFollowUp, templates
               {filtered.slice(0, 300).map((p) => (
                 <tr key={p.id} className="border-b border-[var(--os-border)] last:border-0 hover:bg-gray-50/60 os-dark:hover:bg-[var(--os-hover)]">
                   <td className="px-3 py-2">
-                    <Link href={`/admin/prospecting/${p.id}`} className="text-[13px] font-medium text-[#0F172A] os-dark:text-[var(--os-text)] hover:text-[#7C3AED] os-dark:hover:text-[var(--os-purple)]">{p.name}</Link>
+                    <Link href={`/admin/prospecting/${p.id}`} className="text-[13px] font-medium text-[#0F172A] os-dark:text-[var(--os-text)] hover:text-[#006699] os-dark:hover:text-[var(--os-purple)]">{p.name}</Link>
                     <div className="text-[11px] text-[#94A3B8] os-dark:text-[var(--os-text-soft)] md:hidden">{p.sector}{p.neighborhood ? ` · ${p.neighborhood}` : ""}</div>
                   </td>
                   <td className="px-3 py-2 text-[12px] text-[#475569] os-dark:text-[var(--os-text)] hidden md:table-cell">{p.sector}</td>
@@ -1155,7 +1155,7 @@ function AllHotTab({ prospects, loading, onAction, onSend, onFollowUp, templates
                     {p.status === "REPONDU" && <span className="text-[11px] px-1.5 py-0.5 rounded bg-emerald-50 os-dark:bg-emerald-500/10 text-emerald-700 os-dark:text-emerald-300 font-medium">REPLIED</span>}
                     {p.status === "ENVOYE" && <span className="text-[11px] px-1.5 py-0.5 rounded bg-amber-50 os-dark:bg-amber-500/10 text-amber-700 os-dark:text-amber-300 font-medium">SENT</span>}
                     {p.status === "A_ENVOYER" && <span className="text-[11px] px-1.5 py-0.5 rounded bg-gray-100 os-dark:bg-[var(--os-surface-2)] text-[#64748B] os-dark:text-[var(--os-text-soft)] font-medium">PENDING</span>}
-                    {p.status === "CONVERTI" && <span className="text-[11px] px-1.5 py-0.5 rounded bg-purple-50 os-dark:bg-purple-500/10 text-[#7C3AED] os-dark:text-[var(--os-purple)] font-medium">CLIENT</span>}
+                    {p.status === "CONVERTI" && <span className="text-[11px] px-1.5 py-0.5 rounded bg-purple-50 os-dark:bg-purple-500/10 text-[#006699] os-dark:text-[var(--os-purple)] font-medium">CLIENT</span>}
                     {isFollowupCapped(p) && <span title="Already messaged twice — no pre-filled template will load" className="ml-1 text-[11px] px-1.5 py-0.5 rounded bg-slate-100 os-dark:bg-[var(--os-surface-2)] text-slate-600 os-dark:text-[var(--os-text)] font-medium">✓ FU</span>}
                   </td>
                   <td className="px-3 py-2">
@@ -1301,7 +1301,7 @@ function QuickAddModal({ onClose, onSaved }: { onClose: () => void; onSaved: () 
             </div>
 
             <details className="text-[12px]">
-              <summary className="cursor-pointer text-[#7C3AED] os-dark:text-[var(--os-purple)] hover:underline">Add website / email (optional)</summary>
+              <summary className="cursor-pointer text-[#006699] os-dark:text-[var(--os-purple)] hover:underline">Add website / email (optional)</summary>
               <div className="grid grid-cols-2 gap-2 mt-2">
                 <QField label="Website">
                   <input type="text" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://..." className={QINPUT} />

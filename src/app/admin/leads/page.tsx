@@ -169,7 +169,7 @@ function LeadsContent() {
                   className={cn(
                     "rounded-xl border p-3 min-h-[400px] transition-all",
                     colors.border, colors.bg,
-                    dragOverCol === col && "ring-2 ring-[#8B00FF]/30 bg-[#8B00FF]/5"
+                    dragOverCol === col && "ring-2 ring-[#0077B3]/30 bg-[#0077B3]/5"
                   )}
                   onDragOver={(e) => handleDragOver(e, col)}
                   onDragLeave={handleDragLeave}
@@ -214,7 +214,7 @@ function LeadsContent() {
                           </span>
                         </div>
                         {lead.assignedToName && (
-                          <div className="flex items-center gap-1 mt-1.5 text-[10px] text-[#8B00FF] os-dark:text-[var(--os-purple)]">
+                          <div className="flex items-center gap-1 mt-1.5 text-[10px] text-[#0077B3] os-dark:text-[var(--os-purple)]">
                             <UserCheck className="w-3 h-3" />
                             <span>{lead.assignedToName}</span>
                           </div>
@@ -291,7 +291,7 @@ function LeadsContent() {
                         </td>
                         <td className="px-4 py-3 text-[#475569] os-dark:text-[var(--os-text)] text-xs hidden lg:table-cell">
                           {lead.assignedToName ? (
-                            <span className="inline-flex items-center gap-1 text-[#8B00FF] os-dark:text-[var(--os-purple)]">
+                            <span className="inline-flex items-center gap-1 text-[#0077B3] os-dark:text-[var(--os-purple)]">
                               <UserCheck className="w-3 h-3" />
                               {lead.assignedToName}
                             </span>

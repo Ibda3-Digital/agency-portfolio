@@ -64,7 +64,7 @@ export default function WorkloadPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="w-6 h-6 border-2 border-purple-300 os-dark:border-purple-500/30 border-t-[#8B00FF] rounded-full animate-spin" />
+        <div className="w-6 h-6 border-2 border-purple-300 os-dark:border-purple-500/30 border-t-[#0077B3] rounded-full animate-spin" />
       </div>
     );
   }
@@ -158,7 +158,7 @@ export default function WorkloadPage() {
                           <p className="text-[11px] text-[#64748B] os-dark:text-[var(--os-text-soft)] uppercase tracking-wider font-medium mt-0.5">Prospects</p>
                         </div>
                         <div>
-                          <p className="text-xl font-bold text-[#8B00FF] os-dark:text-[var(--os-purple)]">{m.meetingsThisWeek}</p>
+                          <p className="text-xl font-bold text-[#0077B3] os-dark:text-[var(--os-purple)]">{m.meetingsThisWeek}</p>
                           <p className="text-[11px] text-[#64748B] os-dark:text-[var(--os-text-soft)] uppercase tracking-wider font-medium mt-0.5">Meetings</p>
                         </div>
                       </div>
@@ -191,7 +191,7 @@ export default function WorkloadPage() {
                       </div>
                       <Link
                         href={`/admin/tasks?owner=${m.user.id}`}
-                        className="px-3 py-1.5 rounded-xl text-[11px] font-medium text-[#8B00FF] os-dark:text-[var(--os-purple)] bg-purple-50 os-dark:bg-purple-500/10 hover:bg-purple-100 os-dark:hover:bg-purple-500/15 transition-all"
+                        className="px-3 py-1.5 rounded-xl text-[11px] font-medium text-[#0077B3] os-dark:text-[var(--os-purple)] bg-purple-50 os-dark:bg-purple-500/10 hover:bg-purple-100 os-dark:hover:bg-purple-500/15 transition-all"
                       >
                         View Tasks
                       </Link>
@@ -251,7 +251,7 @@ export default function WorkloadPage() {
                                 <span className="w-2 h-2 rounded-full bg-blue-500" /> {m.openProspects}P
                               </span>
                               <span className="inline-flex items-center gap-1 text-[11px] text-[#64748B] os-dark:text-[var(--os-text-soft)]">
-                                <span className="w-2 h-2 rounded-full bg-[#8B00FF]" /> {m.meetingsThisWeek}M
+                                <span className="w-2 h-2 rounded-full bg-[#0077B3]" /> {m.meetingsThisWeek}M
                               </span>
                             </div>
                           </div>

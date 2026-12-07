@@ -380,7 +380,7 @@ function PublishedPanel({ post, dirty, saving, send, onSaved }: PanelProps & { d
     <div className="px-5 sm:px-6 py-5 border-t border-[#E2E8F0] os-dark:border-[var(--os-border)] space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-[14px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)]">Published</h3>
-        <a href={post.publishedUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[13px] text-[#7C3AED] os-dark:text-[var(--os-purple)] hover:underline">
+        <a href={post.publishedUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[13px] text-[#006699] os-dark:text-[var(--os-purple)] hover:underline">
           View on Instagram <ExternalLink className="w-3.5 h-3.5" />
         </a>
       </div>

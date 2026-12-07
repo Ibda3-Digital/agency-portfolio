@@ -123,14 +123,14 @@ export function ScriptsTab() {
                         {s.tags && (
                           <div className="mt-1 flex flex-wrap gap-1">
                             {s.tags.split(",").map((tag) => tag.trim()).filter(Boolean).map((tag) => (
-                              <span key={tag} className="text-[11px] px-1.5 py-0.5 bg-purple-50 os-dark:bg-purple-500/10 text-[#7C3AED] os-dark:text-[var(--os-purple)] rounded">{tag}</span>
+                              <span key={tag} className="text-[11px] px-1.5 py-0.5 bg-purple-50 os-dark:bg-purple-500/10 text-[#006699] os-dark:text-[var(--os-purple)] rounded">{tag}</span>
                             ))}
                           </div>
                         )}
                         <pre className="mt-2 text-[12px] text-[#475569] os-dark:text-[var(--os-text)] whitespace-pre-wrap font-sans leading-relaxed">{s.body}</pre>
                       </div>
                       <div className="flex flex-col gap-1 shrink-0">
-                        <button onClick={() => handleCopy(s)} className="p-1.5 rounded-lg text-[#475569] os-dark:text-[var(--os-text)] hover:text-[#8B00FF] os-dark:hover:text-[var(--os-purple)] hover:bg-purple-50 os-dark:hover:bg-purple-500/10">
+                        <button onClick={() => handleCopy(s)} className="p-1.5 rounded-lg text-[#475569] os-dark:text-[var(--os-text)] hover:text-[#0077B3] os-dark:hover:text-[var(--os-purple)] hover:bg-purple-50 os-dark:hover:bg-purple-500/10">
                           {copiedId === s.id ? <Check className="w-3.5 h-3.5 text-emerald-600 os-dark:text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                         </button>
                         <button onClick={() => setEditing(s)} className="p-1.5 rounded-lg text-[#475569] os-dark:text-[var(--os-text)] hover:text-[#0F172A] os-dark:hover:text-[var(--os-text)] hover:bg-[#F1F5F9] os-dark:hover:bg-[var(--os-hover)]">

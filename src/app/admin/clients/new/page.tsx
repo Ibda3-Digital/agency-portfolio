@@ -10,7 +10,7 @@ type TeamMember = { id: string; fullName: string; role: string };
 const STATUSES = ["ACTIVE", "PAUSED", "ARCHIVED"];
 
 const input =
-  "w-full h-11 px-3.5 bg-[var(--os-surface)] border border-[var(--os-border-hover)] rounded-lg text-[14px] text-[#111827] os-dark:text-[var(--os-text)] placeholder:text-[#9CA3AF] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:border-[#8B00FF] focus:ring-2 focus:ring-[#8B00FF]/15";
+  "w-full h-11 px-3.5 bg-[var(--os-surface)] border border-[var(--os-border-hover)] rounded-lg text-[14px] text-[#111827] os-dark:text-[var(--os-text)] placeholder:text-[#9CA3AF] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:border-[#0077B3] focus:ring-2 focus:ring-[#0077B3]/15";
 const lbl = "block text-[13px] font-medium text-[#374151] os-dark:text-[var(--os-text)] mb-1.5";
 
 export default function NewClientPage() {
@@ -229,7 +229,7 @@ export default function NewClientPage() {
           <button
             type="submit"
             disabled={saving}
-            className="h-11 px-5 bg-[#8B00FF] hover:bg-[#7A00E0] text-white rounded-lg text-[14px] font-semibold disabled:opacity-60 inline-flex items-center gap-2"
+            className="h-11 px-5 bg-[#0077B3] hover:bg-[#7A00E0] text-white rounded-lg text-[14px] font-semibold disabled:opacity-60 inline-flex items-center gap-2"
           >
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}
             {saving ? "Creating..." : "Create client"}

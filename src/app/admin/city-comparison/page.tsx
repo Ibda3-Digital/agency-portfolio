@@ -83,16 +83,16 @@ export default function CityComparisonPage() {
                 <tr key={c.key} className={cn("border-b border-[var(--os-border)] last:border-0 hover:bg-gray-50/60 os-dark:hover:bg-[var(--os-hover)]", i === 0 && "bg-purple-50/30 os-dark:bg-purple-500/10")}>
                   <td className="px-3 py-2">
                     <span className="text-[13px] font-medium text-[#0F172A] os-dark:text-[var(--os-text)]">{c.label}</span>
-                    {i === 0 && <span className="ml-2 text-[11px] uppercase tracking-wider font-bold text-[#7C3AED] os-dark:text-[var(--os-purple)] bg-purple-100 os-dark:bg-purple-500/15 px-1.5 py-0.5 rounded">Top</span>}
+                    {i === 0 && <span className="ml-2 text-[11px] uppercase tracking-wider font-bold text-[#006699] os-dark:text-[var(--os-purple)] bg-purple-100 os-dark:bg-purple-500/15 px-1.5 py-0.5 rounded">Top</span>}
                   </td>
                   <td className="px-3 py-2 text-right text-[13px] text-[#0F172A] os-dark:text-[var(--os-text)] tabular-nums">{c.current.toLocaleString()}</td>
                   <td className="px-3 py-2 text-right text-[13px] text-rose-700 os-dark:text-rose-300 font-medium tabular-nums">{c.hot.toLocaleString()}</td>
                   <td className="px-3 py-2 text-right text-[13px] text-emerald-700 os-dark:text-emerald-300 tabular-nums">{c.mobile.toLocaleString()}</td>
-                  <td className="px-3 py-2 text-right text-[13px] text-[#7C3AED] os-dark:text-[var(--os-purple)] tabular-nums">{c.instagram.toLocaleString()}</td>
+                  <td className="px-3 py-2 text-right text-[13px] text-[#006699] os-dark:text-[var(--os-purple)] tabular-nums">{c.instagram.toLocaleString()}</td>
                   <td className="px-3 py-2 text-right text-[13px] text-amber-700 os-dark:text-amber-300 tabular-nums">{c.uncontacted.toLocaleString()}</td>
                   <td className="px-3 py-2 text-right text-[15px] font-bold text-[#0F172A] os-dark:text-[var(--os-text)] tabular-nums">{c.actionable.toLocaleString()}</td>
                   <td className="px-3 py-2 text-right">
-                    <Link href={`/admin/prospect-discovery?city=${c.key}`} className="text-[#94A3B8] os-dark:text-[var(--os-text-soft)] hover:text-[#7C3AED] os-dark:hover:text-[var(--os-purple)]" title="Open Discovery for this city">
+                    <Link href={`/admin/prospect-discovery?city=${c.key}`} className="text-[#94A3B8] os-dark:text-[var(--os-text-soft)] hover:text-[#006699] os-dark:hover:text-[var(--os-purple)]" title="Open Discovery for this city">
                       <ChevronRight className="w-4 h-4 inline" />
                     </Link>
                   </td>

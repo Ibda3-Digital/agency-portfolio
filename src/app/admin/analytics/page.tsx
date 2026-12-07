@@ -14,11 +14,11 @@ import { formatRate, REPORT_CURRENCY, type ProposalReport, type ProspectingRepor
 type AnalyticsData = { report: ProspectingReport; proposals: ProposalReport };
 
 const STAGE_COLORS: Record<string, string> = {
-  TO_CONTACT: "#3b82f6", WAITING: "#f59e0b", REPLIED: "#22c55e", IN_TALKS: "#8b5cf6",
+  TO_CONTACT: "#3b82f6", WAITING: "#f59e0b", REPLIED: "#22c55e", IN_TALKS: "#0077B3",
   WON: "#10b981", UNREACHABLE: "#ef4444", CLOSED: "#6b7280", OTHER: "#a1a1aa",
 };
 const FUNNEL_COLORS: Record<string, string> = {
-  PROSPECTS: "#3b82f6", CONTACTED: "#f59e0b", REPLIED: "#22c55e", IN_TALKS_OR_WON: "#8b5cf6", WON: "#10b981",
+  PROSPECTS: "#3b82f6", CONTACTED: "#f59e0b", REPLIED: "#22c55e", IN_TALKS_OR_WON: "#0077B3", WON: "#10b981",
 };
 const TOOLTIP_STYLE = { background: "var(--os-popover)", border: "1px solid var(--os-border)", borderRadius: "12px", fontSize: "12px", color: "var(--os-text)", boxShadow: "0 4px 12px rgba(0,0,0,0.08)" };
 
@@ -124,7 +124,7 @@ export default function AnalyticsPage() {
               value={proposals.mad.averageIssued === null ? "—" : mad(proposals.mad.averageIssued)}
               label={`Average issued proposal (${REPORT_CURRENCY})`}
               hint={`Across ${proposals.mad.averageBasis} sent, accepted or rejected`}
-              tone="text-[#8B00FF] os-dark:text-[var(--os-purple)]"
+              tone="text-[#0077B3] os-dark:text-[var(--os-purple)]"
             />
           </div>
           {proposals.excludedNonMad > 0 && (
@@ -166,7 +166,7 @@ export default function AnalyticsPage() {
               <XAxis type="number" tick={{ fill: "#9CA3AF", fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
               <YAxis type="category" dataKey="name" tick={{ fill: "#6B7280", fontSize: 11 }} axisLine={false} tickLine={false} width={100} />
               <Tooltip contentStyle={TOOLTIP_STYLE} itemStyle={{ color: "var(--os-text)" }} cursor={{ fill: "rgba(139, 92, 246, 0.08)" }} />
-              <Bar dataKey="count" fill="#8b5cf6" radius={[0, 4, 4, 0]} barSize={16} />
+              <Bar dataKey="count" fill="#0077B3" radius={[0, 4, 4, 0]} barSize={16} />
             </BarChart>
           </ResponsiveContainer>
         </GlassCard>

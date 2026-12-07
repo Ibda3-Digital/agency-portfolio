@@ -122,7 +122,7 @@ export function TemplatesTab() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-[14px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)]">{t.name}</span>
                     <span className="text-[11px] font-mono px-1.5 py-0.5 bg-[#F1F5F9] os-dark:bg-[var(--os-surface-2)] rounded text-[#64748B] os-dark:text-[var(--os-text-soft)] uppercase tracking-wider">{t.key}</span>
-                    <span className="text-[11px] px-2 py-0.5 bg-purple-50 os-dark:bg-purple-500/10 text-[#7C3AED] os-dark:text-[var(--os-purple)] rounded-full font-medium">
+                    <span className="text-[11px] px-2 py-0.5 bg-purple-50 os-dark:bg-purple-500/10 text-[#006699] os-dark:text-[var(--os-purple)] rounded-full font-medium">
                       {CHANNEL_LABEL[t.channel] || t.channel}
                     </span>
                     <span className="text-[11px] px-2 py-0.5 bg-gray-50 os-dark:bg-[var(--os-surface-2)] text-[#475569] os-dark:text-[var(--os-text)] rounded-full uppercase">{t.language}</span>
@@ -139,7 +139,7 @@ export function TemplatesTab() {
                   )}
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
-                  <button onClick={() => handleCopy(t)} className="p-1.5 rounded-lg text-[#475569] os-dark:text-[var(--os-text)] hover:text-[#8B00FF] os-dark:hover:text-[var(--os-purple)] hover:bg-purple-50 os-dark:hover:bg-purple-500/10" title="Copy body">
+                  <button onClick={() => handleCopy(t)} className="p-1.5 rounded-lg text-[#475569] os-dark:text-[var(--os-text)] hover:text-[#0077B3] os-dark:hover:text-[var(--os-purple)] hover:bg-purple-50 os-dark:hover:bg-purple-500/10" title="Copy body">
                     {copiedId === t.id ? <Check className="w-4 h-4 text-emerald-600 os-dark:text-emerald-400" /> : <Copy className="w-4 h-4" />}
                   </button>
                   <button onClick={() => handleToggleActive(t)} className="text-[11px] font-medium text-[#64748B] os-dark:text-[var(--os-text-soft)] px-2 py-1 rounded-md hover:bg-[#F1F5F9] os-dark:hover:bg-[var(--os-hover)]" title="Toggle active">

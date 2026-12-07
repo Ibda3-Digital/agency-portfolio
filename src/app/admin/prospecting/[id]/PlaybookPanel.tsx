@@ -214,7 +214,7 @@ export function PlaybookPanel({ prospect, onScoreUpdated }: { prospect: Prospect
           <button
             onClick={recomputeScore}
             disabled={scoring}
-            className="text-[11px] text-[var(--os-brand)] hover:text-[#7C3AED] os-dark:hover:text-[var(--os-purple)] inline-flex items-center gap-1 disabled:opacity-50"
+            className="text-[11px] text-[var(--os-brand)] hover:text-[#006699] os-dark:hover:text-[var(--os-purple)] inline-flex items-center gap-1 disabled:opacity-50"
           >
             {scoring && <Loader2 className="w-3 h-3 animate-spin" />}
             Recompute
@@ -269,7 +269,7 @@ export function PlaybookPanel({ prospect, onScoreUpdated }: { prospect: Prospect
           <div className="text-[11px] uppercase tracking-wider text-[var(--os-text-soft)] font-medium">Outreach log</div>
           <button
             onClick={() => setShowLogger((v) => !v)}
-            className="text-[11px] text-[var(--os-brand)] hover:text-[#7C3AED] os-dark:hover:text-[var(--os-purple)] inline-flex items-center gap-1"
+            className="text-[11px] text-[var(--os-brand)] hover:text-[#006699] os-dark:hover:text-[var(--os-purple)] inline-flex items-center gap-1"
           >
             {showLogger ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
             {showLogger ? "Hide" : "Log a message"}
@@ -376,7 +376,7 @@ export function PlaybookPanel({ prospect, onScoreUpdated }: { prospect: Prospect
                     {m.template && (
                       <>
                         <span className="text-[var(--os-text-soft)]">·</span>
-                        <span className="text-[#7C3AED] os-dark:text-[var(--os-purple)]">{m.template.name}</span>
+                        <span className="text-[#006699] os-dark:text-[var(--os-purple)]">{m.template.name}</span>
                       </>
                     )}
                     <span className="text-[var(--os-text-faint)]">{new Date(m.sentAt).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" })}</span>

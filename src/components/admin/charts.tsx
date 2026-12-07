@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from "react";
 
 // ── Shared color palette ──────────────────────────────────────────
 const COLORS = [
-  "#8B5CF6", // purple
+  "#0077B3", // purple
   "#3B82F6", // blue
   "#10B981", // green
   "#F59E0B", // amber
@@ -19,7 +19,7 @@ const PIPELINE_COLORS: Record<string, string> = {
   ENVOYE: "#F59E0B",
   REPONDU: "#10B981",
   MEETING: "#3B82F6",
-  PROPOSAL_SENT: "#8B5CF6",
+  PROPOSAL_SENT: "#0077B3",
   CLIENT: "#EC4899",
 };
 
@@ -231,7 +231,7 @@ type LinePoint = { label: string; value: number };
 export function LineChart({
   data,
   height = 200,
-  color = "#8B5CF6",
+  color = "#0077B3",
   formatValue,
 }: {
   data: LinePoint[];
@@ -492,7 +492,7 @@ export function TeamPerformanceChart({ data }: { data: TeamMember[] }) {
           Replied
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#8B5CF6]" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[#0077B3]" />
           Converted
         </div>
       </div>
@@ -510,7 +510,7 @@ export function TeamPerformanceChart({ data }: { data: TeamMember[] }) {
               {([
                 { label: "Sent", value: member.sent, color: "#3B82F6" },
                 { label: "Replied", value: member.replied, color: "#10B981" },
-                { label: "Converted", value: member.converted, color: "#8B5CF6" },
+                { label: "Converted", value: member.converted, color: "#0077B3" },
               ] as const).map((metric) => {
                 const pct = (metric.value / maxVal) * 100;
                 return (

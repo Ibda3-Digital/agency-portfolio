@@ -479,7 +479,7 @@ export function ProspectDrawer({ prospectId, onClose, onUpdate }: ProspectDrawer
             {loading || !prospect ? (
               <div className="flex-1 flex items-center justify-center">
                 <div className="flex flex-col items-center gap-3">
-                  <Loader2 className="w-7 h-7 text-[#8B00FF] animate-spin" />
+                  <Loader2 className="w-7 h-7 text-[#0077B3] animate-spin" />
                   <p className="text-[13px] text-[#64748B] font-medium">Loading prospect...</p>
                 </div>
               </div>
@@ -721,12 +721,12 @@ export function ProspectDrawer({ prospectId, onClose, onUpdate }: ProspectDrawer
                               className={cn(
                                 "w-full px-3 py-2 text-left text-[13px] transition-colors flex items-center gap-2",
                                 prospect.status === s
-                                  ? "bg-[#F8FAFC] text-[#8B00FF] font-medium"
+                                  ? "bg-[#F8FAFC] text-[#0077B3] font-medium"
                                   : "text-[#475569] hover:bg-[#F8FAFC]"
                               )}
                             >
                               {prospect.status === s && (
-                                <CheckCircle className="w-3.5 h-3.5 text-[#8B00FF]" />
+                                <CheckCircle className="w-3.5 h-3.5 text-[#0077B3]" />
                               )}
                               {STATUS_LABELS[s]}
                             </button>
@@ -965,7 +965,7 @@ export function ProspectDrawer({ prospectId, onClose, onUpdate }: ProspectDrawer
                         {!showNoteInput && (
                           <button
                             onClick={() => setShowNoteInput(true)}
-                            className="flex items-center gap-1.5 text-[12px] text-[#8B00FF] hover:text-[#7600D6] font-medium transition-colors"
+                            className="flex items-center gap-1.5 text-[12px] text-[#0077B3] hover:text-[#006699] font-medium transition-colors"
                           >
                             <Plus className="w-3.5 h-3.5" /> Add note
                           </button>

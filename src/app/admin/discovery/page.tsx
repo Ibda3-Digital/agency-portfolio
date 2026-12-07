@@ -107,7 +107,7 @@ export default function DiscoveryPage() {
       >
         <div className="relative rounded-2xl border border-[var(--os-border)] bg-[var(--os-surface)] shadow-sm hover:shadow-md hover:border-purple-200 os-dark:hover:border-purple-500/30 transition-all focus-within:border-purple-300 os-dark:focus-within:border-purple-500/30 focus-within:shadow-md">
           <div className="pl-5 pr-3 py-4 flex items-center gap-3">
-            <Search className="w-5 h-5 text-[#8B00FF] os-dark:text-[var(--os-purple)] shrink-0" />
+            <Search className="w-5 h-5 text-[#0077B3] os-dark:text-[var(--os-purple)] shrink-0" />
             <input
               ref={inputRef}
               value={query}

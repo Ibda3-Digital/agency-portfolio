@@ -457,7 +457,7 @@ function ChatInner() {
               <button
                 type="button"
                 onClick={() => router.push("/admin/login")}
-                className="inline-flex items-center gap-1.5 h-9 px-3 bg-[#8B00FF] hover:bg-[#7A00E0] text-white rounded-lg text-[12px] font-semibold"
+                className="inline-flex items-center gap-1.5 h-9 px-3 bg-[#0077B3] hover:bg-[#7A00E0] text-white rounded-lg text-[12px] font-semibold"
               >
                 Log in again
               </button>
@@ -494,7 +494,7 @@ function ChatInner() {
             {/* Messages */}
             <div ref={messagesBoxRef} className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 bg-[#FAFAFE]/40 os-dark:bg-[var(--os-surface-2)]">
               {loadingMessages ? (
-                <div className="flex justify-center pt-10"><Loader2 className="w-5 h-5 text-[#8B00FF] os-dark:text-[var(--os-purple)] animate-spin" /></div>
+                <div className="flex justify-center pt-10"><Loader2 className="w-5 h-5 text-[#0077B3] os-dark:text-[var(--os-purple)] animate-spin" /></div>
               ) : messages.length === 0 ? (
                 <div className="text-center text-[12px] text-[#9CA3AF] os-dark:text-[var(--os-text-soft)] py-10">
                   No messages yet. Say hi!
@@ -602,7 +602,7 @@ function ChatInner() {
                     type="button"
                     onClick={filePreview ? sendFile : send}
                     disabled={sending || (!composer.trim() && !filePreview)}
-                    className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-[#8B00FF] hover:bg-[#7A00E0] text-white disabled:opacity-40"
+                    className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-[#0077B3] hover:bg-[#7A00E0] text-white disabled:opacity-40"
                     title="Send"
                     aria-label="Send message"
                   >
@@ -650,7 +650,7 @@ function ChannelRow({ active, onClick, icon, name, unread, preview }: { active: 
             {name}
           </span>
           {unread > 0 && (
-            <span className="ml-auto inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#8B00FF] text-white text-[11px] font-bold">
+            <span className="ml-auto inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#0077B3] text-white text-[11px] font-bold">
               {unread > 99 ? "99+" : unread}
             </span>
           )}
@@ -722,7 +722,7 @@ function MessageBubble({ message, isMe, isAdmin, groupWithPrev, team, reactions,
               autoFocus
             />
             <div className="flex gap-2 mt-1.5">
-              <button onClick={submitEdit} className="text-[11px] px-2.5 py-1 rounded-md bg-[#8B00FF] text-white font-medium hover:bg-[#7A00E0]">Save</button>
+              <button onClick={submitEdit} className="text-[11px] px-2.5 py-1 rounded-md bg-[#0077B3] text-white font-medium hover:bg-[#7A00E0]">Save</button>
               <button onClick={() => setEditing(false)} className="text-[11px] px-2.5 py-1 rounded-md text-[#6B7280] os-dark:text-[var(--os-text)] hover:bg-[#F3F4F6] os-dark:hover:bg-[var(--os-hover)]">Cancel</button>
             </div>
           </div>
@@ -897,7 +897,7 @@ function AttachPicker({ open, onClose, onPick }: { open: boolean; onClose: () =>
               {q.length < 2 ? (
                 <p className="px-4 py-6 text-center text-[12px] text-[#9CA3AF] os-dark:text-[var(--os-text-soft)]">Type at least 2 characters.</p>
               ) : searching && results.length === 0 ? (
-                <div className="flex justify-center py-6"><Loader2 className="w-5 h-5 text-[#8B00FF] os-dark:text-[var(--os-purple)] animate-spin" /></div>
+                <div className="flex justify-center py-6"><Loader2 className="w-5 h-5 text-[#0077B3] os-dark:text-[var(--os-purple)] animate-spin" /></div>
               ) : results.length === 0 ? (
                 <p className="px-4 py-6 text-center text-[12px] text-[#9CA3AF] os-dark:text-[var(--os-text-soft)]">No matches.</p>
               ) : (
@@ -934,7 +934,7 @@ function AttachPicker({ open, onClose, onPick }: { open: boolean; onClose: () =>
 
 export default function ChatPage() {
   return (
-    <Suspense fallback={<div className="flex justify-center pt-20"><Loader2 className="w-6 h-6 text-[#8B00FF] os-dark:text-[var(--os-purple)] animate-spin" /></div>}>
+    <Suspense fallback={<div className="flex justify-center pt-20"><Loader2 className="w-6 h-6 text-[#0077B3] os-dark:text-[var(--os-purple)] animate-spin" /></div>}>
       <ChatInner />
     </Suspense>
   );

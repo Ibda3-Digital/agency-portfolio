@@ -66,7 +66,7 @@ function relativeDate(iso: string | null): string {
 }
 
 function nextActionFor(item: InboxItem): { label: string; color: string } {
-  if (item.status === "CONVERTI" || item.status === "CLIENT") return { label: "✓ Client won", color: "text-[#7C3AED] os-dark:text-[var(--os-purple)] font-semibold" };
+  if (item.status === "CONVERTI" || item.status === "CLIENT") return { label: "✓ Client won", color: "text-[#006699] os-dark:text-[var(--os-purple)] font-semibold" };
   if (item.status === "LOST") return { label: "✗ Lost", color: "text-[#94A3B8] os-dark:text-[var(--os-text-soft)]" };
   if (item.hasMeeting && item.nextMeetingAt) return { label: `Meeting ${relativeDate(item.nextMeetingAt)}`, color: "text-purple-700 os-dark:text-purple-300 font-medium" };
   if (item.latestReplyReason === "MEETING_REQUESTED") return { label: "Book meeting", color: "text-purple-700 os-dark:text-purple-300 font-semibold" };
@@ -180,7 +180,7 @@ export default function InboxPage() {
                   return (
                     <tr key={item.id} className="border-b border-[var(--os-border)] last:border-0 hover:bg-gray-50/60 os-dark:hover:bg-[var(--os-hover)]">
                       <td className="px-3 py-2">
-                        <Link href={`/admin/prospecting/${item.id}`} className="text-[13px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)] hover:text-[#7C3AED] os-dark:hover:text-[var(--os-purple)]">
+                        <Link href={`/admin/prospecting/${item.id}`} className="text-[13px] font-semibold text-[#0F172A] os-dark:text-[var(--os-text)] hover:text-[#006699] os-dark:hover:text-[var(--os-purple)]">
                           {item.name}
                         </Link>
                         <div className="flex items-center gap-1.5 mt-0.5 text-[10px] text-[#94A3B8] os-dark:text-[var(--os-text-soft)]">
@@ -212,7 +212,7 @@ export default function InboxPage() {
                             <a
                               href={`https://instagram.com/${item.instagram.replace(/^@/, "")}`}
                               target="_blank" rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[11px] font-medium bg-purple-50 os-dark:bg-purple-500/10 text-[#7C3AED] os-dark:text-[var(--os-purple)] hover:bg-purple-100 os-dark:hover:bg-purple-500/15"
+                              className="inline-flex items-center gap-1 px-1.5 py-1 rounded-md text-[11px] font-medium bg-purple-50 os-dark:bg-purple-500/10 text-[#006699] os-dark:text-[var(--os-purple)] hover:bg-purple-100 os-dark:hover:bg-purple-500/15"
                               title="Open Instagram"
                             ><FaInstagram className="w-3 h-3" /></a>
                           )}

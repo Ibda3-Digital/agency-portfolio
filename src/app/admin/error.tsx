@@ -75,7 +75,7 @@ export default function AdminError({
 
           <a
             href="/admin"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] os-dark:border-[var(--os-border)] bg-white os-dark:bg-[var(--os-surface)] px-5 py-2.5 text-sm font-medium text-[#475569] os-dark:text-[var(--os-text)] transition hover:bg-[#F8FAFC] os-dark:hover:bg-[var(--os-hover)] hover:border-[#CBD5E1] os-dark:hover:border-[var(--os-border-hover)] focus:outline-none focus:ring-2 focus:ring-[#8B00FF] focus:ring-offset-2 os-dark:focus:ring-offset-[var(--os-bg)]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#E2E8F0] os-dark:border-[var(--os-border)] bg-white os-dark:bg-[var(--os-surface)] px-5 py-2.5 text-sm font-medium text-[#475569] os-dark:text-[var(--os-text)] transition hover:bg-[#F8FAFC] os-dark:hover:bg-[var(--os-hover)] hover:border-[#CBD5E1] os-dark:hover:border-[var(--os-border-hover)] focus:outline-none focus:ring-2 focus:ring-[#0077B3] focus:ring-offset-2 os-dark:focus:ring-offset-[var(--os-bg)]"
           >
             Dashboard
           </a>

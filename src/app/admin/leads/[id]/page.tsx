@@ -104,7 +104,7 @@ export default function LeadDetailPage() {
     <div className="max-w-4xl mx-auto space-y-6">
       <Link
         href="/admin/leads"
-        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#64748B] os-dark:text-[var(--os-text-soft)] hover:text-[#8B00FF] os-dark:hover:text-[var(--os-purple)] transition-colors"
+        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#64748B] os-dark:text-[var(--os-text-soft)] hover:text-[#0077B3] os-dark:hover:text-[var(--os-purple)] transition-colors"
       >
         <ChevronLeft className="w-4 h-4" /> Back to leads
       </Link>
@@ -133,14 +133,14 @@ export default function LeadDetailPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
           <div>
             <p className="text-[11px] font-semibold text-[#94A3B8] os-dark:text-[var(--os-text-soft)] uppercase tracking-[0.06em] mb-1.5">Email</p>
-            <a href={`mailto:${lead.email}`} className="text-[14px] text-[#8B00FF] os-dark:text-[var(--os-purple)] hover:underline break-all">
+            <a href={`mailto:${lead.email}`} className="text-[14px] text-[#0077B3] os-dark:text-[var(--os-purple)] hover:underline break-all">
               {lead.email}
             </a>
           </div>
           {lead.phone && (
             <div>
               <p className="text-[11px] font-semibold text-[#94A3B8] os-dark:text-[var(--os-text-soft)] uppercase tracking-[0.06em] mb-1.5">Phone</p>
-              <a href={`tel:${lead.phone}`} className="text-[14px] text-[#0F172A] os-dark:text-[var(--os-text)] hover:text-[#8B00FF] os-dark:hover:text-[var(--os-purple)] inline-flex items-center gap-1.5">
+              <a href={`tel:${lead.phone}`} className="text-[14px] text-[#0F172A] os-dark:text-[var(--os-text)] hover:text-[#0077B3] os-dark:hover:text-[var(--os-purple)] inline-flex items-center gap-1.5">
                 <Phone className="w-3.5 h-3.5" /> {lead.phone}
               </a>
             </div>
@@ -156,7 +156,7 @@ export default function LeadDetailPage() {
           <div>
             <p className="text-[11px] font-semibold text-[#94A3B8] os-dark:text-[var(--os-text-soft)] uppercase tracking-[0.06em] mb-1.5">Assigned to</p>
             {lead.assignedToName ? (
-              <span className="text-[14px] text-[#8B00FF] os-dark:text-[var(--os-purple)] inline-flex items-center gap-1.5">
+              <span className="text-[14px] text-[#0077B3] os-dark:text-[var(--os-purple)] inline-flex items-center gap-1.5">
                 <UserCheck className="w-3.5 h-3.5" /> {lead.assignedToName}
               </span>
             ) : (
