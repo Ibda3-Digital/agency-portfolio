@@ -48,3 +48,18 @@ export async function requireOwnerOrAdmin(): Promise<Guard> {
   if (!session) return deny(401, "Unauthorized");
   return isAdmin(session) || (await sessionIsOwner(session)) ? { session } : deny(403, "Only the owner or an admin can do this");
 }
+
+/**
+ * Money tier: invoices, payments, expenses, revenue and profit. Owner or admin only, checked on the
+ * server. Other roles get 403 from finance-only routes and redacted money fields from mixed routes
+ * (see src/lib/finance-access.ts).
+ */
+export async function canSeeFinance(session: SessionUser): Promise<boolean> {
+  return isAdmin(session) || (await sessionIsOwner(session));
+}
+
+export async function requireFinance(): Promise<Guard> {
+  const session = await getSession();
+  if (!session) return deny(401, "Unauthorized");
+  return (await canSeeFinance(session)) ? { session } : deny(403, "Money is restricted to the owner and admins");
+}

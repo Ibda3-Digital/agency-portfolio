@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireTeam } from "@/lib/authz";
+import { requireFinance } from "@/lib/authz";
 import { z } from "zod";
 import { prisma, hasPrisma } from "@/lib/prisma";
 
@@ -47,7 +47,7 @@ async function generateInvoiceNumber(): Promise<string> {
 }
 
 export async function GET(req: Request) {
-  const auth = await requireTeam();
+  const auth = await requireFinance();
   if (auth.response) return auth.response;
   if (!hasPrisma()) return NextResponse.json({ invoices: [], total: 0, pages: 1 });
 
@@ -79,7 +79,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const auth = await requireTeam();
+  const auth = await requireFinance();
   if (auth.response) return auth.response;
   const { session } = auth;
   if (!hasPrisma()) return NextResponse.json({ error: "DB unavailable" }, { status: 503 });

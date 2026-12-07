@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
+import { redactClient, stripFields, CLIENT_MONEY_FIELDS } from "@/lib/finance-access";
 import { z } from "zod";
-import { isAdmin, requireTeam } from "@/lib/authz";
+import { isAdmin, requireTeam, canSeeFinance } from "@/lib/authz";
 import { prisma, hasPrisma } from "@/lib/prisma";
 import { notifyUser } from "@/lib/notify";
 
@@ -43,7 +44,7 @@ export async function GET(
   });
   if (!client) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  return NextResponse.json(client);
+  return NextResponse.json((await canSeeFinance(auth.session)) ? client : redactClient(client));
 }
 
 export async function PUT(
@@ -65,7 +66,7 @@ export async function PUT(
   const before = await prisma.client.findUnique({ where: { id }, select: { status: true, accountManagerId: true } });
   if (!before) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  const data = parsed.data;
+  const data = (await canSeeFinance(session)) ? parsed.data : stripFields(parsed.data, CLIENT_MONEY_FIELDS);
   const updated = await prisma.client.update({
     where: { id },
     data: {

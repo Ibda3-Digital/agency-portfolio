@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { requireTeam } from "@/lib/authz";
+import { redactClient, stripFields, CLIENT_MONEY_FIELDS } from "@/lib/finance-access";
+import { requireTeam, canSeeFinance } from "@/lib/authz";
 import { z } from "zod";
 import { prisma, hasPrisma } from "@/lib/prisma";
 
@@ -52,6 +53,7 @@ export async function GET(req: Request) {
     orderBy: { updatedAt: "desc" },
   });
 
+  if (!(await canSeeFinance(auth.session))) return NextResponse.json(clients.map((c) => redactClient(c)));
   return NextResponse.json(clients);
 }
 
@@ -68,7 +70,7 @@ export async function POST(req: Request) {
     const msgs = Object.entries(flat.fieldErrors).map(([k, v]) => `${k}: ${(v as string[]).join(", ")}`);
     return NextResponse.json({ error: msgs.join("; ") || "Invalid input" }, { status: 400 });
   }
-  const data = parsed.data;
+  const data = (await canSeeFinance(session)) ? parsed.data : stripFields(parsed.data, CLIENT_MONEY_FIELDS);
 
   const client = await prisma.client.create({
     data: {
