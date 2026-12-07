@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireTeam } from "@/lib/authz";
+import { requireFinance } from "@/lib/authz";
 import { jsPDF } from "jspdf";
 import { prisma, hasPrisma } from "@/lib/prisma";
 
@@ -150,7 +150,7 @@ export async function GET(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireTeam();
+  const auth = await requireFinance();
   if (auth.response) return auth.response;
   if (!hasPrisma()) return NextResponse.json({ error: "Database unavailable" }, { status: 503 });
 

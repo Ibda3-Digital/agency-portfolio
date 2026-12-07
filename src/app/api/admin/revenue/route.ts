@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireTeam } from "@/lib/authz";
+import { requireFinance } from "@/lib/authz";
 import { prisma, hasPrisma } from "@/lib/prisma";
 
 /**
@@ -44,7 +44,7 @@ function startOfMonth(d: Date) { return new Date(d.getFullYear(), d.getMonth(), 
 function startOfQuarter(d: Date) { const q = Math.floor(d.getMonth() / 3) * 3; return new Date(d.getFullYear(), q, 1); }
 
 export async function GET() {
-  const auth = await requireTeam();
+  const auth = await requireFinance();
   if (auth.response) return auth.response;
   if (!hasPrisma()) return NextResponse.json({ error: "DB unavailable" }, { status: 503 });
 

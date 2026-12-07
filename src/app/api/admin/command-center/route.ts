@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { requireTeam } from "@/lib/authz";
+import { requireTeam, canSeeFinance } from "@/lib/authz";
+import { redactBusinessReport } from "@/lib/finance-access";
 import { prisma, hasPrisma } from "@/lib/prisma";
 import { getStageByKey } from "@/lib/prospect-stages";
 import { buildBusinessMoney, SIGNED_CONTRACT_STATUSES, AWAITING_SIGNATURE_STATUS } from "@/lib/business-report";
@@ -206,7 +207,7 @@ export async function GET() {
   ];
   const crmHealthScore = computeHealthScore(crmHealthSignals);
 
-  return NextResponse.json({
+  const body = {
     kpis: {
       activeClients: activeClientsCount,
       totalClients: totalClientsCount,
@@ -257,7 +258,8 @@ export async function GET() {
       score: crmHealthScore,
       signals: crmHealthSignals,
     },
-  });
+  };
+  return NextResponse.json((await canSeeFinance(auth.session)) ? body : redactBusinessReport(body));
 }
 
 function severityFor(count: number, warnAt: number, dangerAt: number): "ok" | "warn" | "danger" {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { requireTeam } from "@/lib/authz";
+import { redactProject, stripFields, PROJECT_MONEY_FIELDS } from "@/lib/finance-access";
+import { requireTeam, canSeeFinance } from "@/lib/authz";
 import { prisma, hasPrisma } from "@/lib/prisma";
 import { clientProjectStatusSchema } from "@/lib/project-status";
 import { z } from "zod";
@@ -13,6 +14,7 @@ export async function GET() {
     orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
   });
 
+  if (!(await canSeeFinance(auth.session))) return NextResponse.json(projects.map((p) => redactProject(p)));
   return NextResponse.json(projects);
 }
 
@@ -42,7 +44,7 @@ export async function POST(req: Request) {
   const parsed = createSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten().fieldErrors }, { status: 400 });
 
-  const data: Record<string, unknown> = { ...parsed.data };
+  const data: Record<string, unknown> = (await canSeeFinance(auth.session)) ? { ...parsed.data } : stripFields({ ...parsed.data }, PROJECT_MONEY_FIELDS);
   if (parsed.data.startDate) data.startDate = new Date(parsed.data.startDate);
   if (parsed.data.dueDate) data.dueDate = new Date(parsed.data.dueDate);
 
