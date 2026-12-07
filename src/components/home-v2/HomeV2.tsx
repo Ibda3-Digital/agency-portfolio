@@ -98,17 +98,22 @@ export default async function HomeV2({ locale }: { locale: string }) {
           {/* Free website diagnosis: a dark card in both themes (its own colour tokens, see .dgCard). */}
           {/* data-assistant-avoid: the floating chat launcher steps aside while any of the card (headline and trust indicators included) is under it. */}
           <div className={`${s.grid12} ${s.heroBody} ${s.dgCard}`} data-assistant-avoid>
-            <div className={s.heroCopy}>
-              <h2 className={s.heroTitle}>{t("hero_title")}</h2>
-              <p className={s.heroSub} id="home-v2-value">{t("hero_sub")}</p>
+            <div className={s.dgTop}>
+              <p className={s.dgKicker}>{t("dg_label")}</p>
               <ul className={s.dgTrust}>
                 {(["trust_free", "trust_no_commitment", "trust_no_access"] as const).map((k) => (
-                  <li key={k}>
-                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    <span>{d(k)}</span>
-                  </li>
+                  <li key={k}>{d(k)}</li>
                 ))}
               </ul>
+            </div>
+            <div className={s.heroCopy}>
+              {/* One sentence per line ("A better website." / "A better business."), in every locale. */}
+              <h2 className={s.heroTitle}>
+                {t("hero_title").split(/(?<=\.)\s+/).map((line, i) => (
+                  <span key={i} className={s.dgLine}>{i > 0 ? " " : ""}{line}</span>
+                ))}
+              </h2>
+              <p className={s.heroSub} id="home-v2-value">{t("hero_sub")}</p>
             </div>
             <div className={s.heroForm}>
               <DiagnosisForm waUrl={waUrl} />

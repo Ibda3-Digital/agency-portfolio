@@ -22,7 +22,7 @@ export default function LoadingScreen() {
       }}
     >
       <iframe
-        src="/loading.html"
+        src="/loading.html?v=00aaff"
         style={{
           width: "100%",
           height: "100%",
