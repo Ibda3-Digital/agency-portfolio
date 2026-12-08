@@ -10,7 +10,7 @@ import s from "./footer.module.css";
 
 // Compact Footer V2 (design-exploration/footer-v2). The previous footer is kept in
 // src/components/footer-legacy/LegacyFooter.tsx for rollback.
-const INSTAGRAM = "https://www.instagram.com/ibda3.digital0/";
+const INSTAGRAM = "https://www.instagram.com/ibda3digital/";
 const COMPANY = [
   ["/about", "about"],
   ["/portfolio", "portfolio"],
@@ -50,7 +50,7 @@ export default function Footer() {
 
   const social = [
     // "Instagram" is a brand name: the same label in every language.
-    { href: INSTAGRAM, icon: ICONS.instagram, label: "Instagram", value: "@ibda3.digital0", external: true },
+    { href: INSTAGRAM, icon: ICONS.instagram, label: "Instagram", value: "@ibda3digital", external: true },
     { href: buildWhatsAppUrl(wa("prefill_general")), icon: ICONS.whatsapp, label: contact("label_whatsapp"), value: contact("info_phone"), external: true },
     { href: `mailto:${email}`, icon: ICONS.email, label: contact("label_email"), value: email, external: false },
   ];
