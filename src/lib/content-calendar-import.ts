@@ -196,6 +196,7 @@ export function planCalendarImport(records: Record<string, string>[], opts: Cale
     let status: ContentStatus = sourceSaysPublished ? "READY" : sourceStatus;
     const data: ContentCreateData = {
       ...parsed.data,
+      channel: parsed.data.channel ?? "INSTAGRAM",
       status,
       plannedAt: new Date(parsed.data.plannedAt!),
       pillar: parsed.data.pillar ?? "",

@@ -12,6 +12,8 @@ import { EmptyState } from "@/components/admin/empty-state";
 import { Badge } from "@/components/admin/badge";
 import { FormButton, Select } from "@/components/admin/form";
 import {
+  CONTENT_CHANNELS,
+  CONTENT_CHANNEL_LABELS,
   CONTENT_FORMATS,
   CONTENT_FORMAT_LABELS,
   CONTENT_STATUSES,
@@ -89,6 +91,7 @@ export default function ContentPlannerPage() {
   const [start, setStart] = useState(() => (typeof window === "undefined" ? "" : storedStart()));
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [formatFilter, setFormatFilter] = useState("ALL");
+  const [channelFilter, setChannelFilter] = useState("ALL");
   const [search, setSearch] = useState("");
 
   const [formOpen, setFormOpen] = useState(false);
@@ -159,12 +162,13 @@ export default function ContentPlannerPage() {
       .filter((p) => {
         if (statusFilter !== "ALL" && p.status !== statusFilter) return false;
         if (formatFilter !== "ALL" && p.format !== formatFilter) return false;
+        if (channelFilter !== "ALL" && (p.channel ?? "INSTAGRAM") !== channelFilter) return false;
         if (!q) return true;
         return [p.title, p.caption, p.hook, p.pillar, p.hashtags, p.nextAction].some((t) => t.toLowerCase().includes(q));
       })
       // Same order as the API (soonest first, unplanned last), also for posts created or re-dated here.
       .sort((a, b) => (a.plannedAt ? Date.parse(a.plannedAt) : Number.MAX_SAFE_INTEGER) - (b.plannedAt ? Date.parse(b.plannedAt) : Number.MAX_SAFE_INTEGER));
-  }, [posts, search, statusFilter, formatFilter]);
+  }, [posts, search, statusFilter, formatFilter, channelFilter]);
 
   const statusTabs = useMemo(
     () => [
@@ -247,15 +251,15 @@ export default function ContentPlannerPage() {
     }
   }
 
-  const filtersActive = search.trim() !== "" || statusFilter !== "ALL" || formatFilter !== "ALL";
+  const filtersActive = search.trim() !== "" || statusFilter !== "ALL" || formatFilter !== "ALL" || channelFilter !== "ALL";
 
   /* ---- render ---- */
 
   return (
     <div>
       <PageHeader
-        title="Content Planner"
-        subtitle="Instagram plan — prepare, schedule and track. Publishing stays manual."
+        title="Content calendar"
+        subtitle="Plan posts for every channel — prepare, schedule and track. Publishing stays manual."
         count={posts.length}
         actions={
           <button
@@ -302,6 +306,10 @@ export default function ContentPlannerPage() {
             />
           </div>
           <div className="flex gap-2">
+            <Select value={channelFilter} onChange={(e) => setChannelFilter(e.target.value)} className="h-11 w-full sm:w-40" aria-label="Filter by channel">
+              <option value="ALL">All channels</option>
+              {CONTENT_CHANNELS.map((c) => <option key={c} value={c}>{CONTENT_CHANNEL_LABELS[c]}</option>)}
+            </Select>
             <Select value={formatFilter} onChange={(e) => setFormatFilter(e.target.value)} className="h-11 w-full sm:w-40" aria-label="Filter by format">
               <option value="ALL">All formats</option>
               {CONTENT_FORMATS.map((f) => <option key={f} value={f}>{CONTENT_FORMAT_LABELS[f]}</option>)}
@@ -427,7 +435,7 @@ export default function ContentPlannerPage() {
           description={filtersActive ? "Try clearing the search or filters." : undefined}
           action={
             filtersActive ? (
-              <FormButton variant="secondary" size="sm" onClick={() => { setSearch(""); setStatusFilter("ALL"); setFormatFilter("ALL"); }}>
+              <FormButton variant="secondary" size="sm" onClick={() => { setSearch(""); setStatusFilter("ALL"); setFormatFilter("ALL"); setChannelFilter("ALL"); }}>
                 Clear filters
               </FormButton>
             ) : undefined
@@ -441,7 +449,7 @@ export default function ContentPlannerPage() {
               <div key={p.id} className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1.5 px-4 py-3">
                 <span className="text-[12px] text-[var(--os-text-muted)] w-28 shrink-0">{formatWhen(p.plannedAt)}</span>
                 <span className="inline-flex items-center gap-1.5 text-[12px] text-[#475569] os-dark:text-[var(--os-text)] w-24 shrink-0">
-                  <Icon className="w-4 h-4" /> {CONTENT_FORMAT_LABELS[p.format]}
+                  <Icon className="w-4 h-4" /> {CONTENT_CHANNEL_LABELS[p.channel ?? "INSTAGRAM"]} · {CONTENT_FORMAT_LABELS[p.format]}
                 </span>
                 <button onClick={() => openEdit(p)} className="text-[13px] font-medium text-[var(--os-text)] hover:text-[#006699] os-dark:hover:text-[var(--os-purple)] text-left truncate min-w-0 flex-1 order-first basis-full sm:order-none sm:basis-0">
                   {p.title}
@@ -503,7 +511,7 @@ function PostChip({ post, onClick }: { post: ContentPostDTO; onClick: () => void
     <button
       onClick={onClick}
       className="w-full flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#F8FAFC] os-dark:bg-[var(--os-surface-2)] hover:bg-[var(--os-hover)] text-left"
-      title={`${CONTENT_FORMAT_LABELS[post.format]} · ${CONTENT_STATUS_LABELS[post.status]}`}
+      title={`${CONTENT_CHANNEL_LABELS[post.channel ?? "INSTAGRAM"]} · ${CONTENT_FORMAT_LABELS[post.format]} · ${CONTENT_STATUS_LABELS[post.status]}`}
     >
       <Icon className="w-3.5 h-3.5 text-[#64748B] os-dark:text-[var(--os-text-soft)] shrink-0" />
       <span className="text-[12px] text-[#0F172A] os-dark:text-[var(--os-text)] truncate flex-1">{post.title}</span>

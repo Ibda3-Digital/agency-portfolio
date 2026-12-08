@@ -98,10 +98,12 @@ export default function ProspectDetailPage() {
     refreshData();
   }
 
-  async function handleConvertToLead() {
-    if (!prospect || !confirm(`Convert "${prospect.name}" to a lead?`)) return;
-    const res = await fetch("/api/admin/prospecting/convert", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prospectId: prospect.id }) });
-    if (res.ok) { const data = await res.json(); router.push(`/admin/leads/${data.leadId}`); }
+  async function handleConvertToClient() {
+    if (!prospect) return;
+    if (prospect.status !== "CONVERTI" && !confirm(`Make "${prospect.name}" a client? Their contact details are copied to a new client record.`)) return;
+    const res = await fetch(`/api/admin/prospecting/${prospect.id}/convert-to-client`, { method: "POST" });
+    if (res.ok) { const data = await res.json(); router.push(`/admin/clients/${data.clientId}`); }
+    else alert("The client wasn't created. Try again.");
   }
 
   async function handleAddNote(e: React.FormEvent) {
@@ -269,9 +271,9 @@ export default function ProspectDetailPage() {
             })}
           </ul>
         )}
-        {prospect.status === "REPONDU" && (
-          <button onClick={handleConvertToLead} className="w-full mt-4 py-3 os-btn-primary rounded-2xl text-[13px] font-semibold transition-all">
-            Convert to Lead →
+        {(prospect.status === "REPONDU" || prospect.status === "CONVERTI") && (
+          <button onClick={handleConvertToClient} className="w-full mt-4 py-3 os-btn-primary rounded-2xl text-[13px] font-semibold transition-all">
+            {prospect.status === "CONVERTI" ? "Open client →" : "Convert to client →"}
           </button>
         )}
       </section>

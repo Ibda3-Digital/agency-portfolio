@@ -49,6 +49,9 @@ export async function GET(req: Request) {
     include: {
       accountManager: { select: { id: true, fullName: true, avatarInitials: true } },
       _count: { select: { projects: true, proposals: true, notes: true } },
+      // V2 list: open projects by name, and the Instagram handle of the prospect the client came from.
+      projects: { where: { status: { notIn: ["LIVE", "COMPLETED"] } }, select: { id: true, name: true }, orderBy: { updatedAt: "desc" }, take: 5 },
+      prospect: { select: { instagram: true } },
     },
     orderBy: { updatedAt: "desc" },
   });
