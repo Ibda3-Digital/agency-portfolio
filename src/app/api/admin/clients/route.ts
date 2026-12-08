@@ -13,6 +13,7 @@ const createSchema = z.object({
   whatsapp: z.string().optional().default(""),
   email: z.string().optional().default(""),
   website: z.string().optional().default(""),
+  instagram: z.string().max(100).optional().default("").transform((v) => v.trim().replace(/^@/, "")),
   industry: z.string().optional().default(""),
   contractValue: z.number().nonnegative().optional().default(0),
   acquisitionSource: z.string().optional().default(""),

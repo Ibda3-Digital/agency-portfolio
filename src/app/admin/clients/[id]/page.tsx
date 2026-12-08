@@ -1,5 +1,7 @@
 "use client";
 
+import { useClientMoney, MoneyFigures, MoneyTab, ConversationTab, FilesTab } from "@/components/admin/client-tabs";
+import { AtSign, MessageSquare, Wallet } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -26,6 +28,7 @@ type Client = {
   whatsapp: string;
   email: string;
   website: string;
+  instagram?: string;
   industry: string;
   /** null for roles without finance access (redacted by the API). */
   contractValue: number | null;
@@ -100,6 +103,8 @@ const TABS = [
   { id: "contracts", label: "Contracts", icon: FileSignature },
   { id: "notes",     label: "Notes",     icon: StickyNote },
   { id: "files",     label: "Files",     icon: FolderOpen },
+  { id: "conversation", label: "Conversation", icon: MessageSquare },
+  { id: "money",     label: "Invoices & payments", icon: Wallet },
 ] as const;
 
 const input =
@@ -133,6 +138,9 @@ export default function ClientDetailPage() {
   const [team, setTeam] = useState<TeamMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<typeof TABS[number]["id"]>("overview");
+  const [finance, setFinance] = useState(false);
+  useEffect(() => { fetch("/api/admin/me").then((r) => (r.ok ? r.json() : null)).then((m) => setFinance(!!m?.canSeeFinance)).catch(() => {}); }, []);
+  const money = useClientMoney(id, finance);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -193,6 +201,10 @@ export default function ClientDetailPage() {
               <a href={client.whatsapp.startsWith("http") ? client.whatsapp : `https://wa.me/${client.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label="WhatsApp"
                 className="grid h-7 w-7 place-items-center rounded-md border border-[var(--os-border)] text-[var(--os-text-muted)] hover:text-[var(--os-text)]"><FaWhatsapp className="h-3.5 w-3.5" /></a>
             )}
+            {client.instagram && (
+              <a href={`https://instagram.com/${client.instagram}`} target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"
+                className="grid h-7 w-7 place-items-center rounded-md border border-[var(--os-border)] text-[var(--os-text-muted)] hover:text-[var(--os-text)]"><AtSign className="h-3.5 w-3.5" /></a>
+            )}
             {client.phone && (
               <a href={`tel:${client.phone}`} title="Call" aria-label="Call" className="grid h-7 w-7 place-items-center rounded-md border border-[var(--os-border)] text-[var(--os-text-muted)] hover:text-[var(--os-text)]"><Phone className="h-3.5 w-3.5" /></a>
             )}
@@ -205,12 +217,7 @@ export default function ClientDetailPage() {
             )}
           </div>
         </div>
-        {client.contractValue !== null && client.contractValue !== undefined && (
-          <div>
-            <div className="text-[12px] text-[var(--os-text-muted)]">Contract value</div>
-            <div className="text-[16px] font-semibold tabular-nums text-[var(--os-text)]">{formatMAD(client.contractValue)} MAD</div>
-          </div>
-        )}
+        {finance && money && <MoneyFigures m={money} />}
         <div className="flex shrink-0 gap-2">
           <button type="button" onClick={() => setTab("projects")} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--os-accent)] px-3 text-[13px] font-semibold text-white">
             Projects
@@ -224,7 +231,7 @@ export default function ClientDetailPage() {
       {/* Tabs */}
       <div className="border-b border-[var(--os-border)] mb-6 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 overflow-x-auto">
         <div className="flex items-center gap-1">
-          {TABS.map((t) => {
+          {TABS.filter((t) => t.id !== "money" || finance).map((t) => {
             const Icon = t.icon;
             const active = tab === t.id;
             const count = countForTab(t.id, client);
@@ -267,7 +274,10 @@ export default function ClientDetailPage() {
           onDelete={handleDelete}
         />
       )}
-      {tab === "projects" && <ProjectsTab projects={client.projects} />}
+      {tab === "projects" && <>
+        <div className="mb-3 flex justify-end"><Link href={`/admin/pipeline?clientId=${client.id}`} className="inline-flex h-9 items-center rounded-lg bg-[var(--os-accent)] px-3 text-[13px] font-semibold text-white">New project</Link></div>
+        <ProjectsTab projects={client.projects} />
+      </>}
       {tab === "proposals" && <ProposalsTab proposals={client.proposals} />}
       {tab === "meetings" && (
         <MeetingsTab
@@ -281,7 +291,9 @@ export default function ClientDetailPage() {
         <ContractsTab clientId={client.id} companyName={client.companyName} refreshKey={refreshKey} />
       )}
       {tab === "notes" && <NotesTab client={client} onUpdate={setClient} team={team} />}
-      {tab === "files" && <PlaceholderTab icon={<FolderOpen className="w-7 h-7" />} title="Files — coming soon" description="Phase 3 will add file attachments." />}
+      {tab === "files" && <FilesTab query={`clientId=${client.id}`} />}
+      {tab === "conversation" && <ConversationTab clientId={client.id} />}
+      {tab === "money" && finance && <MoneyTab clientId={client.id} m={money} />}
 
       <ScheduleMeetingModal
         open={scheduleOpen}
@@ -319,6 +331,7 @@ function OverviewTab({
     whatsapp: client.whatsapp,
     email: client.email,
     website: client.website,
+    instagram: client.instagram ?? "",
     industry: client.industry,
     contractValue: String(client.contractValue ?? ""),
     acquisitionSource: client.acquisitionSource,
@@ -419,6 +432,10 @@ function OverviewTab({
                     <input value={form.website} onChange={(e) => update("website", e.target.value)} className={input} />
                   </div>
                   <div>
+                    <label className={lbl}>Instagram</label>
+                    <input value={form.instagram} onChange={(e) => update("instagram", e.target.value)} placeholder="@" className={input} />
+                  </div>
+                  <div>
                     <label className={lbl}>Industry</label>
                     <input value={form.industry} onChange={(e) => update("industry", e.target.value)} className={input} />
                   </div>
@@ -459,8 +476,9 @@ function OverviewTab({
                     {client.website.replace(/^https?:\/\//, "")} <ExternalLink className="w-3 h-3" />
                   </a>
                 ) : null} />
+                <Detail label="Instagram" value={client.instagram ? <a href={`https://instagram.com/${client.instagram}`} target="_blank" rel="noopener noreferrer" className="text-[var(--os-brand)] hover:underline">@{client.instagram}</a> : null} />
                 <Detail label="Industry" value={client.industry} />
-                {client.contractValue !== null && <Detail label="Contract value" value={`${formatMAD(client.contractValue)} MAD`} />}
+                {client.contractValue !== null && <Detail label="Agreed price (entered)" value={`${formatMAD(client.contractValue)} MAD`} />}
                 <Detail label="Acquisition source" value={client.acquisitionSource} />
                 <Detail label="Account manager" value={client.accountManager?.fullName ?? null} />
                 <Detail label="Original prospect" value={client.prospect ? (

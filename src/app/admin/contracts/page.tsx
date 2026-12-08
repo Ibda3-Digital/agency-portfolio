@@ -1,5 +1,7 @@
 "use client";
 
+import { Suspense } from "react";
+import { OffersPanel } from "@/components/admin/sales/offers-panel";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -7,7 +9,6 @@ import {
   FileSignature, DollarSign, AlertCircle, CalendarClock,
   Send, Check, Loader2,
 } from "lucide-react";
-import { PageHeader } from "@/components/admin/page-header";
 import { StatCard } from "@/components/admin/stat-card";
 import { FilterTabs } from "@/components/admin/filter-tabs";
 import { EmptyState } from "@/components/admin/empty-state";
@@ -121,11 +122,8 @@ export default function ContractsPage() {
 
   return (
     <div>
-      <PageHeader
-        title="Contracts"
-        subtitle="Signed engagements, drafts and pending signatures"
-        count={contracts.length}
-      />
+      <Suspense fallback={null}><OffersPanel /></Suspense>
+      <h2 className="mb-3 text-[15px] font-semibold text-[var(--os-text)]">Contracts <span className="text-[13px] font-normal tabular-nums text-[var(--os-text-muted)]">{contracts.length}</span></h2>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
         <StatCard value={stats.total}        label="Total contracts" icon={<FileSignature className="w-5 h-5" />} index={0} />

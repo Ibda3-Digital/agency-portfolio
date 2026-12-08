@@ -461,8 +461,8 @@ test("Today's card: completed status, live in-progress state, and who can start 
   assert.doesNotMatch(read("src/lib/daily-leads-day.ts"), /from "@\/lib\/(daily-leads|prisma)/, "client-safe: no server code");
 });
 
-test("Today shows the card with review, import and the empty/failed states", () => {
-  const page = read("src/app/admin/page.tsx");
+test("Tools shows the card with review, import and the empty/failed states", () => {
+  const page = read("src/app/admin/more/page.tsx");
   assert.match(page, /<TodaysLeads \/>/);
   const card = read("src/components/admin/todays-leads.tsx");
   for (const s of ["Not prepared yet today.", "Couldn&apos;t prepare today&apos;s leads.", "No business met the bar today.", "Review evidence", "Import to prospects", "Imported · open prospect", "No website listed in OpenStreetMap", "unverified", "nothing is sent automatically"]) {

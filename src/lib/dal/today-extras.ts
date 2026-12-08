@@ -60,3 +60,59 @@ export async function getTodayExtras(userId: string, finance: boolean, now: Date
 }
 
 export type TodayExtras = Awaited<ReturnType<typeof getTodayExtras>>;
+
+/**
+ * V2 Today (read-only, archived contacts excluded by the Prisma scope):
+ * new leads, contacts waiting for a reply, offers sent, upcoming meetings, my to-dos (tasks due and
+ * follow-ups due), new website requests, and — finance roles only — money received this month from
+ * recorded payments (plus invoices marked paid before payments were tracked, shown separately).
+ */
+export async function getTodayV2(userId: string, finance: boolean, now: Date = new Date()) {
+  const startOfToday = new Date(now); startOfToday.setHours(0, 0, 0, 0);
+  const endOfToday = new Date(startOfToday); endOfToday.setDate(endOfToday.getDate() + 1); endOfToday.setMilliseconds(-1);
+  const inAWeek = new Date(startOfToday); inAWeek.setDate(inAWeek.getDate() + 8);
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const contactSel = { id: true, name: true, businessNeed: true, nextStep: true, followUpDate: true, createdAt: true, source: true } as const;
+
+  const [newLeads, newCount, waitingCount, waitingDue, offers, meetings, tasks, requests, replied] = await Promise.all([
+    db().prospect.findMany({ where: { status: { in: ["A_ENVOYER", "PAS_DE_WHATSAPP"] } }, orderBy: { createdAt: "desc" }, take: 6, select: { ...contactSel, status: true } }),
+    db().prospect.count({ where: { status: { in: ["A_ENVOYER", "PAS_DE_WHATSAPP"] } } }),
+    db().prospect.count({ where: { status: "ENVOYE" } }),
+    db().prospect.findMany({
+      where: { followUpDate: { lte: endOfToday }, status: { notIn: ["CONVERTI", "CLIENT", "LOST", "PERDU", "REFUSE"] } },
+      orderBy: { followUpDate: "asc" }, take: 8, select: { ...contactSel, status: true },
+    }),
+    db().proposal.findMany({
+      where: { status: "SENT", prospect: { archivedAt: null } }, orderBy: { sentAt: { sort: "asc", nulls: "last" } }, take: 6,
+      select: { id: true, amount: true, currency: true, sentAt: true, prospect: { select: { id: true, name: true } } },
+    }),
+    db().meeting.findMany({
+      where: { status: "SCHEDULED", startAt: { gte: startOfToday, lt: inAWeek } }, orderBy: { startAt: "asc" }, take: 6,
+      select: { id: true, title: true, startAt: true, client: { select: { id: true, companyName: true } }, prospect: { select: { id: true, name: true } } },
+    }),
+    db().task.findMany({
+      where: { ownerId: userId, status: { not: "DONE" }, dueDate: { lte: endOfToday } }, orderBy: { dueDate: "asc" }, take: 8,
+      select: { id: true, title: true, dueDate: true, parentLabel: true },
+    }),
+    db().lead.findMany({ where: { status: "NEW" }, orderBy: { createdAt: "desc" }, take: 5, select: { id: true, fullName: true, subject: true, createdAt: true } }),
+    // They answered: our move. Contacts already listed for a due follow-up are not repeated.
+    db().prospect.findMany({ where: { status: "REPONDU", OR: [{ followUpDate: null }, { followUpDate: { gt: endOfToday } }] }, orderBy: { updatedAt: "desc" }, take: 8, select: { ...contactSel, status: true } }),
+  ]);
+
+  let money: null | { received: number; paymentsCount: number; legacyPaid: number } = null;
+  if (finance) {
+    const [payments, legacy] = await Promise.all([
+      db().invoicePayment.findMany({ where: { paidAt: { gte: monthStart, lte: now } }, select: { amount: true } }),
+      db().invoice.findMany({ where: { status: "PAID", paidAt: { gte: monthStart }, payments: { none: {} } }, select: { total: true } }),
+    ]);
+    money = {
+      received: Math.round(payments.reduce((s, p) => s + p.amount, 0) * 100) / 100,
+      paymentsCount: payments.length,
+      legacyPaid: Math.round(legacy.reduce((s, i) => s + i.total, 0) * 100) / 100,
+    };
+  }
+  const offersTotal = await db().proposal.count({ where: { status: "SENT", prospect: { archivedAt: null } } });
+  return { newLeads, newCount, waitingCount, waitingDue, offers, offersTotal, meetings, tasks, requests, replied, money };
+}
+
+export type TodayV2 = Awaited<ReturnType<typeof getTodayV2>>;

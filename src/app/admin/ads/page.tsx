@@ -63,15 +63,15 @@ export default function AdsPage() {
   const lbl = "flex flex-col gap-1.5 text-[12.5px] font-medium text-[var(--os-text-muted)]";
   const figs: [string, string, string][] = [
     ["Ad spend", mad(all.spend), `${(campaigns ?? []).filter((c) => c.status === "ACTIVE").length} live campaigns`],
-    ["Conversations", String(all.conversations), `${mad(all.costPerConversation)} each`],
-    ["Qualified leads", String(all.qualified), `${pct(all.qualified, all.conversations)} of conversations · ${mad(all.costPerQualified)} each`],
-    ["Conversions", String(all.conversions), `${pct(all.conversions, all.qualified)} of qualified · ${mad(all.costPerConversion)} each`],
-    ["Revenue from ads", mad(all.revenue), all.roas === null ? "—" : `${all.roas}× return on spend`],
+    ["Messages", String(all.conversations), `${mad(all.costPerConversation)} each`],
+    ["Interested businesses", String(all.qualified), `${pct(all.qualified, all.conversations)} of messages · ${mad(all.costPerQualified)} each`],
+    ["New clients", String(all.conversions), `${pct(all.conversions, all.qualified)} of interested · ${mad(all.costPerConversion)} acquisition cost each`],
+    ["Revenue received", mad(all.revenue), all.roas === null ? "—" : `${all.roas}× return on spend`],
   ];
 
   return (
     <div>
-      <PageHeader title="Advertising" subtitle="Results entered weekly from the ad platforms. Nothing is sent to them from here."
+      <PageHeader title="Advertising" subtitle="Results entered by hand each week. Nothing is sent to the ad platforms. To count ad costs in profit, record what you paid as an expense (category Ads) — the spend here is not added again."
         actions={<button onClick={() => setShowNew(true)} className="flex h-9 items-center gap-1.5 rounded-[9px] bg-[#00AAFF] px-3.5 text-[13.5px] font-medium text-[#0a0a0a]"><Plus className="h-4 w-4" /> Track a campaign</button>} />
       <div className="mb-5 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] overflow-hidden rounded-xl border border-[var(--os-border)] bg-[var(--os-surface)]">
         {figs.map(([l, v, n]) => (
@@ -86,7 +86,7 @@ export default function AdsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-[13.5px]">
             <thead><tr className="border-b border-[var(--os-border)] bg-[var(--os-surface-2)] text-left text-[12px] text-[var(--os-text-muted)]">
-              <th className="px-4 py-2.5 font-medium">Campaign</th><th className="px-4 py-2.5 font-medium">Status</th><th className="px-4 py-2.5 text-right font-medium">Spend</th><th className="px-4 py-2.5 text-right font-medium">Conversations</th><th className="px-4 py-2.5 text-right font-medium">Qualified</th><th className="px-4 py-2.5 text-right font-medium">Conversions</th><th className="px-4 py-2.5 text-right font-medium">Cost / qualified</th><th />
+              <th className="px-4 py-2.5 font-medium">Campaign</th><th className="px-4 py-2.5 font-medium">Status</th><th className="px-4 py-2.5 text-right font-medium">Spend</th><th className="px-4 py-2.5 text-right font-medium">Messages</th><th className="px-4 py-2.5 text-right font-medium">Interested</th><th className="px-4 py-2.5 text-right font-medium">New clients</th><th className="px-4 py-2.5 text-right font-medium">Cost / interested</th><th />
             </tr></thead>
             <tbody>
               {campaigns === null ? <tr><td colSpan={8} className="px-4 py-6 text-[var(--os-text-faint)]">Loading…</td></tr> : campaigns.length === 0 ? <tr><td colSpan={8} className="px-4 py-7 text-center text-[var(--os-text-muted)]">No campaigns tracked yet.</td></tr> : campaigns.map((c) => {
@@ -111,7 +111,7 @@ export default function AdsPage() {
       {all.conversations > 0 && (
         <section className="rounded-xl border border-[var(--os-border)] bg-[var(--os-surface)] p-4">
           <h2 className="mb-3 text-[14px] font-semibold text-[var(--os-text)]">Funnel</h2>
-          {([["Conversations", all.conversations, "#00AAFF"], ["Qualified leads", all.qualified, "var(--os-success-fg)"], ["Conversions", all.conversions, "var(--os-text)"]] as const).map(([l, v, c]) => (
+          {([["Messages", all.conversations, "#00AAFF"], ["Interested businesses", all.qualified, "var(--os-success-fg)"], ["New clients", all.conversions, "var(--os-text)"]] as const).map(([l, v, c]) => (
             <div key={l} className="mb-2 grid grid-cols-[130px_minmax(0,1fr)_60px] items-center gap-2.5 text-[13px]">
               <span className="text-[var(--os-text-muted)]">{l}</span>
               <span className="h-2 overflow-hidden rounded-full bg-[var(--os-hover)]"><span className="block h-full rounded-full" style={{ width: `${Math.max(2, Math.round((100 * v) / all.conversations))}%`, background: c }} /></span>
@@ -134,10 +134,10 @@ export default function AdsPage() {
               </>) : (<>
                 <label className={cn(lbl, "col-span-2")}>Any day of the week<input name="weekOf" type="date" required defaultValue={today()} className={field} /></label>
                 <label className={lbl}>Spend (MAD)<input name="spend" inputMode="decimal" required className={field} /></label>
-                <label className={lbl}>Conversations<input name="conversations" inputMode="numeric" required className={field} /></label>
-                <label className={lbl}>Qualified leads<input name="qualified" inputMode="numeric" required className={field} /></label>
-                <label className={lbl}>Conversions<input name="conversions" inputMode="numeric" required className={field} /></label>
-                <label className={cn(lbl, "col-span-2")}>Revenue from those clients (MAD)<input name="revenue" inputMode="decimal" defaultValue="0" className={field} /></label>
+                <label className={lbl}>Messages received<input name="conversations" inputMode="numeric" required className={field} /></label>
+                <label className={lbl}>Interested businesses<input name="qualified" inputMode="numeric" required className={field} /></label>
+                <label className={lbl}>New clients<input name="conversions" inputMode="numeric" required className={field} /></label>
+                <label className={cn(lbl, "col-span-2")}>Money received from those clients (MAD)<input name="revenue" inputMode="decimal" defaultValue="0" className={field} /></label>
                 <p className="col-span-2 text-[12px] text-[var(--os-text-faint)]">Entering the same week again corrects it.</p>
               </>)}
               {error && <p role="alert" className="col-span-2 text-[13px] text-[var(--os-danger-fg)]">{error}</p>}

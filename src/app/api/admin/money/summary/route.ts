@@ -16,7 +16,7 @@ export async function GET(req: Request) {
   const [invoices, expenses] = await Promise.all([
     prisma.invoice.findMany({
       where: { status: { in: ["SENT", "OVERDUE", "PAID"] } },
-      select: { total: true, status: true, dueDate: true, paidAt: true, payments: { select: { amount: true, paidAt: true, method: true } } },
+      select: { total: true, taxRate: true, status: true, dueDate: true, paidAt: true, payments: { select: { amount: true, paidAt: true, method: true } } },
     }),
     prisma.expense.findMany({ where: { spentAt: { gte: range.from, lt: range.to } }, select: { amount: true, spentAt: true } }),
   ]);

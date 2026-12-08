@@ -7,6 +7,8 @@ import { QUEUE_ACTIVITY_TYPES } from "@/lib/next-action";
 import { checksClearedByEdit, contactCheckActivity } from "@/lib/contact-check";
 import { getProspectContactEvidence } from "@/lib/daily-leads-store";
 import { z } from "zod";
+import { SALES_SOURCES } from "@/lib/sales-stages";
+import { prisma } from "@/lib/prisma";
 
 export async function GET(
   _req: Request,
@@ -39,6 +41,17 @@ const patchSchema = z.object({
   instagramStatus: z.enum(["UNVERIFIED", "VERIFIED", "UNAVAILABLE"]).optional(),
   actionType: z.string().optional(),
   details: z.string().optional(),
+  // V2 contact fields
+  businessNeed: z.string().max(2000).optional(),
+  nextStep: z.string().max(500).optional(),
+  source: z.enum(SALES_SOURCES).optional(),
+  adCampaignId: z.string().min(1).nullable().optional(),
+  email: z.string().max(200).optional(),
+  website: z.string().max(300).optional(),
+  instagram: z.string().max(100).optional(),
+  phone: z.string().max(40).optional(),
+  // V2 archive: true moves the contact to the Archive, false restores it. Nothing is deleted.
+  archived: z.boolean().optional(),
 });
 
 export async function PATCH(
@@ -56,6 +69,36 @@ export async function PATCH(
 
   const current = await getProspectById(id);
   if (!current) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+  {
+    const d = parsed.data;
+    const fields: Record<string, unknown> = {};
+    for (const k of ["businessNeed", "nextStep", "source", "email", "website", "phone"] as const) if (d[k] !== undefined) fields[k] = (d[k] as string).trim();
+    if (d.instagram !== undefined) fields.instagram = d.instagram.trim().replace(/^@/, "");
+    if (d.website !== undefined) fields.hasWebsite = !!d.website.trim();
+    if (d.adCampaignId !== undefined) {
+      if (d.adCampaignId && !(await prisma.adCampaign.findUnique({ where: { id: d.adCampaignId }, select: { id: true } }))) {
+        return NextResponse.json({ error: "Unknown campaign" }, { status: 400 });
+      }
+      fields.adCampaignId = d.adCampaignId;
+    }
+    if (Object.keys(fields).length) {
+      await prisma.prospect.update({ where: { id }, data: fields });
+      await logProspectActivity({ prospectId: id, userId: session.userId, userName: session.fullName, actionType: "DETAILS_UPDATED", details: `Updated: ${Object.keys(fields).join(", ")}` });
+    }
+    if (d.archived !== undefined) {
+      const isArchived = !!(current as { archivedAt?: Date | null }).archivedAt;
+      if (d.archived !== isArchived) {
+        await prisma.prospect.update({
+          where: { id },
+          data: d.archived
+            ? { archivedAt: new Date(), archivedReason: "MANUAL", archivedByName: session.fullName }
+            : { archivedAt: null, archivedReason: null, archivedByName: null },
+        });
+        await logProspectActivity({ prospectId: id, userId: session.userId, userName: session.fullName, actionType: d.archived ? "ARCHIVED" : "RESTORED" });
+      }
+    }
+  }
 
   if (parsed.data.ownerUserId !== undefined) {
     await assignProspectOwner(id, parsed.data.ownerUserId);
@@ -272,9 +315,15 @@ export async function DELETE(
   const auth = await requireTeam();
   if (auth.response) return auth.response;
   const { session } = auth;
-  if (!isAdmin(session)) return NextResponse.json({ error: "Only admins can delete prospects" }, { status: 403 });
+  if (!isAdmin(session)) return NextResponse.json({ error: "Only admins can archive prospects this way" }, { status: 403 });
 
+  // V2: "delete" archives. Records, messages, notes and history are kept and can be restored.
   const { id } = await params;
-  await deleteProspect(id);
-  return NextResponse.json({ success: true });
+  const found = await prisma.prospect.findUnique({ where: { id }, select: { id: true, archivedAt: true } });
+  if (!found) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!found.archivedAt) {
+    await prisma.prospect.update({ where: { id }, data: { archivedAt: new Date(), archivedReason: "MANUAL", archivedByName: session.fullName } });
+    await logProspectActivity({ prospectId: id, userId: session.userId, userName: session.fullName, actionType: "ARCHIVED" });
+  }
+  return NextResponse.json({ success: true, archived: true });
 }

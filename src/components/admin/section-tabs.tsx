@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { activeTab, sectionForPath } from "@/lib/admin-nav";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/components/admin/lang";
 
 /** Tabs for the current section. Renders nothing on pages that have no tab. */
 export function SectionTabs({ pathname, search = "" }: { pathname: string; search?: string }) {
+  const { t } = useLang();
   const current = activeTab(pathname, search);
   if (!current) return null;
   const section = sectionForPath(pathname, search);
@@ -26,7 +28,7 @@ export function SectionTabs({ pathname, search = "" }: { pathname: string; searc
                 : "border-transparent text-[var(--os-text-muted)] hover:text-[var(--os-text)]"
             )}
           >
-            {tab.label}
+            {tab.tkey ? t(tab.tkey) : tab.label}
           </Link>
         );
       })}

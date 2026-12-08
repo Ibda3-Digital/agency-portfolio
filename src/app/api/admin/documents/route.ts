@@ -45,6 +45,11 @@ export async function GET(req: Request) {
   if (type && (DOCUMENT_TYPES as readonly string[]).includes(type)) where.type = type;
   if (language && (DOCUMENT_LANGUAGES as readonly string[]).includes(language)) where.language = language;
   if (status && (DOCUMENT_STATUSES as readonly string[]).includes(status)) where.status = status;
+  // V2: files of one client or one project.
+  const clientId = searchParams.get("clientId");
+  const projectId = searchParams.get("projectId");
+  if (clientId) where.clientId = clientId;
+  if (projectId) where.projectId = projectId;
 
   if (search) {
     where.OR = [

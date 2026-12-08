@@ -1,18 +1,19 @@
 "use client";
 
+import { ContactDetails } from "@/components/admin/sales/contact-details";
+import { salesStageOf } from "@/lib/sales-stages";
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { HiOutlineArrowLeft, HiOutlinePhone } from "react-icons/hi2";
 import { FaWhatsapp, FaInstagram } from "react-icons/fa";
 import AvatarChip from "@/components/AvatarChip";
-import { PlaybookPanel } from "./PlaybookPanel";
 import { ContactCheck } from "@/components/admin/contact-check";
 import { evidenceForSaved, sourceText, type ContactEvidence } from "@/lib/contact-evidence";
 import { OutreachDraftPanel } from "@/components/admin/outreach-draft-panel";
 import { CONTACT_CHECK_LABELS, lastContactCheck, type ContactCheckStatus } from "@/lib/contact-check";
 import {
-  CONFIRMED_SEND_SINCE, REPLY_LABELS, VISIBLE_SEND_LABELS, contactSummary, detailActionHref, displayStageOf, getDisplayGroupByKey,
+  CONFIRMED_SEND_SINCE, REPLY_LABELS, VISIBLE_SEND_LABELS, contactSummary, detailActionHref, getDisplayGroupByKey,
   showsSendEvidence, type RowSummary, type VisibleSendEvidence,
 } from "@/lib/prospect-groups";
 
@@ -50,6 +51,8 @@ type Prospect = {
   contactedByName: string | null; contactedAt: string | null; lastActionByName: string | null; lastActionAt: string | null;
   notes: Note[]; activities: Activity[];
   score?: number | null; scoreLabel?: "HIGH" | "MEDIUM" | "LOW" | null;
+  businessNeed?: string; nextStep?: string; proposalAmount?: number | null; followUpDate?: string | null;
+  source?: string | null; adCampaignId?: string | null; archivedAt?: string | null;
   /** Read-only extras from the GET route (prospect-groups rules). Absent if they couldn't be worked out. */
   summary?: RowSummary | null; sendEvidence?: VisibleSendEvidence; lastConfirmedSendDay?: string | null;
   /** Public contact evidence from the Today lead this prospect was imported from (null: none). */
@@ -132,7 +135,6 @@ export default function ProspectDetailPage() {
 
   const summary = prospect.summary ?? null;
   const group = getDisplayGroupByKey(summary?.group);
-  const stage = displayStageOf({ status: prospect.status, messageReplied: summary?.replyState === "CONFIRMED" });
   const action = summary?.nextAction ?? null;
   const actionHref = action?.actionable ? detailActionHref(action.key) : null;
   const evidence = prospect.sendEvidence ?? "NOT_CONTACTED";
@@ -145,8 +147,8 @@ export default function ProspectDetailPage() {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <Link href="/admin/prospecting" className="inline-flex items-center gap-2 text-[13px] text-gray-400 os-dark:text-[var(--os-text-faint)] hover:text-gray-600 os-dark:hover:text-[var(--os-text-muted)] transition-colors mb-5">
-        <HiOutlineArrowLeft className="w-4 h-4" /> Back to prospects
+      <Link href={prospect.archivedAt ? "/admin/sales/archive" : "/admin/sales"} className="inline-flex items-center gap-2 text-[13px] text-[var(--os-text-muted)] hover:text-[var(--os-text)] transition-colors mb-5">
+        <HiOutlineArrowLeft className="w-4 h-4" /> {prospect.archivedAt ? "Archive" : "Sales"}
       </Link>
 
       {/* 1-3: who they are, have we contacted them, what to do next */}
@@ -160,8 +162,8 @@ export default function ProspectDetailPage() {
             </p>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap" title={`Detailed status: ${STATUS_LABELS[prospect.status] ?? prospect.status}`}>
-            {group && <span data-testid="group-badge" className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-violet-50 os-dark:bg-violet-500/10 text-violet-700 os-dark:text-violet-300 border border-violet-100 os-dark:border-violet-500/30">{group.label}</span>}
-            <span className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-gray-50 os-dark:bg-[var(--os-surface-2)] text-gray-600 os-dark:text-[var(--os-text-muted)] border border-gray-200 os-dark:border-[var(--os-border)]">{stage?.label ?? prospect.status}</span>
+            {group && <span data-testid="group-badge" className="sr-only">{group.label}</span>}
+            <span className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--os-surface-2)] text-[var(--os-text-muted)] border border-[var(--os-border)]">{salesStageOf(prospect.status).en}</span>
           </div>
         </div>
 
@@ -183,6 +185,8 @@ export default function ProspectDetailPage() {
           )}
         </div>
       </section>
+
+      <ContactDetails contact={prospect} onChanged={refreshData} />
 
       {/* Contact details. A channel opens only once someone confirmed it by hand. */}
       <section id="contact" className={card}>
@@ -317,27 +321,6 @@ export default function ProspectDetailPage() {
           )}
         </section>
       </div>
-
-      {/* Sales playbook and score (unchanged), folded away. */}
-      <details className="mb-4 rounded-2xl border border-gray-100 os-dark:border-[var(--os-border)] bg-[var(--os-surface)]">
-        <summary className="cursor-pointer select-none px-5 py-3 text-[13px] font-semibold text-gray-700 os-dark:text-[var(--os-text-muted)]">Sales playbook and score</summary>
-        <div className="px-2 pb-2">
-          <PlaybookPanel
-            prospect={{
-              id: prospect.id,
-              name: prospect.name,
-              sector: prospect.sector,
-              neighborhood: prospect.neighborhood,
-              instagram: prospect.instagram,
-              whatsappLink: prospect.whatsappLink,
-              hasWebsite: prospect.hasWebsite,
-              score: prospect.score,
-              scoreLabel: prospect.scoreLabel,
-            }}
-            onScoreUpdated={(score, label) => setProspect((prev) => prev ? { ...prev, score, scoreLabel: label as "HIGH" | "MEDIUM" | "LOW" } : prev)}
-          />
-        </div>
-      </details>
 
       {/* Advanced: the detailed status and record-keeping fields. Opens itself when the next step points here. */}
       <details id="advanced" className="mb-8 rounded-2xl border border-gray-100 os-dark:border-[var(--os-border)] bg-[var(--os-surface)] scroll-mt-20" open={actionHref === "#advanced" || undefined}>

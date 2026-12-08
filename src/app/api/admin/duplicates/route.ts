@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireTeam } from "@/lib/authz";
-import { prisma, hasPrisma } from "@/lib/prisma";
+import { prisma, hasPrisma, ANY_ARCHIVE_STATE } from "@/lib/prisma";
 
 export async function GET(req: Request) {
   const auth = await requireTeam();
@@ -30,12 +30,13 @@ export async function GET(req: Request) {
 
   if (conditions.length === 0) return NextResponse.json({ duplicates: [] });
 
-  const where: Record<string, unknown> = { OR: conditions };
+  // Archived contacts are included (flagged) so adding one again restores it instead of duplicating it.
+  const where: Record<string, unknown> = { AND: [{ OR: conditions }, ANY_ARCHIVE_STATE] };
   if (excludeId) where.id = { not: excludeId };
 
   const duplicates = await prisma.prospect.findMany({
     where,
-    select: { id: true, name: true, phone: true, instagram: true, sector: true, status: true, neighborhood: true },
+    select: { id: true, name: true, phone: true, instagram: true, sector: true, status: true, neighborhood: true, archivedAt: true },
     take: 5,
   });
 

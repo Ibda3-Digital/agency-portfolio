@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { requireTeam } from "@/lib/authz";
+import { requireTeam, canSeeFinance } from "@/lib/authz";
+import { ensureDueNotifications } from "@/lib/notification-policy";
 import { prisma, hasPrisma } from "@/lib/prisma";
 
 export async function GET(req: Request) {
@@ -12,6 +13,7 @@ export async function GET(req: Request) {
   const unreadOnly = searchParams.get("unreadOnly") === "true";
   const type = searchParams.get("type") || undefined;
   const limit = Math.min(Number(searchParams.get("limit")) || 50, 200);
+  await ensureDueNotifications(session.userId, await canSeeFinance(session)).catch(() => 0);
 
   const where: Record<string, unknown> = { userId: session.userId };
   if (unreadOnly) where.read = false;

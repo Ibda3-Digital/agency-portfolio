@@ -205,6 +205,6 @@ test("the import script never reads DATABASE_URL or .env and only accepts local 
 });
 
 test("navigation: the content calendar leads Marketing and is in the command palette", () => {
-  assert.match(src("src/lib/admin-nav.ts"), /\{ href: "\/admin\/content", label: "Content calendar" \}/);
+  assert.match(src("src/lib/admin-nav.ts"), /\{ href: "\/admin\/content", label: "Content", tkey: "tab\.content" \}/);
   assert.match(src("src/components/admin/command-palette.tsx"), /href: "\/admin\/content"/);
 });

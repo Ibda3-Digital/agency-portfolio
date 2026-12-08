@@ -46,7 +46,7 @@ test("historical PAID invoices without payments are legacy: never invented, repo
     inv({ total: 6000, dueDate: new Date(2026, 11, 2) }),
     inv({ status: "DRAFT", total: 999 }),
   ], [{ amount: 1200, spentAt: new Date(2026, 11, 5) }, { amount: 999, spentAt: new Date(2026, 10, 30) }], range, now);
-  assert.deepEqual(s, { received: 5000, cash: 5000, legacyReceived: 13800, legacyCount: 1, outstanding: 14800, overdue: 6000, partialCount: 1, expenses: 1200, profit: 17600 });
+  assert.deepEqual(s, { received: 5000, cash: 5000, legacyReceived: 13800, legacyCount: 1, outstanding: 14800, overdue: 6000, partialCount: 1, expenses: 1200, vatCollected: 0, profit: 17600 });
 });
 
 test("period ranges end with the current month", () => {
@@ -84,4 +84,16 @@ test("every new money and ads route is owner/admin only, and payment writes are 
   assert.doesNotMatch(body, /^\s*(DROP|DELETE|UPDATE|TRUNCATE|INSERT)\b/im, "no destructive or data statements");
   assert.doesNotMatch(body, /ALTER TABLE[^;]*\b(DROP|ALTER COLUMN)\b/i, "no column dropped or changed");
   assert.match(body, /^BEGIN;[\s\S]*COMMIT;\s*$/m, "one transaction");
+});
+
+test("profit excludes the VAT inside money received (20% VAT: 12 000 incl. → 2 000 VAT)", () => {
+  const range = periodRange("month", now);
+  const s = moneySummary([inv({ total: 12000, taxRate: 20, payments: [{ amount: 12000, paidAt: new Date(2026, 11, 3), method: "BANK_TRANSFER" }] })],
+    [{ amount: 1500, spentAt: new Date(2026, 11, 4) }], range, now);
+  assert.equal(s.received, 12000);
+  assert.equal(s.vatCollected, 2000);
+  assert.equal(s.profit, 8500);
+  const noVat = moneySummary([inv({ total: 5000, taxRate: 0, payments: [{ amount: 5000, paidAt: new Date(2026, 11, 3), method: "CASH" }] })], [], range, now);
+  assert.equal(noVat.vatCollected, 0);
+  assert.equal(noVat.profit, 5000);
 });

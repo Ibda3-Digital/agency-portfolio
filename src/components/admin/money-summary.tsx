@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
-type Summary = { received: number; cash: number; legacyReceived: number; legacyCount: number; outstanding: number; overdue: number; partialCount: number; expenses: number; profit: number };
+type Summary = { received: number; cash: number; legacyReceived: number; legacyCount: number; outstanding: number; overdue: number; partialCount: number; expenses: number; vatCollected: number; profit: number };
 const mad = (n: number) => `${Math.round(n).toLocaleString("fr-FR")} MAD`;
 
 export function MoneySummary({ refreshKey = 0 }: { refreshKey?: number }) {
@@ -20,10 +20,10 @@ export function MoneySummary({ refreshKey = 0 }: { refreshKey?: number }) {
 
   const label = { month: "this month", quarter: "last 3 months", year: "last 12 months" }[period];
   const figs: [string, string, string, string][] = data ? [
-    ["Revenue received", mad(data.received + data.legacyReceived), `${mad(data.cash)} in cash · ${label}`, "var(--os-accent)"],
-    ["Outstanding", mad(data.outstanding), `${mad(data.overdue)} overdue · ${data.partialCount} part-paid`, "var(--os-warning-fg)"],
+    ["Money received", mad(data.received + data.legacyReceived), `${mad(data.cash)} in cash · ${label}`, "var(--os-accent)"],
+    ["Money to receive", mad(data.outstanding), `${mad(data.overdue)} overdue · ${data.partialCount} part-paid`, "var(--os-warning-fg)"],
     ["Expenses", mad(data.expenses), label, "var(--os-text-faint)"],
-    ["Profit", mad(data.profit), "received − expenses", "var(--os-success-fg)"],
+    ["Profit", mad(data.profit), `received − ${mad(data.vatCollected)} VAT − expenses`, "var(--os-success-fg)"],
   ] : [];
 
   return (

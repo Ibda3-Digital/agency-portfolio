@@ -29,7 +29,7 @@ test("money is computed only when the server says the session has finance access
 test("Today keeps its evidence rules and marks tasks done through the tasks API", () => {
   const page = read("src/app/admin/page.tsx");
   assert.match(page, /fetch\(`\/api\/admin\/tasks\/\$\{id\}`, \{ method: "PATCH"[^\n]*status: "DONE"/);
-  assert.match(page, /fetch\("\/api\/admin\/today\/extras"\)/);
-  assert.match(page, /if \(money\) \{/, "money figures only when the API returned them");
+  assert.match(page, /fetch\("\/api\/admin\/today\/v2"\)/);
+  assert.match(page, /\.\.\.\(d\.money \? \[\[t\("t\.received"\)/, "money figure only when the API returned it");
   assert.doesNotMatch(page, /purple/);
 });

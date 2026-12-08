@@ -87,6 +87,11 @@ export function TaskList({
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  // "Add task" from Today or the Create menu opens the form on the Tasks page.
+  useEffect(() => {
+    const id = setTimeout(() => { if (new URLSearchParams(window.location.search).get("new") === "1") setShowForm(true); }, 0);
+    return () => clearTimeout(id);
+  }, []);
   const [newTitle, setNewTitle] = useState("");
   const [newPriority, setNewPriority] = useState<TaskPriority>("MEDIUM");
   const [newDue, setNewDue] = useState("");

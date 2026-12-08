@@ -413,7 +413,7 @@ test("prospect page: overview first, then contact, first message, conversation, 
   assert.match(adv, /onChange=\{\(e\) => handleStatusChange\(e\.target\.value\)\}/);
   assert.equal((page.match(/handleStatusChange\(e\.target\.value\)/g) ?? []).length, 1);
   // Existing safeguards and tools are still on the page, unchanged.
-  for (const m of ["<OutreachDraftPanel prospect={prospect} onRecorded={refreshData} />", '<ContactCheck channel="WHATSAPP"', '<ContactCheck channel="INSTAGRAM"', "<PlaybookPanel", "handleConvertToClient", "handleOwnerChange", "/edit`}"]) {
+  for (const m of ["<OutreachDraftPanel prospect={prospect} onRecorded={refreshData} />", '<ContactCheck channel="WHATSAPP"', '<ContactCheck channel="INSTAGRAM"', "<ContactDetails contact={prospect}", "handleConvertToClient", "handleOwnerChange", "/edit`}"]) {
     assert.ok(page.includes(m), `missing ${m}`);
   }
   // Channels open only when confirmed by hand.

@@ -1,6 +1,7 @@
 import { bulkUpdateStatusWith, updateProspectStatusWith } from "../prospect-first-contact";
 import { statusWhere, channelWhere, evidenceWhere, sendRecordInclude, latestSendAt, SEND_ACTION_TYPES } from "../prospect-stages";
 import { db } from "./db";
+import { ANY_ARCHIVE_STATE } from "../prisma";
 import { DISPLAY_GROUPS, describeProspect, getDisplayGroupByKey, getVisibleSendEvidence, visibleEvidenceWhere, withGroup, type DisplayGroupKey } from "../prospect-groups";
 import { LEAD_QUEUE_CLOCK_SQL, PROSPECT_ROWS_BY_IDS_SQL } from "../lead-queue-sql";
 import type { ProspectRow } from "../next-action";
@@ -160,9 +161,10 @@ export async function findDuplicateProspect(phone: string, instagram?: string) {
 
   if (conditions.length === 0) return null;
 
+  // Archived contacts count too: adding one again would recreate a duplicate instead of restoring it.
   return db().prospect.findFirst({
-    where: { OR: conditions },
-    select: { id: true, name: true, phone: true, instagram: true, status: true },
+    where: { AND: [{ OR: conditions }, ANY_ARCHIVE_STATE] },
+    select: { id: true, name: true, phone: true, instagram: true, status: true, archivedAt: true },
   });
 }
 
@@ -181,6 +183,11 @@ export async function createProspect(data: {
   website?: string;
   email?: string;
   source?: string;
+  businessNeed?: string;
+  nextStep?: string;
+  proposalAmount?: number | null;
+  followUpDate?: Date | null;
+  adCampaignId?: string | null;
 }) {
   // Never derive WhatsApp from the phone. Only an explicitly supplied link is
   // stored, and it stays UNVERIFIED (schema default) until manually confirmed.
@@ -201,6 +208,11 @@ export async function createProspect(data: {
       website: data.website ?? "",
       email: data.email ?? "",
       ...(data.source ? { source: data.source } : {}),
+      businessNeed: data.businessNeed ?? "",
+      nextStep: data.nextStep ?? "",
+      proposalAmount: data.proposalAmount ?? null,
+      followUpDate: data.followUpDate ?? null,
+      adCampaignId: data.adCampaignId ?? null,
     },
   });
 }

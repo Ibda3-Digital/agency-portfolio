@@ -26,7 +26,7 @@ test("milestones are tasks linked to the project and progress is saved on the pr
 test("budget and paid only render when the API sent them (finance roles)", () => {
   const panel = read("src/components/admin/project-panel.tsx");
   assert.match(panel, /\{project\.budget !== null && <>/);
-  assert.match(panel, /\{project\.amountPaid !== null && <>/);
+  assert.match(panel, /if \(project\.budget === null\) return;/, "payment status only loads for finance roles");
   const page = read("src/app/admin/pipeline/page.tsx");
   assert.match(page, /\{showBudget && <StatCard/);
   assert.doesNotMatch(page, /#8B00FF|#7600D6|os-purple/);
