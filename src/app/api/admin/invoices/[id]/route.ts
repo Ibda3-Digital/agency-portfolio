@@ -107,8 +107,10 @@ export async function DELETE(
 
   const { id } = await params;
 
-  const existing = await prisma.invoice.findUnique({ where: { id } });
+  const existing = await prisma.invoice.findUnique({ where: { id }, include: { _count: { select: { payments: true } } } });
   if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  // An invoice with recorded payments is part of the books: remove its payments first, on purpose.
+  if (existing._count.payments > 0) return NextResponse.json({ error: "This invoice has payments recorded. Remove them first." }, { status: 409 });
 
   await prisma.invoice.delete({ where: { id } });
   return NextResponse.json({ success: true });

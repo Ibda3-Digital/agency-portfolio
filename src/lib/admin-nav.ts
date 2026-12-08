@@ -62,6 +62,7 @@ export const MAIN_NAV: readonly MainSection[] = [
     href: "/admin/invoices",
     tabs: [
       { href: "/admin/invoices", label: "Invoices" },
+      { href: "/admin/expenses", label: "Expenses" },
       { href: "/admin/revenue", label: "Revenue" },
     ],
     finance: true,
@@ -73,6 +74,7 @@ export const MAIN_NAV: readonly MainSection[] = [
     href: "/admin/content",
     tabs: [
       { href: "/admin/content", label: "Content calendar" },
+      { href: "/admin/ads", label: "Advertising" },
       { href: "/admin/outreach", label: "Outreach" },
       { href: "/admin/inbox", label: "Reply inbox" },
       { href: "/admin/sales-playbook", label: "Playbook" },
