@@ -12,6 +12,8 @@ export type NavLink = {
   /** Path, optionally with a query string the target page already understands. */
   href: string;
   label: string;
+  /** Translation key (src/lib/admin-i18n.ts). */
+  tkey?: string;
 };
 export type SectionKey =
   | "today" | "sales" | "clients" | "projects" | "money" | "marketing"
@@ -40,17 +42,16 @@ export const MAIN_NAV: readonly MainSection[] = [
     key: "sales",
     label: "Sales",
     group: "main",
-    href: "/admin/prospecting",
+    href: "/admin/sales",
     tabs: [
-      { href: "/admin/prospecting", label: "Pipeline" },
-      { href: "/admin/lead-queue", label: "Focus" },
-      { href: "/admin/leads", label: "Inbox" },
-      { href: "/admin/contracts", label: "Proposals & contracts" },
-      { href: "/admin/meetings", label: "Meetings" },
-      { href: "/admin/batch-discovery", label: "Find leads" },
+      { href: "/admin/sales", label: "Sales board", tkey: "tab.board" },
+      { href: "/admin/sales/contacts", label: "Contacts", tkey: "tab.contacts" },
+      { href: "/admin/contracts", label: "Offers & contracts", tkey: "tab.offers" },
+      { href: "/admin/meetings", label: "Meetings", tkey: "tab.meetings" },
+      { href: "/admin/sales/archive", label: "Archive", tkey: "tab.archive" },
     ],
-    // A website check and the template-based finder belong to Find leads; record workspaces sit here too.
-    alsoMatches: ["/admin/qualify", "/admin/discovery", "/admin/workspace/prospect", "/admin/workspace/discovery"],
+    // A contact's own page and the classic list stay part of Sales.
+    alsoMatches: ["/admin/prospecting", "/admin/workspace/prospect"],
     phone: true,
   },
   { key: "clients", label: "Clients", group: "main", href: "/admin/clients", tabs: [], phone: true },
@@ -61,9 +62,9 @@ export const MAIN_NAV: readonly MainSection[] = [
     group: "main",
     href: "/admin/invoices",
     tabs: [
-      { href: "/admin/invoices", label: "Invoices" },
-      { href: "/admin/expenses", label: "Expenses" },
-      { href: "/admin/revenue", label: "Revenue" },
+      { href: "/admin/invoices", label: "Invoices", tkey: "tab.invoices" },
+      { href: "/admin/expenses", label: "Expenses", tkey: "tab.expenses" },
+      { href: "/admin/revenue", label: "Revenue", tkey: "tab.revenue" },
     ],
     finance: true,
   },
@@ -73,11 +74,9 @@ export const MAIN_NAV: readonly MainSection[] = [
     group: "main",
     href: "/admin/content",
     tabs: [
-      { href: "/admin/content", label: "Content calendar" },
-      { href: "/admin/ads", label: "Advertising" },
-      { href: "/admin/outreach", label: "Outreach" },
-      { href: "/admin/inbox", label: "Reply inbox" },
-      { href: "/admin/sales-playbook", label: "Playbook" },
+      { href: "/admin/content", label: "Content", tkey: "tab.content" },
+      { href: "/admin/ads", label: "Ads", tkey: "tab.ads" },
+      { href: "/admin/marketing/results", label: "Results", tkey: "tab.results" },
     ],
   },
   {
@@ -86,8 +85,11 @@ export const MAIN_NAV: readonly MainSection[] = [
     group: "secondary",
     href: "/admin/projects",
     tabs: [
-      { href: "/admin/projects", label: "Portfolio" },
-      { href: "/admin/blog", label: "Blog" },
+      { href: "/admin/projects", label: "Portfolio", tkey: "tab.portfolio" },
+      { href: "/admin/blog", label: "Blog", tkey: "tab.blog" },
+      { href: "/admin/leads", label: "Requests", tkey: "tab.requests" },
+      { href: "/admin/website/seo", label: "SEO", tkey: "tab.seo" },
+      { href: "/admin/website/settings", label: "Settings", tkey: "tab.websiteSettings" },
     ],
   },
   { key: "tools", label: "Tools", group: "secondary", href: "/admin/more", tabs: [], phone: true },
@@ -97,15 +99,33 @@ export const MAIN_NAV: readonly MainSection[] = [
     group: "secondary",
     href: "/admin/settings",
     tabs: [
-      { href: "/admin/settings", label: "Settings" },
-      { href: "/admin/team", label: "Team" },
-      { href: "/admin/profile", label: "Profile" },
+      { href: "/admin/settings", label: "Settings", tkey: "tab.settings" },
+      { href: "/admin/team", label: "Team", tkey: "tab.team" },
+      { href: "/admin/profile", label: "Profile", tkey: "tab.profile" },
     ],
   },
 ];
 
-/** The Tools page: everything kept from the old admin that is not needed every day. */
+/** The Tools page: useful tools kept from the old admin. Nothing here runs on its own. */
 export const MORE_GROUPS: readonly { label: string; links: readonly NavLink[] }[] = [
+  {
+    label: "Find clients",
+    links: [
+      { href: "/admin/qualify", label: "Website checker" },
+      { href: "/admin/batch-discovery", label: "Business search (manual)" },
+      { href: "/admin/discovery", label: "Business search by template" },
+      { href: "/admin/prospecting", label: "Classic prospect list and CSV import" },
+      { href: "/admin/lead-queue", label: "Follow-up queue" },
+    ],
+  },
+  {
+    label: "Messages",
+    links: [
+      { href: "/admin/outreach", label: "Message templates" },
+      { href: "/admin/inbox", label: "Reply inbox" },
+      { href: "/admin/sales-playbook", label: "Sales playbook" },
+    ],
+  },
   {
     label: "Work",
     links: [
@@ -122,12 +142,11 @@ export const MORE_GROUPS: readonly { label: string; links: readonly NavLink[] }[
       { href: "/admin/analytics", label: "Prospecting report" },
       { href: "/admin/activity", label: "Activity" },
       { href: "/admin/workload", label: "Workload" },
-      // The previous dashboard: kept reachable, no longer promoted.
       { href: "/admin/overview", label: "Full dashboard (old)" },
     ],
   },
   {
-    label: "Lead research",
+    label: "Market research",
     links: [
       { href: "/admin/prospect-discovery", label: "Prospect Discovery" },
       { href: "/admin/marrakech-audit", label: "Marrakech Audit" },
@@ -139,6 +158,7 @@ export const MORE_GROUPS: readonly { label: string; links: readonly NavLink[] }[
   {
     label: "System",
     links: [
+      { href: "/admin/settings#assistant", label: "AI assistant (off by default)" },
       { href: "/admin/system-status", label: "System Status" },
       { href: "/admin/webhooks", label: "Webhooks" },
     ],

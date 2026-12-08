@@ -14,6 +14,7 @@ const updateSchema = z.object({
   whatsapp: z.string().optional(),
   email: z.string().optional(),
   website: z.string().optional(),
+  instagram: z.string().max(100).transform((v) => v.trim().replace(/^@/, "")).optional(),
   industry: z.string().optional(),
   contractValue: z.number().nonnegative().optional(),
   acquisitionSource: z.string().optional(),

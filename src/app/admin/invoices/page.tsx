@@ -90,6 +90,11 @@ export default function InvoicesPage() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("ALL");
   const [showForm, setShowForm] = useState(false);
+  useEffect(() => {
+    // Opened from "Create invoice" on a client or project, or the Create menu.
+    const id = setTimeout(() => { if (/[?&](new=1|clientId=|projectId=)/.test(window.location.search)) setShowForm(true); }, 0);
+    return () => clearTimeout(id);
+  }, []);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ kind: "error" | "success"; msg: string } | null>(null);
   const [payFor, setPayFor] = useState<Invoice | null>(null);
@@ -400,6 +405,8 @@ export default function InvoicesPage() {
 /* ========== Create Invoice Form Modal ========== */
 type CreateInvoiceData = {
   clientName: string;
+  clientId?: string | null;
+  projectId?: string | null;
   clientEmail?: string | null;
   clientPhone?: string | null;
   clientAddress?: string | null;
@@ -430,6 +437,28 @@ function InvoiceFormModal({
   const [items, setItems] = useState<LineItem[]>([{ description: "", quantity: 1, unitPrice: 0, total: 0 }]);
   const [taxRate, setTaxRate] = useState(20);
   const [currency] = useState("MAD");
+  // V2 links: the invoice belongs to a client and, optionally, one of their projects.
+  // Mounted only after the page loaded, so reading the URL here is safe.
+  const linkParams = new URLSearchParams(window.location.search);
+  const [clientId, setClientId] = useState(linkParams.get("clientId") ?? "");
+  const [projectId, setProjectId] = useState(linkParams.get("projectId") ?? "");
+  const [clientList, setClientList] = useState<{ id: string; companyName: string; email: string; phone: string }[]>([]);
+  const [projectList, setProjectList] = useState<{ id: string; name: string; clientId: string | null }[]>([]);
+  useEffect(() => {
+    fetch("/api/admin/app-settings").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.settings?.money) setTaxRate(d.settings.money.defaultVat); }).catch(() => {});
+    fetch("/api/admin/clients").then((r) => (r.ok ? r.json() : [])).then((d) => {
+      const list = Array.isArray(d) ? d : [];
+      setClientList(list);
+      const c = list.find((x: { id: string }) => x.id === new URLSearchParams(window.location.search).get("clientId"));
+      if (c) { setClientName(c.companyName); setClientEmail(c.email || ""); setClientPhone(c.phone || ""); }
+    }).catch(() => {});
+    fetch("/api/admin/pipeline").then((r) => (r.ok ? r.json() : [])).then((d) => setProjectList(Array.isArray(d) ? d : d.projects ?? [])).catch(() => {});
+  }, []);
+  function pickClient(id: string) {
+    setClientId(id); setProjectId("");
+    const c = clientList.find((x) => x.id === id);
+    if (c) { setClientName(c.companyName); setClientEmail(c.email || ""); setClientPhone(c.phone || ""); }
+  }
   const [dueDate, setDueDate] = useState("");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -482,6 +511,8 @@ function InvoiceFormModal({
     try {
       await onSubmit({
         clientName: clientName.trim(),
+        clientId: clientId || null,
+        projectId: projectId || null,
         clientEmail: clientEmail || null,
         clientPhone: clientPhone || null,
         clientAddress: clientAddress || null,
@@ -512,6 +543,22 @@ function InvoiceFormModal({
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-5 max-h-[calc(100vh-200px)] overflow-y-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="inv-client" className={labelCls}>Client</label>
+              <select id="inv-client" value={clientId} onChange={(e) => pickClient(e.target.value)} className={inputCls}>
+                <option value="">— Not linked —</option>
+                {clientList.map((c) => <option key={c.id} value={c.id}>{c.companyName}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="inv-project" className={labelCls}>Project (optional)</label>
+              <select id="inv-project" value={projectId} onChange={(e) => setProjectId(e.target.value)} className={inputCls}>
+                <option value="">— None —</option>
+                {projectList.filter((p) => !clientId || p.clientId === clientId).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+            </div>
+          </div>
           {/* From proposal */}
           {proposals.length > 0 && (
             <div>

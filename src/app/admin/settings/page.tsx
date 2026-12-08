@@ -1,5 +1,6 @@
 "use client";
 
+import { SettingsV2 } from "@/components/admin/settings-v2";
 import { useCallback, useEffect, useState } from "react";
 import { PageHeader } from "@/components/admin/page-header";
 import { GlassCard } from "@/components/admin/glass-card";
@@ -15,6 +16,7 @@ type Me = {
   email: string;
   fullName: string;
   role: string;
+  isOwner?: boolean;
   avatarInitials: string;
 };
 
@@ -153,11 +155,13 @@ export default function SettingsPage() {
     );
   }
 
-  const isAdmin = me?.role === "admin";
+  // Team management is owner-only (the server refuses everyone else).
+  const isAdmin = !!me?.isOwner;
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Settings" subtitle="Manage your account and team" />
+      <SettingsV2 isOwner={!!me?.isOwner} />
+      <h2 className="text-[15px] font-semibold text-[var(--os-text)]">{me?.isOwner ? "Your account and team" : "Your account"}</h2>
 
       {/* Profile Section */}
       <GlassCard padding="lg" className="max-w-2xl">
@@ -270,7 +274,7 @@ export default function SettingsPage() {
         </FormButton>
       </GlassCard>
 
-      <AiControlsCard />
+      <div id="assistant"><AiControlsCard /></div>
 
       {/* Team Management (Admin only) */}
       {isAdmin && (

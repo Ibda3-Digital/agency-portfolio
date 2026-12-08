@@ -23,7 +23,7 @@ const EPS = 0.005;
 
 export const round2 = (n: number) => Math.round(n * 100) / 100;
 
-export type InvoiceLike = { total: number; status: string; dueDate?: Date | string | null; paidAt?: Date | string | null; payments: { amount: number; paidAt: Date | string; method?: string }[] };
+export type InvoiceLike = { total: number; taxRate?: number; status: string; dueDate?: Date | string | null; paidAt?: Date | string | null; payments: { amount: number; paidAt: Date | string; method?: string }[] };
 
 export function paidAmount(inv: Pick<InvoiceLike, "payments">): number {
   return round2(inv.payments.reduce((s, p) => s + p.amount, 0));
@@ -79,18 +79,26 @@ export function periodRange(period: Period, now: Date = new Date()): { from: Dat
 
 const inRange = (d: Date | string | null | undefined, r: { from: Date; to: Date }) => !!d && new Date(d) >= r.from && new Date(d) < r.to;
 
+/** Part of an amount that is VAT, for an invoice at `taxRate` % (amounts include VAT). */
+export function vatPart(amount: number, taxRate = 0): number {
+  if (!taxRate || taxRate <= 0) return 0;
+  return round2(amount - amount / (1 + taxRate / 100));
+}
+
 /**
  * Money summary for a period:
  * - received: payments dated in the period (by method, cash separately)
  * - legacyReceived: invoices marked paid before payment tracking, by their paidAt in the period
  * - outstanding / overdue: balances of every owed invoice (not limited to the period)
- * - expenses: spent in the period; profit = received + legacyReceived − expenses (cash basis)
+ * - expenses: spent in the period (ad spending counts once: when it is recorded as an expense)
+ * - vatCollected: the VAT inside the money received; profit = received + legacyReceived − VAT − expenses
+ *   (cash basis, VAT excluded because it is owed to the state, not earned)
  */
 export function moneySummary(invoices: InvoiceLike[], expenses: { amount: number; spentAt: Date | string }[], range: { from: Date; to: Date }, now: Date = new Date()) {
-  let received = 0, cash = 0, legacyReceived = 0, legacyCount = 0, outstanding = 0, overdue = 0, partialCount = 0;
+  let received = 0, cash = 0, legacyReceived = 0, legacyCount = 0, outstanding = 0, overdue = 0, partialCount = 0, vat = 0;
   for (const inv of invoices) {
-    for (const p of inv.payments) if (inRange(p.paidAt, range)) { received += p.amount; if (p.method === "CASH") cash += p.amount; }
-    if (isLegacyPaid(inv) && inRange(inv.paidAt, range)) { legacyReceived += inv.total; legacyCount++; }
+    for (const p of inv.payments) if (inRange(p.paidAt, range)) { received += p.amount; vat += vatPart(p.amount, inv.taxRate); if (p.method === "CASH") cash += p.amount; }
+    if (isLegacyPaid(inv) && inRange(inv.paidAt, range)) { legacyReceived += inv.total; vat += vatPart(inv.total, inv.taxRate); legacyCount++; }
     const bal = balanceOf(inv);
     if (bal > 0) {
       outstanding += bal;
@@ -102,6 +110,6 @@ export function moneySummary(invoices: InvoiceLike[], expenses: { amount: number
   return {
     received: round2(received), cash: round2(cash), legacyReceived: round2(legacyReceived), legacyCount,
     outstanding: round2(outstanding), overdue: round2(overdue), partialCount,
-    expenses: round2(spent), profit: round2(received + legacyReceived - spent),
+    expenses: round2(spent), vatCollected: round2(vat), profit: round2(received + legacyReceived - vat - spent),
   };
 }

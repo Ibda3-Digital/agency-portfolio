@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/admin/page-header";
 import { MORE_GROUPS } from "@/lib/admin-nav";
+import { TodaysLeads } from "@/components/admin/todays-leads";
 
 export default function MorePage() {
   const router = useRouter();
@@ -17,7 +18,9 @@ export default function MorePage() {
 
   return (
     <div className="max-w-3xl">
-      <PageHeader title="Tools" subtitle="Everything kept from the old admin that is not needed every day. Also reachable from search." />
+      <PageHeader title="Tools" subtitle="Useful tools that are not needed every day. Nothing here runs on its own: automatic lead generation and automatic messages are off." />
+      {/* Daily business list: prepared only when someone presses the button; importing is a manual choice. */}
+      <div className="mb-6"><TodaysLeads /></div>
       <div className="grid sm:grid-cols-2 gap-x-8 gap-y-6">
         {MORE_GROUPS.map((group) => (
           <section key={group.label}>

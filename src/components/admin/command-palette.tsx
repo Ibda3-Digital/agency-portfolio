@@ -21,7 +21,7 @@ type SearchResultItem = {
   label: string;
   sublabel: string;
   href: string;
-  type: "prospect" | "lead" | "client" | "project" | "task" | "meeting" | "message";
+  type: "prospect" | "lead" | "client" | "project" | "task" | "meeting" | "message" | "work" | "offer" | "invoice";
 };
 
 type SearchResponse = {
@@ -32,6 +32,9 @@ type SearchResponse = {
   tasks: SearchResultItem[];
   meetings: SearchResultItem[];
   messages: SearchResultItem[];
+  work?: SearchResultItem[];
+  offers?: SearchResultItem[];
+  invoices?: SearchResultItem[];
 };
 
 type CommandPaletteProps = {
@@ -42,16 +45,19 @@ type CommandPaletteProps = {
 /* ---------- constants ---------- */
 
 const ENTITY_TYPES = [
-  "prospects", "leads", "clients", "projects", "tasks", "meetings", "messages",
+  "prospects", "clients", "work", "offers", "invoices", "leads", "tasks", "meetings", "projects", "messages",
 ] as const;
 
 type EntityType = (typeof ENTITY_TYPES)[number];
 
 const TYPE_META: Record<EntityType, { label: string; icon: typeof Target; badge: string }> = {
-  prospects: { label: "Prospects", icon: Target, badge: "purple" },
-  leads:     { label: "Leads",     icon: Users, badge: "blue" },
+  prospects: { label: "Contacts", icon: Target, badge: "blue" },
+  work:      { label: "Client projects", icon: Layers, badge: "default" },
+  offers:    { label: "Offers", icon: FileSignature, badge: "default" },
+  invoices:  { label: "Invoices", icon: Receipt, badge: "default" },
+  leads:     { label: "Website requests", icon: Users, badge: "blue" },
   clients:   { label: "Clients",   icon: Building2, badge: "green" },
-  projects:  { label: "Projects",  icon: FolderKanban, badge: "amber" },
+  projects:  { label: "Portfolio",  icon: FolderKanban, badge: "amber" },
   tasks:     { label: "Tasks",     icon: CheckSquare, badge: "red" },
   meetings:  { label: "Meetings",  icon: Calendar, badge: "blue" },
   messages:  { label: "Messages",  icon: MessageSquare, badge: "default" },
@@ -65,37 +71,29 @@ type QuickAction = {
   icon: typeof LayoutDashboard;
 };
 
-const QUICK_ACTIONS: QuickAction[] = [
-  // Client acquisition — same order and names as the sidebar
-  { id: "qa-today",     label: "Today",             sublabel: "What to do right now",    href: "/admin",                icon: Sun },
-  { id: "qa-find",      label: "Find",              sublabel: "Find businesses (Marrakech list)", href: "/admin/batch-discovery", icon: Radar },
-  { id: "qa-qualify",   label: "Qualify",           sublabel: "Check a website before contact", href: "/admin/qualify", icon: ShieldCheck },
-  { id: "qa-contact",   label: "Contact",           sublabel: "Next people to contact",  href: "/admin/lead-queue",     icon: Send },
-  { id: "qa-outreach",  label: "Contact · Outreach", sublabel: "Outreach queue and templates", href: "/admin/outreach",  icon: Flame },
-  { id: "qa-followup",  label: "Follow up",         sublabel: "Follow-ups due",          href: "/admin/lead-queue?view=followUps", icon: Repeat },
-  { id: "qa-replies",   label: "Follow up · Replies", sublabel: "Reply inbox",           href: "/admin/inbox",          icon: Inbox },
-  { id: "qa-close",     label: "Close",             sublabel: "Prospects in talks",      href: "/admin/prospecting?status=MEETING,PROPOSAL_SENT,NEGOTIATION", icon: Handshake },
-  { id: "qa-meetings",  label: "Close · Meetings",  sublabel: "Calendar & meetings",     href: "/admin/meetings",       icon: Calendar },
-  { id: "qa-contracts", label: "Close · Contracts", sublabel: "Contract management",     href: "/admin/contracts",      icon: FileSignature },
-  { id: "qa-prospects", label: "All prospects",     sublabel: "Everyone you are talking to", href: "/admin/prospecting", icon: Target },
-  // Business
-  { id: "qa-clients",   label: "Clients",           sublabel: "Client management",       href: "/admin/clients",        icon: Building2 },
-  { id: "qa-pipeline",  label: "Client Projects",   sublabel: "Delivery pipeline",         href: "/admin/pipeline",       icon: Layers },
-  { id: "qa-invoices",  label: "Invoices",          sublabel: "Billing",                 href: "/admin/invoices",       icon: Receipt },
-  { id: "qa-revenue",   label: "Revenue",           sublabel: "Money in",                href: "/admin/revenue",        icon: Banknote },
-  // More
-  { id: "qa-more",      label: "More tools",        sublabel: "Every other tool",        href: "/admin/more",           icon: LayoutGrid },
-  { id: "qa-leads",     label: "Website Enquiries", sublabel: "Contact-form leads",      href: "/admin/leads",          icon: Users },
-  { id: "qa-tasks",     label: "Tasks",             sublabel: "Task board",              href: "/admin/tasks",          icon: CheckSquare },
-  { id: "qa-projects",  label: "Portfolio",         sublabel: "Projects on the public site", href: "/admin/projects",   icon: FolderKanban },
-  { id: "qa-documents", label: "Documents",         sublabel: "Uploaded PDFs",           href: "/admin/documents",      icon: FileText },
-  { id: "qa-content",   label: "Content Planner",   sublabel: "Instagram 30-day plan",   href: "/admin/content",        icon: CalendarDays },
-  { id: "qa-chat",      label: "Chat",              sublabel: "Team chat",               href: "/admin/chat",           icon: MessageSquare },
+const QUICK_ACTIONS: (QuickAction & { finance?: boolean })[] = [
+  { id: "qa-today",     label: "Today",             sublabel: "What to do now",          href: "/admin",                icon: Sun },
+  { id: "qa-sales",     label: "Sales board",       sublabel: "Contacts by stage",       href: "/admin/sales",          icon: Handshake },
+  { id: "qa-contacts",  label: "Contacts",          sublabel: "Everyone you are talking to", href: "/admin/sales/contacts", icon: Target },
+  { id: "qa-add",       label: "Add contact",       sublabel: "New business to talk to", href: "/admin/sales/contacts?new=1", icon: Send },
+  { id: "qa-offers",    label: "Offers & contracts", sublabel: "Prices sent and signatures", href: "/admin/contracts",  icon: FileSignature },
+  { id: "qa-meetings",  label: "Meetings",          sublabel: "Calendar",                href: "/admin/meetings",       icon: Calendar },
+  { id: "qa-archive",   label: "Archive",           sublabel: "Older contacts",          href: "/admin/sales/archive",  icon: Inbox },
+  { id: "qa-clients",   label: "Clients",           sublabel: "Your clients",            href: "/admin/clients",        icon: Building2 },
+  { id: "qa-pipeline",  label: "Projects",          sublabel: "Work in progress",        href: "/admin/pipeline",       icon: Layers },
+  { id: "qa-invoices",  label: "Invoices",          sublabel: "Billing and payments",    href: "/admin/invoices",       icon: Receipt, finance: true },
+  { id: "qa-expenses",  label: "Expenses",          sublabel: "Money spent",             href: "/admin/expenses",       icon: Banknote, finance: true },
+  { id: "qa-content",   label: "Content",           sublabel: "Posts to publish",        href: "/admin/content",        icon: CalendarDays },
+  { id: "qa-ads",       label: "Ads",               sublabel: "Campaign results",        href: "/admin/ads",            icon: Flame, finance: true },
+  { id: "qa-results",   label: "Marketing results", sublabel: "What brought clients",    href: "/admin/marketing/results", icon: BarChart3 },
+  { id: "qa-requests",  label: "Website requests",  sublabel: "Contact form",            href: "/admin/leads",          icon: Users },
+  { id: "qa-tasks",     label: "Tasks",             sublabel: "To-dos",                  href: "/admin/tasks",          icon: CheckSquare },
+  { id: "qa-find",      label: "Business search",   sublabel: "Find businesses by hand (Tools)", href: "/admin/batch-discovery", icon: Radar },
   { id: "qa-cmd",       label: "Business report",   sublabel: "Money, pipeline and risks", href: "/admin/command-center", icon: Crown },
   { id: "qa-analytics", label: "Prospecting report", sublabel: "Outreach by sector",     href: "/admin/analytics",      icon: BarChart3 },
-  { id: "qa-activity",  label: "Activity Feed",     sublabel: "Recent activity",         href: "/admin/activity",       icon: Activity },
-  { id: "qa-notifs",    label: "Notifications",     sublabel: "View all notifications",  href: "/admin/notifications",  icon: BellRing },
-  { id: "qa-settings",  label: "Settings",          sublabel: "System settings",         href: "/admin/settings",       icon: Settings },
+  { id: "qa-tools",     label: "Tools",             sublabel: "Website checker, business search", href: "/admin/more",  icon: LayoutGrid },
+  { id: "qa-notifs",    label: "Notifications",     sublabel: "Alerts",                  href: "/admin/notifications",  icon: BellRing },
+  { id: "qa-settings",  label: "Settings",          sublabel: "Agency, money, team",     href: "/admin/settings",       icon: Settings },
 ];
 
 const RECENT_SEARCHES_KEY = "os-recent-searches";
@@ -112,7 +110,7 @@ type FlatItem = {
 function flattenResults(results: SearchResponse): FlatItem[] {
   const items: FlatItem[] = [];
   for (const et of ENTITY_TYPES) {
-    for (const item of results[et]) {
+    for (const item of results[et] ?? []) {
       items.push({ key: `${et}-${item.id}`, item, entityType: et });
     }
   }
@@ -141,6 +139,10 @@ function saveRecentSearch(term: string) {
 /* ---------- component ---------- */
 
 export function CommandPalette({ open, onClose }: CommandPaletteProps) {
+  const [finance, setFinance] = useState(false);
+  useEffect(() => { fetch("/api/admin/me").then((r) => (r.ok ? r.json() : null)).then((m) => setFinance(!!m?.canSeeFinance)).catch(() => {}); }, []);
+  // Money shortcuts only for roles that can open them (the server refuses everyone else anyway).
+  const quickActions = QUICK_ACTIONS.filter((a) => !a.finance || finance);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -158,7 +160,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
   // When showing quick actions (no query), we need a separate count
   const showingQuickActions = !query.trim() && !results;
-  const navigableCount = showingQuickActions ? QUICK_ACTIONS.length : totalResults;
+  const navigableCount = showingQuickActions ? quickActions.length : totalResults;
 
   const navigate = useCallback(
     (href: string, searchTerm?: string) => {
@@ -201,7 +203,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
       if (e.key === "Enter") {
         e.preventDefault();
         if (showingQuickActions) {
-          const action = QUICK_ACTIONS[selectedIndex];
+          const action = quickActions[selectedIndex];
           if (action) navigate(action.href);
         } else if (hasResults) {
           const item = flatItems[selectedIndex];
@@ -334,7 +336,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
             Quick Actions
           </span>
         </div>
-        {QUICK_ACTIONS.map((action, idx) => {
+        {quickActions.map((action, idx) => {
           const isSelected = idx === selectedIndex;
           const Icon = action.icon;
 
@@ -431,7 +433,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search prospects, leads, clients, projects, tasks, meetings, messages..."
+                  placeholder="Search contacts, clients, projects, offers, invoices…"
                   className="flex-1 text-[15px] text-[#0F172A] os-dark:text-[var(--os-text)] placeholder:text-[#94A3B8] os-dark:placeholder:text-[var(--os-text-soft)] bg-transparent outline-none"
                 />
                 {query && (

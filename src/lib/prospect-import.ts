@@ -8,7 +8,7 @@
  */
 import { z } from "zod";
 import type { SessionUser } from "@/lib/auth";
-import { prisma, hasPrisma } from "@/lib/prisma";
+import { prisma, hasPrisma, ANY_ARCHIVE_STATE } from "@/lib/prisma";
 import { scoreProspect } from "@/lib/prospect-scoring";
 import { computeQualityLabel } from "@/lib/prospect-quality";
 import { classify } from "@/lib/discovery-duplicates";
@@ -77,6 +77,7 @@ export async function importCandidates(input: unknown, session: ImportSession, o
 
   // Re-check duplicates server-side. NEVER trust the client to bypass dup-check.
   const existing = await prisma.prospect.findMany({
+    where: ANY_ARCHIVE_STATE,
     select: { id: true, name: true, phone: true, instagram: true, whatsappLink: true, neighborhood: true, sector: true, website: true, email: true },
   });
 

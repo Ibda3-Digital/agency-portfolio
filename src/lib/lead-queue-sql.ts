@@ -76,6 +76,7 @@ LEFT JOIN last_reply r ON r.prospect_id = p.id`;
 
 export const LEAD_QUEUE_PROSPECTS_SQL = PROSPECT_ROW_SELECT + `
 WHERE p.status NOT IN ('CONVERTI','CLIENT','LOST','PERDU','REFUSE')
+  AND p.archived_at IS NULL
   AND (
     p.status IN ('REPONDU','A_ENVOYER')
     OR p.follow_up_date IS NOT NULL

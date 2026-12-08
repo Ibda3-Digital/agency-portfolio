@@ -33,6 +33,7 @@ const createSchema = z.object({
   ownerName: z.string().nullable().optional(),
   prospectId: z.string().nullable().optional(),
   proposalId: z.string().nullable().optional(),
+  clientId: z.string().min(1).nullable().optional(),
 });
 
 export async function POST(req: Request) {
@@ -47,6 +48,13 @@ export async function POST(req: Request) {
   const data: Record<string, unknown> = (await canSeeFinance(auth.session)) ? { ...parsed.data } : stripFields({ ...parsed.data }, PROJECT_MONEY_FIELDS);
   if (parsed.data.startDate) data.startDate = new Date(parsed.data.startDate);
   if (parsed.data.dueDate) data.dueDate = new Date(parsed.data.dueDate);
+  // V2: a project belongs to a client; it takes the client's contact link for offers made earlier.
+  if (parsed.data.clientId) {
+    const client = await prisma.client.findUnique({ where: { id: parsed.data.clientId }, select: { id: true, companyName: true, prospectId: true } });
+    if (!client) return NextResponse.json({ error: "Unknown client" }, { status: 400 });
+    data.clientName = client.companyName;
+    if (!data.prospectId && client.prospectId) data.prospectId = client.prospectId;
+  }
 
   const project = await prisma.clientProject.create({ data: data as never });
 

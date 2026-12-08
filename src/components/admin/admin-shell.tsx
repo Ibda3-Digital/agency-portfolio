@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { CommandPalette } from "@/components/admin/command-palette";
 import { SectionTabs } from "@/components/admin/section-tabs";
+import { LangProvider, useLang } from "@/components/admin/lang";
 import { visibleSections, activeTab, sectionForPath, searchShortcutLabel, type SectionKey, type MainSection } from "@/lib/admin-nav";
 import { cn } from "@/lib/utils";
 
@@ -28,13 +29,15 @@ export const SECTION_ICONS: Record<SectionKey, React.ComponentType<{ className?:
 };
 
 /** Create menu: each entry opens the existing page where that record is created. */
-const CREATE_ITEMS: { href: string; label: string; finance?: boolean }[] = [
-  { href: "/admin/prospecting/new", label: "New lead" },
-  { href: "/admin/clients/new", label: "New client" },
-  { href: "/admin/meetings", label: "Meeting" },
-  { href: "/admin/pipeline", label: "Project" },
-  { href: "/admin/invoices", label: "Invoice", finance: true },
-  { href: "/admin/content", label: "Content post" },
+const CREATE_ITEMS: { href: string; tkey: string; finance?: boolean }[] = [
+  { href: "/admin/sales/contacts?new=1", tkey: "create.contact" },
+  { href: "/admin/contracts?new=offer", tkey: "create.offer" },
+  { href: "/admin/clients/new", tkey: "create.client" },
+  { href: "/admin/meetings", tkey: "create.meeting" },
+  { href: "/admin/pipeline", tkey: "create.project" },
+  { href: "/admin/invoices?new=1", tkey: "create.invoice", finance: true },
+  { href: "/admin/tasks?new=1", tkey: "create.task" },
+  { href: "/admin/content", tkey: "create.post" },
 ];
 
 /** Keeps the shell told about the query string, so tabs that share a page light up correctly. */
@@ -45,6 +48,11 @@ function SearchSync({ onChange }: { onChange: (search: string) => void }) {
 }
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
+  return <LangProvider><Shell>{children}</Shell></LangProvider>;
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  const { t, lang, setLang } = useLang();
   const pathname = usePathname();
   const router = useRouter();
   const mainRef = useRef<HTMLElement>(null);
@@ -109,7 +117,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const sections = visibleSections(finance);
   const current = sectionForPath(pathname, search);
   const tab = activeTab(pathname, search);
-  const title = current.key === "tools" && pathname !== "/admin/more" ? "Tools" : current.label;
+  const title = t(`nav.${current.key}`);
   const badges: Partial<Record<SectionKey, number>> = { sales: toContact };
 
   function toggleDark() {
@@ -141,7 +149,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         )}
       >
         <Icon className={small ? "w-4 h-4 shrink-0" : "w-[17px] h-[17px] shrink-0"} />
-        <span className="truncate">{s.label}</span>
+        <span className="truncate">{t(`nav.${s.key}`)}</span>
         {s.finance ? <Lock aria-label="Owner and admins only" className="ml-auto w-3 h-3 text-[var(--os-text-faint)]" />
           : badge > 0 ? <span className="ml-auto text-[12px] tabular-nums text-[var(--os-text-faint)]">{badge}</span> : null}
       </Link>
@@ -189,23 +197,23 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-30 flex h-[60px] shrink-0 items-center gap-2.5 border-b border-[var(--os-border)] bg-[color-mix(in_srgb,var(--os-bg)_88%,transparent)] px-4 backdrop-blur-md sm:px-6">
           <button onClick={() => setMobileOpen(true)} aria-label="Open menu" className="rounded-lg p-1.5 text-[var(--os-text-muted)] hover:bg-[var(--os-hover)] lg:hidden"><Menu className="h-5 w-5" /></button>
           <div className="truncate text-[16px] font-semibold tracking-[-0.01em] text-[var(--os-text)]">{title}</div>
-          {tab && tab.label !== title && <span className="hidden truncate text-[13px] text-[var(--os-text-faint)] sm:inline">/ {tab.label}</span>}
+          {tab && (tab.tkey ? t(tab.tkey) : tab.label) !== title && <span className="hidden truncate text-[13px] text-[var(--os-text-faint)] sm:inline">/ {tab.tkey ? t(tab.tkey) : tab.label}</span>}
           <button onClick={() => setSearchOpen(true)} aria-label={`Search (${shortcut})`}
             className="ml-auto flex h-9 items-center gap-2 rounded-[9px] border border-[var(--os-border)] bg-[var(--os-surface)] px-2.5 text-[var(--os-text-faint)] hover:border-[var(--os-border-hover)] sm:w-[300px]">
             <Search className="h-[15px] w-[15px]" />
-            <span className="hidden text-[13.5px] sm:inline">Search or jump to…</span>
+            <span className="hidden text-[13.5px] sm:inline">{t("shell.search")}</span>
             <kbd className="ml-auto hidden rounded-[5px] border border-[var(--os-border-hover)] px-1.5 text-[11px] font-medium text-[var(--os-text-muted)] sm:inline">{shortcut}</kbd>
           </button>
           <div className="relative">
             <button onClick={() => setCreateOpen((o) => !o)} aria-haspopup="menu" aria-expanded={createOpen}
               className="flex h-9 items-center gap-1.5 rounded-[9px] bg-[#00AAFF] px-3 text-[13.5px] font-medium text-[#0a0a0a] hover:brightness-105">
-              <Plus className="h-[15px] w-[15px]" /><span className="hidden sm:inline">Create</span>
+              <Plus className="h-[15px] w-[15px]" /><span className="hidden sm:inline">{t("shell.create")}</span>
             </button>
             {createOpen && (
               <div role="menu" className="absolute right-0 top-[42px] z-40 min-w-[200px] rounded-xl border border-[var(--os-border)] bg-[var(--os-popover)] p-1.5 shadow-xl">
                 {CREATE_ITEMS.filter((i) => !i.finance || finance).map((i) => (
-                  <Link key={i.label} role="menuitem" href={i.href} onClick={() => setCreateOpen(false)}
-                    className="flex h-9 items-center rounded-lg px-2.5 text-[13.5px] text-[var(--os-text)] hover:bg-[var(--os-hover)]">{i.label}</Link>
+                  <Link key={i.tkey} role="menuitem" href={i.href} onClick={() => setCreateOpen(false)}
+                    className="flex h-9 items-center rounded-lg px-2.5 text-[13.5px] text-[var(--os-text)] hover:bg-[var(--os-hover)]">{t(i.tkey)}</Link>
                 ))}
               </div>
             )}
@@ -215,7 +223,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <Bell className="h-4 w-4" />
             {unread > 0 && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[var(--os-danger-fg)]" />}
           </Link>
-          <button onClick={toggleDark} aria-label={osDark ? "Switch to light mode" : "Switch to dark mode"}
+          <button onClick={() => setLang(lang === "en" ? "fr" : "en")} aria-label={`${t("shell.language")}: ${lang === "en" ? "English" : "Français"}`} title={t("shell.language")}
+            className="grid h-9 min-w-9 place-items-center rounded-[9px] border border-[var(--os-border)] bg-[var(--os-surface)] px-2 text-[12px] font-semibold text-[var(--os-text-muted)] hover:text-[var(--os-text)]">
+            {lang === "en" ? "EN" : "FR"}
+          </button>
+          <button onClick={toggleDark} aria-label={osDark ? t("shell.light") : t("shell.dark")}
             className="grid h-9 w-9 place-items-center rounded-[9px] border border-[var(--os-border)] bg-[var(--os-surface)] text-[var(--os-text-muted)] hover:text-[var(--os-text)]">
             {osDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
@@ -238,7 +250,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           return (
             <Link key={s.key} href={s.href} aria-current={active ? "page" : undefined}
               className={cn("flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium", active ? "text-[var(--os-accent-ink)]" : "text-[var(--os-text-muted)]")}>
-              <Icon className="h-5 w-5" />{s.label}
+              <Icon className="h-5 w-5" />{t(`nav.${s.key}`)}
             </Link>
           );
         })}

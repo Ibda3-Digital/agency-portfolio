@@ -1,4 +1,5 @@
 import { countByStage, latestSendAt, SEND_ACTION_TYPES, VERIFIED_CHANNEL_WHERE, UNVERIFIED_CHANNEL_WHERE, CONTACTED_WHERE, RECORDED_SEND_WHERE, LEGACY_SEND_WHERE, NO_RECORDED_SEND_WHERE } from "../prospect-stages";
+import { notificationAllowed } from "../notification-policy";
 import { buildProspectingReport, buildProposalReport, type ReportProspect } from "../prospecting-report";
 import { LEAD_TEST_STATUS } from "../lead-status";
 import { LEAD_QUEUE_CLOCK_SQL, LEAD_QUEUE_ENQUIRIES_SQL, LEAD_QUEUE_PROSPECTS_SQL } from "../lead-queue-sql";
@@ -50,10 +51,12 @@ export async function getTeamStats() {
 // ─── Notifications ─────────────────────────────────────────────
 
 export async function createNotification(data: { userId: string; type: string; title: string; body?: string; link?: string }) {
+  if (!(await notificationAllowed(data.type, data.title, data.link))) return null;
   return db().notification.create({ data });
 }
 
 export async function notifyTeam(excludeUserId: string, data: { type: string; title: string; body?: string; link?: string }) {
+  if (!(await notificationAllowed(data.type, data.title, data.link))) return;
   const users = await db().user.findMany({ where: { isActive: true, id: { not: excludeUserId } }, select: { id: true } });
   if (users.length === 0) return;
   await db().notification.createMany({

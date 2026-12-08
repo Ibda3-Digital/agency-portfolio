@@ -47,7 +47,7 @@ export const CONTENT_CHANNEL_LABELS: Record<ContentChannel, string> = {
 
 export const CONTENT_STATUS_LABELS: Record<ContentStatus, string> = {
   IDEA: "Idea",
-  DRAFT: "Draft",
+  DRAFT: "In progress",
   READY: "Ready",
   SCHEDULED: "Scheduled",
   PUBLISHED: "Published",

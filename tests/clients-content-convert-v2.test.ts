@@ -53,7 +53,8 @@ test("Clients: contract value only shown when the API returned it (finance roles
   assert.match(list, /target: "_blank"/);
   assert.doesNotMatch(list, /fetch\([^)]*method: "POST"/, "the list never sends anything");
   const profile = read("src/app/admin/clients/[id]/page.tsx");
-  assert.match(profile, /client\.contractValue !== null && client\.contractValue !== undefined/);
+  assert.match(profile, /\{finance && money && <MoneyFigures m=\{money\} \/>\}/);
+  assert.match(profile, /TABS\.filter\(\(t\) => t\.id !== "money" \|\| finance\)/);
   const api = read("src/app/api/admin/clients/route.ts");
   assert.match(api, /redactClient/);
 });

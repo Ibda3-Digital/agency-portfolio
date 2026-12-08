@@ -1,5 +1,7 @@
 "use client";
 
+import { PROJECT_STAGES, projectStageOf } from "@/lib/project-stages";
+import { useLang } from "@/components/admin/lang";
 import { useDialog } from "@/components/admin/dialog";
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -14,10 +16,7 @@ import { ProjectPanel, type PanelProject } from "@/components/admin/project-pane
 import { cn } from "@/lib/utils";
 import {
   CLIENT_PROJECT_STATUSES,
-  clientProjectStatusColumn,
-  clientProjectStatusLabel,
   isActiveClientProjectStatus,
-  isClientProjectStatus,
 } from "@/lib/project-status";
 
 type ClientProject = {
@@ -34,11 +33,16 @@ const STATUSES = CLIENT_PROJECT_STATUSES;
 const PRIORITY_BADGE: Record<string, string> = { LOW: "default", MEDIUM: "blue", HIGH: "amber", URGENT: "red" };
 
 export default function PipelinePage() {
+  const { lang } = useLang();
   const router = useRouter();
   const [projects, setProjects] = useState<ClientProject[]>([]);
   const [loading, setLoading] = useState(true);
   const [view, setView] = useState<"kanban" | "table">("kanban");
   const [showCreate, setShowCreate] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => { if (/[?&]clientId=/.test(window.location.search)) setShowCreate(true); }, 0);
+    return () => clearTimeout(id);
+  }, []);
   const [dragId, setDragId] = useState<string | null>(null);
   const [dragOverCol, setDragOverCol] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<string>("createdAt");
@@ -60,11 +64,14 @@ export default function PipelinePage() {
   function handleDragOver(e: React.DragEvent, status: string) { e.preventDefault(); setDragOverCol(status); }
   function handleDragLeave() { setDragOverCol(null); }
 
-  async function handleDrop(targetStatus: string) {
+  async function handleDrop(stageKey: string) {
     if (!dragId) return;
     setDragOverCol(null);
     const project = projects.find((p) => p.id === dragId);
-    if (!project || project.status === targetStatus) { setDragId(null); return; }
+    const stage = PROJECT_STAGES.find((s) => s.key === stageKey);
+    // Dropping in the same stage keeps the detailed status; another stage writes its simple status.
+    if (!project || !stage || projectStageOf(project.status).key === stage.key) { setDragId(null); return; }
+    const targetStatus = stage.writeStatus;
 
     setProjects((prev) => prev.map((p) => p.id === dragId ? { ...p, status: targetStatus } : p));
     setDragId(null);
@@ -93,7 +100,7 @@ export default function PipelinePage() {
   const showBudget = projects.some((p) => p.budget !== null);
   const avgProgress = projects.length > 0 ? Math.round(projects.reduce((s, p) => s + p.progress, 0) / projects.length) : 0;
 
-  const visibleStatuses = STATUSES.filter((s) => projects.some((p) => p.status === s) || ["NEW", "DISCOVERY", "DESIGN", "DEVELOPMENT", "REVIEW", "LIVE"].includes(s));
+  const visibleStatuses = PROJECT_STAGES.map((s) => s.key);
 
   if (loading) {
     return (
@@ -147,20 +154,19 @@ export default function PipelinePage() {
         <div className="overflow-x-auto pb-4 -mx-4 px-4">
           <div className="flex gap-3" style={{ minWidth: visibleStatuses.length * 260 }}>
             {visibleStatuses.map((status) => {
-              const cols = clientProjectStatusColumn(status);
-              const items = projects.filter((p) => p.status === status);
+              const stage = PROJECT_STAGES.find((s) => s.key === status)!;
+              const items = projects.filter((p) => projectStageOf(p.status).key === status);
               return (
                 <div
                   key={status}
-                  className={cn("flex-1 min-w-[240px] max-w-[300px] rounded-xl border p-3", cols.border, cols.bg, dragOverCol === status && "ring-2 ring-[#00AAFF]/40")}
+                  className={cn("flex-1 min-w-[240px] max-w-[300px] rounded-xl border border-[var(--os-border)] bg-[var(--os-surface-2)] p-3", dragOverCol === status && "ring-2 ring-[#00AAFF]/40")}
                   onDragOver={(e) => handleDragOver(e, status)}
                   onDragLeave={handleDragLeave}
                   onDrop={() => handleDrop(status)}
                 >
                   <div className="flex items-center justify-between mb-3 px-1">
                     <div className="flex items-center gap-2">
-                      <span className={cn("w-2 h-2 rounded-full", cols.dot)} />
-                      <span className="text-[11px] font-semibold text-[var(--os-text)] uppercase tracking-wide">{clientProjectStatusLabel(status)}</span>
+                      <span className="text-[12.5px] font-semibold text-[var(--os-text)]">{lang === "fr" ? stage.fr : stage.en}</span>
                     </div>
                     <span className="text-[10px] font-bold text-[var(--os-text-soft)] bg-[var(--os-surface)]/80 px-1.5 py-0.5 rounded-full">{items.length}</span>
                   </div>
@@ -237,7 +243,7 @@ export default function PipelinePage() {
                       {p.services && <p className="text-[10px] text-[var(--os-text-soft)] truncate max-w-[200px]">{p.services}</p>}
                     </td>
                     <td className="px-4 py-2.5 text-[var(--os-text-muted)] text-xs">{p.clientName}</td>
-                    <td className="px-4 py-2.5"><Badge variant={isClientProjectStatus(p.status) ? "purple" : "default"} size="sm">{clientProjectStatusLabel(p.status)}</Badge></td>
+                    <td className="px-4 py-2.5"><Badge variant="default" size="sm">{lang === "fr" ? projectStageOf(p.status).fr : projectStageOf(p.status).en}</Badge></td>
                     <td className="px-4 py-2.5 text-[var(--os-text)] text-xs font-medium">{p.budget !== null && p.budget > 0 ? `${p.budget.toLocaleString()} ${p.currency}` : "—"}</td>
                     <td className="px-4 py-2.5">
                       <div className="flex items-center gap-2">
@@ -272,7 +278,16 @@ export default function PipelinePage() {
 function CreateProjectModal({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
   // Mounted only while shown.
   const { dialogProps, titleId } = useDialog({ open: true, onClose });
-  const [form, setForm] = useState({ name: "", clientName: "", description: "", services: "", budget: "", startDate: "", dueDate: "", priority: "MEDIUM", status: "NEW", ownerName: "" });
+  // Opened from a client page: ?clientId= preselects that client. Mounted only after load, so the URL is readable.
+  const [form, setForm] = useState({ name: "", clientName: "", clientId: new URLSearchParams(window.location.search).get("clientId") ?? "", description: "", services: "", budget: "", startDate: "", dueDate: "", priority: "MEDIUM", status: "NEW", ownerName: "" });
+  const [clientList, setClientList] = useState<{ id: string; companyName: string }[]>([]);
+  useEffect(() => {
+    fetch("/api/admin/clients").then((r) => (r.ok ? r.json() : [])).then((d) => {
+      const list = Array.isArray(d) ? d : [];
+      setClientList(list);
+      setForm((f) => { const c = list.find((x: { id: string }) => x.id === f.clientId); return c ? { ...f, clientName: c.companyName } : f; });
+    }).catch(() => {});
+  }, []);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -282,7 +297,7 @@ function CreateProjectModal({ onClose, onCreated }: { onClose: () => void; onCre
     setSaving(true); setError("");
     const res = await fetch("/api/admin/pipeline", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...form, budget: parseFloat(form.budget) || 0, startDate: form.startDate || null, dueDate: form.dueDate || null }),
+      body: JSON.stringify({ ...form, clientId: form.clientId || null, budget: parseFloat(form.budget) || 0, startDate: form.startDate || null, dueDate: form.dueDate || null }),
     });
     if (res.ok) { onCreated(); onClose(); }
     else { const d = await res.json(); setError(typeof d.error === "string" ? d.error : "Failed"); }
@@ -305,8 +320,13 @@ function CreateProjectModal({ onClose, onCreated }: { onClose: () => void; onCre
                 <input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} required className="w-full px-3 py-2.5 bg-[var(--os-control-hover)] border border-[var(--os-control-border)] rounded-xl text-[13px] text-[var(--os-text)] focus:outline-none focus:ring-2 focus:ring-[#0077B3]/20" />
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-[var(--os-text-muted)] mb-1.5">Client Name *</label>
-                <input value={form.clientName} onChange={(e) => setForm((f) => ({ ...f, clientName: e.target.value }))} required className="w-full px-3 py-2.5 bg-[var(--os-control-hover)] border border-[var(--os-control-border)] rounded-xl text-[13px] text-[var(--os-text)] focus:outline-none focus:ring-2 focus:ring-[#0077B3]/20" />
+                <label className="block text-[12px] font-medium text-[var(--os-text-muted)] mb-1.5">Client *</label>
+                <select aria-label="Client" value={form.clientId} onChange={(e) => { const c = clientList.find((x) => x.id === e.target.value); setForm((f) => ({ ...f, clientId: e.target.value, clientName: c ? c.companyName : f.clientName })); }}
+                  className="mb-1.5 w-full px-3 py-2.5 bg-[var(--os-control-hover)] border border-[var(--os-control-border)] rounded-xl text-[13px] text-[var(--os-text)]">
+                  <option value="">— Not a client yet (type a name) —</option>
+                  {clientList.map((c) => <option key={c.id} value={c.id}>{c.companyName}</option>)}
+                </select>
+                {!form.clientId && <input value={form.clientName} onChange={(e) => setForm((f) => ({ ...f, clientName: e.target.value }))} required className="w-full px-3 py-2.5 bg-[var(--os-control-hover)] border border-[var(--os-control-border)] rounded-xl text-[13px] text-[var(--os-text)] focus:outline-none focus:ring-2 focus:ring-[#0077B3]/20" />}
               </div>
             </div>
             <div>

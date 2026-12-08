@@ -10,15 +10,18 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { X, Check, Plus, Loader2 } from "lucide-react";
 import { useDialog } from "@/components/admin/dialog";
-import { CLIENT_PROJECT_STATUSES, clientProjectStatusLabel } from "@/lib/project-status";
+import { PROJECT_STAGES, projectStageOf } from "@/lib/project-stages";
+import { FilesTab } from "@/components/admin/client-tabs";
 import { milestoneProgress } from "@/lib/project-milestones";
 import { cn } from "@/lib/utils";
 
 export type PanelProject = {
   id: string; name: string; clientName: string; clientId?: string | null; status: string;
   budget: number | null; amountPaid: number | null; currency: string;
-  dueDate: string | null; progress: number; ownerName: string | null;
+  dueDate: string | null; progress: number; ownerName: string | null; description?: string;
 };
+type ProjectMoney = { agreed: number; invoiced: number; received: number; status: "NOT_INVOICED" | "UNPAID" | "PART_PAID" | "PAID" };
+const PAY_LABEL: Record<ProjectMoney["status"], string> = { NOT_INVOICED: "Not invoiced", UNPAID: "Not paid yet", PART_PAID: "Partly paid", PAID: "Paid" };
 type Milestone = { id: string; title: string; status: string; dueDate: string | null };
 
 export function ProjectPanel({ project, onClose, onChanged }: { project: PanelProject; onClose: () => void; onChanged: (p: Partial<PanelProject> & { id: string }) => void }) {
@@ -27,6 +30,13 @@ export function ProjectPanel({ project, onClose, onChanged }: { project: PanelPr
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const { dialogProps } = useDialog({ open: true, onClose, label: `Project ${project.name}` });
+  const [notes, setNotes] = useState(project.description ?? "");
+  const [money, setMoney] = useState<ProjectMoney | null>(null);
+  // Budget comes back as null for roles without finance access; only then is the money view skipped.
+  useEffect(() => {
+    if (project.budget === null) return;
+    fetch(`/api/admin/pipeline/${project.id}/money`).then((r) => (r.ok ? r.json() : null)).then(setMoney).catch(() => {});
+  }, [project.id, project.budget]);
 
   const load = useCallback(() => {
     fetch(`/api/admin/tasks?parentType=PROJECT&parentId=${encodeURIComponent(project.id)}&limit=200`)
@@ -94,9 +104,10 @@ export function ProjectPanel({ project, onClose, onChanged }: { project: PanelPr
         <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-[18px]">
           <div>
             <label htmlFor="pp-status" className="mb-2 block text-[12px] font-semibold text-[var(--os-text-muted)]">Status</label>
-            <select id="pp-status" value={project.status} onChange={(e) => patchProject({ status: e.target.value })}
+            <select id="pp-status" value={projectStageOf(project.status).key}
+              onChange={(e) => { const st = PROJECT_STAGES.find((s) => s.key === e.target.value); if (st && st.key !== projectStageOf(project.status).key) patchProject({ status: st.writeStatus }); }}
               className="h-9 w-full rounded-lg border border-[var(--os-control-border)] bg-[var(--os-control-bg)] px-2.5 text-[14px] text-[var(--os-text)]">
-              {CLIENT_PROJECT_STATUSES.map((s) => <option key={s} value={s}>{clientProjectStatusLabel(s)}</option>)}
+              {PROJECT_STAGES.map((s) => <option key={s.key} value={s.key}>{s.en}</option>)}
             </select>
           </div>
 
@@ -129,11 +140,23 @@ export function ProjectPanel({ project, onClose, onChanged }: { project: PanelPr
           <dl className="grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-2 text-[13.5px]">
             <dt className="text-[var(--os-text-muted)]">Due</dt>
             <dd className={cn(late ? "font-semibold text-[var(--os-danger-fg)]" : "text-[var(--os-text)]")}>{project.dueDate ? new Date(project.dueDate).toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" }) : "—"}{late ? " · late" : ""}</dd>
-            {project.budget !== null && <><dt className="text-[var(--os-text-muted)]">Budget</dt><dd className="tabular-nums text-[var(--os-text)]">{project.budget.toLocaleString("fr-FR")} {project.currency}</dd></>}
-            {project.amountPaid !== null && <><dt className="text-[var(--os-text-muted)]">Paid</dt><dd className="tabular-nums text-[var(--os-text)]">{project.amountPaid.toLocaleString("fr-FR")} {project.currency}</dd></>}
+            {project.budget !== null && <><dt className="text-[var(--os-text-muted)]">Agreed price</dt><dd className="tabular-nums text-[var(--os-text)]">{project.budget.toLocaleString("fr-FR")} {project.currency}</dd></>}
+            {money && <><dt className="text-[var(--os-text-muted)]">Payment</dt><dd className="text-[var(--os-text)]">{PAY_LABEL[money.status]} · {money.received.toLocaleString("fr-FR")} {project.currency} received{money.invoiced ? ` of ${money.invoiced.toLocaleString("fr-FR")} invoiced` : ""}</dd></>}
           </dl>
+          <div>
+            <label htmlFor="pp-notes" className="mb-2 block text-[12px] font-semibold text-[var(--os-text-muted)]">Notes</label>
+            <textarea id="pp-notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={() => { if (notes !== (project.description ?? "")) patchProject({ description: notes }); }}
+              className="w-full rounded-lg border border-[var(--os-control-border)] bg-[var(--os-control-bg)] px-2.5 py-2 text-[14px] text-[var(--os-text)]" />
+          </div>
+          <div>
+            <p className="mb-2 text-[12px] font-semibold text-[var(--os-text-muted)]">Files</p>
+            <FilesTab query={`projectId=${project.id}`} />
+          </div>
           {error && <p role="alert" className="text-[13px] text-[var(--os-danger-fg)]">{error}</p>}
-          {project.clientId && <Link href={`/admin/clients/${project.clientId}`} className="self-start rounded-lg border border-[var(--os-border-hover)] px-3 py-2 text-[13px] font-medium text-[var(--os-text)]">Open client</Link>}
+          <div className="flex flex-wrap gap-2">
+            {project.clientId && <Link href={`/admin/clients/${project.clientId}`} className="rounded-lg border border-[var(--os-border-hover)] px-3 py-2 text-[13px] font-medium text-[var(--os-text)]">Open client</Link>}
+            {money && <Link href={`/admin/invoices?projectId=${project.id}${project.clientId ? `&clientId=${project.clientId}` : ""}`} className="rounded-lg bg-[var(--os-accent)] px-3 py-2 text-[13px] font-semibold text-white">Create invoice</Link>}
+          </div>
         </div>
       </aside>
     </>

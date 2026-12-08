@@ -31,6 +31,7 @@ export function clientFromProspect(p: ProspectForClient) {
     whatsapp: whatsappFrom(p),
     email: clean(p.email) === "n/a" ? "" : clean(p.email),
     website,
+    instagram: clean(p.instagram).replace(/^@/, ""),
     industry: clean(p.sector),
     acquisitionSource: ACQUISITION[clean(p.source)] ?? (clean(p.source) || "Prospecting"),
     status: "ACTIVE" as const,

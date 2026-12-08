@@ -1,0 +1,68 @@
+/**
+ * Ibda3 OS interface language (English default, French). Plain words a non-technical user understands.
+ * Keys missing a French text fall back to English, and unknown keys are shown as written.
+ */
+export type Lang = "en" | "fr";
+export const LANGS: readonly Lang[] = ["en", "fr"];
+
+const D: Record<string, [string, string]> = {
+  // navigation
+  "nav.today": ["Today", "Aujourd'hui"], "nav.sales": ["Sales", "Ventes"], "nav.clients": ["Clients", "Clients"],
+  "nav.projects": ["Projects", "Projets"], "nav.money": ["Money", "Finances"], "nav.marketing": ["Marketing", "Marketing"],
+  "nav.website": ["Website", "Site web"], "nav.tools": ["Tools", "Outils"], "nav.settings": ["Settings", "Paramètres"],
+  "tab.board": ["Sales board", "Tableau des ventes"], "tab.contacts": ["Contacts", "Contacts"], "tab.offers": ["Offers & contracts", "Offres et contrats"],
+  "tab.meetings": ["Meetings", "Rendez-vous"], "tab.archive": ["Archive", "Archives"],
+  "tab.invoices": ["Invoices", "Factures"], "tab.expenses": ["Expenses", "Dépenses"], "tab.revenue": ["Revenue", "Revenus"],
+  "tab.content": ["Content", "Contenu"], "tab.ads": ["Ads", "Publicités"], "tab.results": ["Results", "Résultats"],
+  "tab.portfolio": ["Portfolio", "Portfolio"], "tab.blog": ["Blog", "Blog"], "tab.requests": ["Requests", "Demandes"], "tab.seo": ["SEO", "SEO"],
+  "tab.websiteSettings": ["Settings", "Réglages"], "tab.settings": ["Settings", "Paramètres"], "tab.team": ["Team", "Équipe"], "tab.profile": ["Profile", "Profil"],
+  // shell
+  "shell.search": ["Search or jump to…", "Rechercher ou aller à…"], "shell.create": ["Create", "Créer"],
+  "shell.notifications": ["Notifications", "Notifications"], "shell.logout": ["Log out", "Se déconnecter"],
+  "shell.language": ["Language", "Langue"], "shell.dark": ["Switch to dark mode", "Passer en mode sombre"], "shell.light": ["Switch to light mode", "Passer en mode clair"],
+  "create.contact": ["Contact", "Contact"], "create.offer": ["Offer", "Offre"], "create.client": ["Client", "Client"], "create.meeting": ["Meeting", "Rendez-vous"],
+  "create.project": ["Project", "Projet"], "create.invoice": ["Invoice", "Facture"], "create.task": ["Task", "Tâche"], "create.post": ["Content post", "Publication"],
+  // common
+  "c.save": ["Save", "Enregistrer"], "c.cancel": ["Cancel", "Annuler"], "c.close": ["Close", "Fermer"], "c.add": ["Add", "Ajouter"],
+  "c.search": ["Search", "Rechercher"], "c.open": ["Open", "Ouvrir"], "c.restore": ["Restore", "Restaurer"], "c.archive": ["Archive", "Archiver"],
+  "c.none": ["None", "Aucun"], "c.optional": ["Optional", "Facultatif"], "c.loading": ["Loading…", "Chargement…"], "c.edit": ["Edit", "Modifier"],
+  "c.all": ["All", "Tous"], "c.previous": ["Previous", "Précédent"], "c.next": ["Next", "Suivant"], "c.today": ["Today", "Aujourd'hui"],
+  "c.error": ["Something went wrong. Try again.", "Un problème est survenu. Réessayez."],
+  // sales
+  "s.addContact": ["Add contact", "Ajouter un contact"], "s.businessName": ["Business name", "Nom de l'entreprise"],
+  "s.phone": ["Phone / WhatsApp", "Téléphone / WhatsApp"], "s.instagram": ["Instagram", "Instagram"], "s.email": ["Email", "E-mail"],
+  "s.website": ["Website", "Site web"], "s.source": ["Source", "Source"], "s.campaign": ["Ad campaign", "Campagne publicitaire"],
+  "s.need": ["Business need", "Besoin"], "s.price": ["Price offered (MAD)", "Prix proposé (MAD)"], "s.nextStep": ["Next step", "Prochaine étape"],
+  "s.followUp": ["Follow-up date", "Date de relance"], "s.notes": ["Notes", "Notes"], "s.conversation": ["Conversation so far", "Conversation jusqu'ici"],
+  "s.stage": ["Stage", "Étape"], "s.owner": ["Owner", "Responsable"], "s.searchContacts": ["Search contacts…", "Rechercher des contacts…"],
+  "s.searchArchive": ["Search the archive…", "Rechercher dans les archives…"], "s.noContacts": ["No contacts here yet.", "Aucun contact pour l'instant."],
+  "s.archived": ["Archived", "Archivé"], "s.archivedOn": ["Archived on", "Archivé le"], "s.restoreDone": ["Restored to Sales.", "Restauré dans les ventes."],
+  "s.dupFound": ["This contact already exists:", "Ce contact existe déjà :"], "s.dupArchived": ["It is in the archive.", "Il est dans les archives."],
+  "s.confirmSent": ["Did you actually send them a message? Only move to Contacted once it was sent.", "Avez-vous vraiment envoyé un message ? Passez à « Contacté » seulement après l'envoi."],
+  "s.moveTo": ["Move to", "Déplacer vers"], "s.client": ["Client", "Client"], "s.inboundHint": ["They wrote to us first", "Ils nous ont écrit en premier"],
+  "s.needPhoneOrIg": ["Add a phone number or an Instagram handle.", "Ajoutez un téléphone ou un compte Instagram."],
+  "s.archiveIntro": ["Older contacts kept for reference. They are not in Sales, statistics or reminders. Restore one to work with it again.", "Anciens contacts conservés pour référence. Ils ne sont ni dans les ventes, ni dans les statistiques, ni dans les rappels. Restaurez-en un pour le retravailler."],
+  "s.overdue": ["overdue", "en retard"], "s.inboundStart": ["Start as", "Commencer en"],
+  // today
+  "t.newLeads": ["New leads", "Nouveaux contacts"], "t.waiting": ["Waiting for a reply", "En attente de réponse"], "t.offers": ["Offers sent", "Offres envoyées"],
+  "t.received": ["Received this month", "Reçu ce mois-ci"], "t.todo": ["To do today", "À faire aujourd'hui"], "t.meetings": ["Upcoming meetings", "Prochains rendez-vous"],
+  "t.recordPayment": ["Record payment", "Enregistrer un paiement"], "t.createOffer": ["Create offer", "Créer une offre"], "t.addTask": ["Add task", "Ajouter une tâche"],
+  "t.report": ["Business report", "Rapport d'activité"],
+  "t.nothing": ["Nothing here. You're up to date.", "Rien ici. Vous êtes à jour."], "t.followUps": ["Follow-ups due", "Relances à faire"],
+  // money / settings
+  "m.received": ["Money received", "Argent reçu"], "m.toReceive": ["Money to receive", "Argent à recevoir"], "m.expenses": ["Expenses", "Dépenses"], "m.profit": ["Profit", "Bénéfice"],
+  "set.agency": ["Agency", "Agence"], "set.money": ["Money", "Finances"], "set.currency": ["Currency", "Devise"], "set.vat": ["Default VAT (%)", "TVA par défaut (%)"],
+  "set.notifications": ["Notifications", "Notifications"], "set.appearance": ["Appearance", "Apparence"], "set.security": ["Security", "Sécurité"],
+  "set.saved": ["Saved.", "Enregistré."],
+};
+
+export function translate(lang: Lang, key: string): string {
+  const e = D[key];
+  if (!e) return key;
+  return lang === "fr" ? e[1] || e[0] : e[0];
+}
+
+/** True when every key has both languages (checked by a test). */
+export function missingFrench(): string[] {
+  return Object.entries(D).filter(([, v]) => !v[1]).map(([k]) => k);
+}

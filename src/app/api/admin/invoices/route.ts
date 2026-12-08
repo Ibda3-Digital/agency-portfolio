@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { resolveInvoiceLinks, defaultVat } from "@/lib/invoice-links";
 import { requireFinance } from "@/lib/authz";
 import { z } from "zod";
 import { prisma, hasPrisma } from "@/lib/prisma";
@@ -19,7 +20,10 @@ const createSchema = z.object({
   clientAddress: z.string().nullable().optional(),
   proposalId: z.string().nullable().optional(),
   items: z.array(lineItemSchema).min(1, "At least one line item required"),
-  taxRate: z.number().nonnegative().optional().default(20),
+  // Omitted → the default VAT from Settings. Each invoice keeps its own rate.
+  taxRate: z.number().min(0).max(100).optional(),
+  clientId: z.string().min(1).nullable().optional(),
+  projectId: z.string().min(1).nullable().optional(),
   currency: z.string().optional().default("MAD"),
   status: z.enum(STATUSES).optional().default("DRAFT"),
   dueDate: z.string().nullable().optional(),
@@ -92,10 +96,13 @@ export async function POST(req: Request) {
   }
 
   const data = parsed.data;
+  const link = await resolveInvoiceLinks(data.clientId ?? null, data.projectId ?? null);
+  if ("error" in link) return NextResponse.json({ error: link.error }, { status: 400 });
+  const taxRate = data.taxRate ?? (await defaultVat());
 
   // Calculate totals
   const subtotal = data.items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
-  const taxAmount = subtotal * (data.taxRate / 100);
+  const taxAmount = subtotal * (taxRate / 100);
   const total = subtotal + taxAmount;
 
   const invoiceNumber = await generateInvoiceNumber();
@@ -108,9 +115,11 @@ export async function POST(req: Request) {
       clientPhone: data.clientPhone || null,
       clientAddress: data.clientAddress || null,
       proposalId: data.proposalId || null,
+      clientId: link.clientId,
+      projectId: link.projectId,
       items: JSON.stringify(data.items),
       subtotal,
-      taxRate: data.taxRate,
+      taxRate,
       taxAmount,
       total,
       currency: data.currency ?? "MAD",

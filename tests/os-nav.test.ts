@@ -79,46 +79,52 @@ test("no tool is listed twice", () => {
 test("pages land in the right section", () => {
   const cases: [string, string, string][] = [
     ["/admin", "", "today"],
+    ["/admin/sales", "", "sales"],
+    ["/admin/sales/contacts", "new=1", "sales"],
+    ["/admin/sales/archive", "", "sales"],
     ["/admin/prospecting", "", "sales"],
     ["/admin/prospecting/abc", "", "sales"],
-    ["/admin/prospecting", "status=MEETING,PROPOSAL_SENT,NEGOTIATION", "sales"],
-    ["/admin/lead-queue", "view=followUps", "sales"],
-    ["/admin/leads/abc", "", "sales"],
-    ["/admin/contracts", "", "sales"],
+    ["/admin/contracts", "new=offer", "sales"],
     ["/admin/meetings", "scope=today", "sales"],
-    ["/admin/batch-discovery", "", "sales"],
-    ["/admin/qualify", "", "sales"],
-    ["/admin/discovery", "", "sales"],
     ["/admin/workspace/prospect/abc", "", "sales"],
-    ["/admin/workspace/discovery/abc", "", "sales"],
     ["/admin/clients/abc", "", "clients"],
     ["/admin/pipeline", "", "projects"],
     ["/admin/invoices", "", "money"],
+    ["/admin/expenses", "", "money"],
     ["/admin/revenue", "", "money"],
     ["/admin/content", "", "marketing"],
-    ["/admin/outreach", "", "marketing"],
-    ["/admin/inbox", "", "marketing"],
+    ["/admin/ads", "", "marketing"],
+    ["/admin/marketing/results", "", "marketing"],
     ["/admin/projects/abc/edit", "", "website"],
     ["/admin/blog", "", "website"],
+    ["/admin/leads/abc", "", "website"],
+    ["/admin/website/seo", "", "website"],
+    ["/admin/website/settings", "", "website"],
     ["/admin/settings", "", "settings"],
     ["/admin/team", "", "settings"],
     ["/admin/more", "", "tools"],
+    ["/admin/qualify", "", "tools"],
+    ["/admin/batch-discovery", "", "tools"],
+    ["/admin/lead-queue", "view=followUps", "tools"],
+    ["/admin/outreach", "", "tools"],
     ["/admin/tasks", "", "tools"],
     ["/admin/prospect-discovery", "", "tools"], // must not be caught by /admin/prospecting
   ];
   for (const [path, search, key] of cases) assert.equal(sectionForPath(path, search).key, key, `${path}?${search}`);
 });
 
-test("tabs follow the page", () => {
-  assert.equal(activeTab("/admin/prospecting")?.label, "Pipeline");
-  assert.equal(activeTab("/admin/prospecting/abc")?.label, "Pipeline");
-  assert.equal(activeTab("/admin/lead-queue", "view=replies")?.label, "Focus");
-  assert.equal(activeTab("/admin/leads")?.label, "Inbox");
+test("tabs follow the page: five Sales tabs, three Marketing tabs, five Website tabs", () => {
+  assert.deepEqual(MAIN_NAV.find((s) => s.key === "sales")!.tabs.map((t) => t.label), ["Sales board", "Contacts", "Offers & contracts", "Meetings", "Archive"]);
+  assert.deepEqual(MAIN_NAV.find((s) => s.key === "marketing")!.tabs.map((t) => t.label), ["Content", "Ads", "Results"]);
+  assert.deepEqual(MAIN_NAV.find((s) => s.key === "website")!.tabs.map((t) => t.label), ["Portfolio", "Blog", "Requests", "SEO", "Settings"]);
+  assert.equal(activeTab("/admin/sales")?.label, "Sales board");
+  assert.equal(activeTab("/admin/sales/archive")?.label, "Archive");
+  assert.equal(activeTab("/admin/contracts")?.label, "Offers & contracts");
+  assert.equal(activeTab("/admin/leads")?.label, "Requests");
   assert.equal(activeTab("/admin/revenue")?.label, "Revenue");
-  assert.equal(activeTab("/admin/inbox")?.label, "Reply inbox");
   assert.equal(activeTab("/admin"), null);
   assert.equal(activeTab("/admin/more"), null);
-  assert.equal(activeTab("/admin/qualify"), null);
+  for (const s of MAIN_NAV) for (const t of s.tabs) assert.ok(t.tkey, `${t.href} has a translation key`);
 });
 
 test("shell: phone bar, scroll reset, platform shortcut, login keeps no menu", () => {
@@ -177,8 +183,8 @@ test("legacy discovery: active links lead to Find businesses; old routes, record
     "src/app/api/admin/prospect-discovery/search/route.ts",
     "src/app/api/admin/prospect-discovery/import/route.ts",
   ]) assert.ok(existsSync(url(f)), f);
-  assert.equal(sectionForPath("/admin/discovery").key, "sales");
-  assert.equal(sectionForPath("/admin/workspace/discovery/abc").key, "sales");
+  assert.equal(sectionForPath("/admin/discovery").key, "tools");
+  assert.equal(sectionForPath("/admin/workspace/discovery/abc").key, "tools");
   assert.ok(MORE_GROUPS.some((g) => g.links.some((l) => l.href === "/admin/prospect-discovery")));
 });
 
@@ -206,7 +212,7 @@ test("Reports (Phase 1): login lands on Today; Today links the Business report; 
 
   // Today's header points to the Business report, no longer to the old dashboard.
   const today = readFileSync(url("src/app/admin/page.tsx"), "utf8");
-  assert.match(today, /<Link href="\/admin\/command-center"[^>]*>\s*Business report <ArrowRight/);
+  assert.match(today, /<Link href="\/admin\/command-center"[^>]*>\s*\{lang === "fr" \? t\("t\.report"\) : "Business report"\} <ArrowRight/);
   assert.doesNotMatch(today, /href="\/admin\/overview"/);
 
   // More → Reports, in this order; every page exists, the old dashboard last but still linked.
