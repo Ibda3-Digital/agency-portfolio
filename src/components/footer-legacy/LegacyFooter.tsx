@@ -89,7 +89,7 @@ export default function LegacyFooter() {
             <h3 className="font-mono text-xs tracking-[0.16em] uppercase text-primary mb-4">{t("follow")}</h3>
             <div className="flex gap-3">
               <a
-                href="https://www.instagram.com/ibda3.digital0/"
+                href="https://www.instagram.com/ibda3digital/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
