@@ -6,7 +6,7 @@ import Link from "next/link";
 import {
   ChevronLeft, ExternalLink, MessageCircle, Phone, Mail, Globe,
   Briefcase, FileText, StickyNote, CalendarDays, FolderOpen, Activity,
-  Building2, User, DollarSign, Tag, Loader2, Send, Edit2, Save, X,
+  Building2, Loader2, Send, Edit2, Save, X,
   Trash2, Plus, Calendar as CalendarIcon, FileSignature, Video, MapPin,
   CheckCircle2, AlertCircle, History, CircleDot, ShieldCheck,
 } from "lucide-react";
@@ -27,7 +27,8 @@ type Client = {
   email: string;
   website: string;
   industry: string;
-  contractValue: number;
+  /** null for roles without finance access (redacted by the API). */
+  contractValue: number | null;
   acquisitionSource: string;
   status: string;
   accountManagerId: string | null;
@@ -91,8 +92,8 @@ const ACTIVITY_LABEL: Record<string, string> = {
 };
 
 const TABS = [
-  { id: "timeline",  label: "Timeline",  icon: History },
   { id: "overview",  label: "Overview",  icon: Building2 },
+  { id: "timeline",  label: "Timeline",  icon: History },
   { id: "projects",  label: "Projects",  icon: Briefcase },
   { id: "proposals", label: "Proposals", icon: FileText },
   { id: "meetings",  label: "Meetings",  icon: CalendarDays },
@@ -131,7 +132,7 @@ export default function ClientDetailPage() {
   const [client, setClient] = useState<Client | null>(null);
   const [team, setTeam] = useState<TeamMember[]>([]);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<typeof TABS[number]["id"]>("timeline");
+  const [tab, setTab] = useState<typeof TABS[number]["id"]>("overview");
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -167,94 +168,56 @@ export default function ClientDetailPage() {
 
   return (
     <div>
-      <Link
-        href="/admin/clients"
-        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#6B7280] os-dark:text-[var(--os-text)] hover:text-[#111827] os-dark:hover:text-[var(--os-text)] mb-4"
-      >
-        <ChevronLeft className="w-4 h-4" /> Back to clients
+      <Link href="/admin/clients" className="mb-3 inline-flex items-center gap-1 text-[13px] font-medium text-[var(--os-text-muted)] hover:text-[var(--os-text)]">
+        <ChevronLeft className="h-4 w-4" /> All clients
       </Link>
 
-      {/* Header */}
-      <div className="bg-[var(--os-surface)] border border-[var(--os-border)] rounded-xl p-6 mb-6">
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div className="min-w-0">
-            <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="text-[22px] font-bold text-[#111827] os-dark:text-[var(--os-text)] tracking-tight">
-                {client.companyName}
-              </h1>
-              <span className={cn(
-                "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold",
-                STATUS_COLORS[client.status] ?? STATUS_COLORS.ACTIVE,
-              )}>
-                <span className={cn("w-1.5 h-1.5 rounded-full", STATUS_DOTS[client.status] ?? STATUS_DOTS.ACTIVE)} />
-                {client.status.charAt(0) + client.status.slice(1).toLowerCase()}
-              </span>
-            </div>
-            <div className="flex items-center gap-3 mt-1.5 flex-wrap text-[13px] text-[#6B7280] os-dark:text-[var(--os-text)]">
-              {client.industry && (
-                <span className="inline-flex items-center gap-1.5">
-                  <Tag className="w-3.5 h-3.5" /> {client.industry}
-                </span>
-              )}
-              {client.accountManager && (
-                <span className="inline-flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5" /> Managed by {client.accountManager.fullName}
-                </span>
-              )}
-              <span className="inline-flex items-center gap-1.5">
-                <DollarSign className="w-3.5 h-3.5" /> {formatMAD(client.contractValue)} MAD
-              </span>
-            </div>
+      {/* Header (V2 prototype): identity, contact shortcuts, value for finance roles, main actions */}
+      <div className="mb-4 flex flex-wrap items-center gap-4 rounded-xl border border-[var(--os-border)] bg-[var(--os-surface)] px-[18px] py-4">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--os-hover)] text-[15px] font-semibold text-[var(--os-text)]">
+          {client.companyName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("")}
+        </span>
+        <div className="min-w-0 flex-[1_1_240px]">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-[18px] font-semibold tracking-[-0.01em] text-[var(--os-text)]">{client.companyName}</h1>
+            <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold", STATUS_COLORS[client.status] ?? STATUS_COLORS.ACTIVE)}>
+              <span className={cn("h-1.5 w-1.5 rounded-full", STATUS_DOTS[client.status] ?? STATUS_DOTS.ACTIVE)} />
+              {client.status.charAt(0) + client.status.slice(1).toLowerCase()}
+            </span>
           </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setScheduleOpen(true)}
-              className="inline-flex items-center gap-1.5 h-10 px-4 os-btn-primary rounded-lg text-[12px] font-semibold transition-all"
-              title="Schedule a meeting"
-            >
-              <CalendarIcon className="w-3.5 h-3.5" /> Schedule meeting
-            </button>
+          <div className="mt-0.5 text-[13px] text-[var(--os-text-muted)]">
+            {[client.contactPerson, client.phone, client.email, client.industry, client.accountManager ? `Managed by ${client.accountManager.fullName}` : ""].filter(Boolean).join(" · ") || "No contact details yet"}
+          </div>
+          <div className="mt-1.5 flex gap-1">
             {client.whatsapp && (
-              <a
-                href={client.whatsapp.startsWith("http") ? client.whatsapp : `https://wa.me/${client.whatsapp.replace(/\D/g, "")}`}
-                target="_blank" rel="noopener noreferrer"
-                className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-green-50 os-dark:bg-green-500/10 text-green-600 os-dark:text-green-400 hover:bg-green-100 os-dark:hover:bg-green-500/15 transition-colors"
-                title="WhatsApp"
-              >
-                <FaWhatsapp className="w-4 h-4" />
-              </a>
-            )}
-            {client.email && (
-              <a
-                href={`mailto:${client.email}`}
-                className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50 os-dark:bg-blue-500/10 text-blue-600 os-dark:text-blue-400 hover:bg-blue-100 os-dark:hover:bg-blue-500/15 transition-colors"
-                title={client.email}
-              >
-                <Mail className="w-4 h-4" />
-              </a>
+              <a href={client.whatsapp.startsWith("http") ? client.whatsapp : `https://wa.me/${client.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label="WhatsApp"
+                className="grid h-7 w-7 place-items-center rounded-md border border-[var(--os-border)] text-[var(--os-text-muted)] hover:text-[var(--os-text)]"><FaWhatsapp className="h-3.5 w-3.5" /></a>
             )}
             {client.phone && (
-              <a
-                href={`tel:${client.phone}`}
-                className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-amber-50 os-dark:bg-amber-500/10 text-amber-600 os-dark:text-amber-400 hover:bg-amber-100 os-dark:hover:bg-amber-500/15 transition-colors"
-                title={client.phone}
-              >
-                <Phone className="w-4 h-4" />
-              </a>
+              <a href={`tel:${client.phone}`} title="Call" aria-label="Call" className="grid h-7 w-7 place-items-center rounded-md border border-[var(--os-border)] text-[var(--os-text-muted)] hover:text-[var(--os-text)]"><Phone className="h-3.5 w-3.5" /></a>
+            )}
+            {client.email && (
+              <a href={`mailto:${client.email}`} title="Email" aria-label="Email" className="grid h-7 w-7 place-items-center rounded-md border border-[var(--os-border)] text-[var(--os-text-muted)] hover:text-[var(--os-text)]"><Mail className="h-3.5 w-3.5" /></a>
             )}
             {client.website && (
-              <a
-                href={client.website.startsWith("http") ? client.website : `https://${client.website}`}
-                target="_blank" rel="noopener noreferrer"
-                className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[var(--os-border)] bg-[var(--os-surface)] text-[var(--os-text-muted)] os-dark:text-[var(--os-text-soft)] hover:bg-[var(--os-hover)] hover:text-[var(--os-text)] transition-colors"
-                title="Website"
-              >
-                <Globe className="w-4 h-4" />
-              </a>
+              <a href={client.website.startsWith("http") ? client.website : `https://${client.website}`} target="_blank" rel="noopener noreferrer" title="Website" aria-label="Website"
+                className="grid h-7 w-7 place-items-center rounded-md border border-[var(--os-border)] text-[var(--os-text-muted)] hover:text-[var(--os-text)]"><Globe className="h-3.5 w-3.5" /></a>
             )}
           </div>
+        </div>
+        {client.contractValue !== null && client.contractValue !== undefined && (
+          <div>
+            <div className="text-[12px] text-[var(--os-text-muted)]">Contract value</div>
+            <div className="text-[16px] font-semibold tabular-nums text-[var(--os-text)]">{formatMAD(client.contractValue)} MAD</div>
+          </div>
+        )}
+        <div className="flex shrink-0 gap-2">
+          <button type="button" onClick={() => setTab("projects")} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--os-accent)] px-3 text-[13px] font-semibold text-white">
+            Projects
+          </button>
+          <button type="button" onClick={() => setScheduleOpen(true)} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--os-border-hover)] px-3 text-[13px] font-medium text-[var(--os-text)]">
+            <CalendarIcon className="h-3.5 w-3.5" /> Schedule meeting
+          </button>
         </div>
       </div>
 
@@ -272,7 +235,7 @@ export default function ClientDetailPage() {
                 className={cn(
                   "inline-flex items-center gap-1.5 px-3 py-3 text-[13px] font-medium whitespace-nowrap border-b-2 -mb-px transition-colors",
                   active
-                    ? "border-[#0077B3] text-[var(--os-brand)]"
+                    ? "border-[var(--os-text)] font-semibold text-[var(--os-text)]"
                     : "border-transparent text-[#6B7280] os-dark:text-[var(--os-text)] hover:text-[#111827] os-dark:hover:text-[var(--os-text)]",
                 )}
               >
@@ -357,7 +320,7 @@ function OverviewTab({
     email: client.email,
     website: client.website,
     industry: client.industry,
-    contractValue: String(client.contractValue),
+    contractValue: String(client.contractValue ?? ""),
     acquisitionSource: client.acquisitionSource,
     status: client.status,
     accountManagerId: client.accountManagerId ?? "",
@@ -376,7 +339,8 @@ function OverviewTab({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
-          contractValue: form.contractValue ? Number(form.contractValue) : 0,
+          // Only finance roles see the value; never send a 0 over a value others cannot see (the API strips it anyway).
+          contractValue: client.contractValue === null ? undefined : form.contractValue ? Number(form.contractValue) : 0,
           accountManagerId: form.accountManagerId || null,
         }),
       });
@@ -458,10 +422,12 @@ function OverviewTab({
                     <label className={lbl}>Industry</label>
                     <input value={form.industry} onChange={(e) => update("industry", e.target.value)} className={input} />
                   </div>
-                  <div>
-                    <label className={lbl}>Contract value (MAD)</label>
-                    <input type="number" min={0} value={form.contractValue} onChange={(e) => update("contractValue", e.target.value)} className={input} />
-                  </div>
+                  {client.contractValue !== null && (
+                    <div>
+                      <label className={lbl}>Contract value (MAD)</label>
+                      <input type="number" min={0} value={form.contractValue} onChange={(e) => update("contractValue", e.target.value)} className={input} />
+                    </div>
+                  )}
                   <div>
                     <label className={lbl}>Acquisition source</label>
                     <input value={form.acquisitionSource} onChange={(e) => update("acquisitionSource", e.target.value)} className={input} />
@@ -494,7 +460,7 @@ function OverviewTab({
                   </a>
                 ) : null} />
                 <Detail label="Industry" value={client.industry} />
-                <Detail label="Contract value" value={`${formatMAD(client.contractValue)} MAD`} />
+                {client.contractValue !== null && <Detail label="Contract value" value={`${formatMAD(client.contractValue)} MAD`} />}
                 <Detail label="Acquisition source" value={client.acquisitionSource} />
                 <Detail label="Account manager" value={client.accountManager?.fullName ?? null} />
                 <Detail label="Original prospect" value={client.prospect ? (
@@ -565,7 +531,7 @@ function ProjectsTab({ projects }: { projects: ClientProject[] }) {
                 <span className={cn("inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-semibold", clientProjectStatusPill(p.status))}>
                   {clientProjectStatusLabel(p.status)}
                 </span>
-                <span>{formatMAD(p.budget)} {p.currency}</span>
+                {p.budget !== null && p.budget !== undefined && <span>{formatMAD(p.budget)} {p.currency}</span>}
                 {p.dueDate && <span>Due {new Date(p.dueDate).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" })}</span>}
                 <span>{p.progress}% done</span>
               </div>

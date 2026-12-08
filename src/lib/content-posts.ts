@@ -22,12 +22,15 @@ import { z } from "zod";
  * ============================================================ */
 
 export const CONTENT_FORMATS = ["REEL", "CAROUSEL", "POST", "STORY"] as const;
+/** Where a post goes (V2). Existing posts default to Instagram in the database. */
+export const CONTENT_CHANNELS = ["INSTAGRAM", "FACEBOOK", "TIKTOK", "LINKEDIN", "YOUTUBE", "OTHER"] as const;
 export const CONTENT_STATUSES = ["IDEA", "DRAFT", "READY", "SCHEDULED", "PUBLISHED"] as const;
 /** Statuses a post can be created with (and the import can produce). */
 export const PRE_PUBLISH_STATUSES = ["IDEA", "DRAFT", "READY", "SCHEDULED"] as const;
 export const CONTENT_METRICS = ["views", "reach", "likes", "comments", "saves", "shares", "follows"] as const;
 
 export type ContentFormat = (typeof CONTENT_FORMATS)[number];
+export type ContentChannel = (typeof CONTENT_CHANNELS)[number];
 export type ContentStatus = (typeof CONTENT_STATUSES)[number];
 export type ContentMetric = (typeof CONTENT_METRICS)[number];
 
@@ -36,6 +39,10 @@ export const CONTENT_FORMAT_LABELS: Record<ContentFormat, string> = {
   CAROUSEL: "Carousel",
   POST: "Post",
   STORY: "Story",
+};
+
+export const CONTENT_CHANNEL_LABELS: Record<ContentChannel, string> = {
+  INSTAGRAM: "Instagram", FACEBOOK: "Facebook", TIKTOK: "TikTok", LINKEDIN: "LinkedIn", YOUTUBE: "YouTube", OTHER: "Other",
 };
 
 export const CONTENT_STATUS_LABELS: Record<ContentStatus, string> = {
@@ -91,6 +98,7 @@ export type ContentPostDTO = {
   id: string;
   title: string;
   format: ContentFormat;
+  channel: ContentChannel;
   status: ContentStatus;
   plannedAt: string | null;
   pillar: string;
@@ -162,6 +170,7 @@ const metricValue = z.number().int().min(0).max(1_000_000_000).nullable();
 const fieldShape = {
   title: z.string().trim().min(1, "Title is required").max(200),
   format: z.enum(CONTENT_FORMATS),
+  channel: z.enum(CONTENT_CHANNELS),
   plannedAt: isoDate.nullable(),
   pillar: text(100),
   hook: text(500),
@@ -176,6 +185,7 @@ const fieldShape = {
 export const contentCreateSchema = z.strictObject({
   title: fieldShape.title,
   format: fieldShape.format,
+  channel: fieldShape.channel.optional(),
   status: z.enum(PRE_PUBLISH_STATUSES).optional(),
   plannedAt: fieldShape.plannedAt.optional(),
   pillar: fieldShape.pillar.optional(),
@@ -191,6 +201,7 @@ export const contentCreateSchema = z.strictObject({
 export const contentUpdateSchema = z.strictObject({
   title: fieldShape.title.optional(),
   format: fieldShape.format.optional(),
+  channel: fieldShape.channel.optional(),
   status: z.enum(CONTENT_STATUSES).optional(),
   plannedAt: fieldShape.plannedAt.optional(),
   pillar: fieldShape.pillar.optional(),
@@ -232,6 +243,7 @@ export function firstContentError(error: z.ZodError): string {
 export type ContentCreateData = {
   title: string;
   format: ContentFormat;
+  channel: ContentChannel;
   status: ContentStatus;
   plannedAt: Date | null;
   pillar: string;
@@ -256,6 +268,7 @@ export function planContentCreate(input: ContentCreateInput): { ok: true; data: 
   const data: ContentCreateData = {
     title: input.title,
     format: input.format,
+    channel: input.channel ?? "INSTAGRAM",
     status: input.status ?? "IDEA",
     plannedAt: input.plannedAt ? new Date(input.plannedAt) : null,
     pillar: input.pillar ?? "",
@@ -279,7 +292,7 @@ export type ContentUpdatePlan = {
   event: "PUBLISHED" | "UNPUBLISHED" | null;
 };
 
-const TEXT_FIELDS = ["title", "format", "pillar", "hook", "caption", "hashtags", "cta", "nextAction", "notes"] as const;
+const TEXT_FIELDS = ["title", "format", "channel", "pillar", "hook", "caption", "hashtags", "cta", "nextAction", "notes"] as const;
 
 /** Validated update input + the stored row → the columns to write, or why not. */
 export function planContentUpdate(

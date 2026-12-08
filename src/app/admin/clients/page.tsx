@@ -1,275 +1,154 @@
 "use client";
 
+/**
+ * V2 Clients directory (approved prototype): one searchable table with contact shortcuts, status,
+ * open projects and account manager. Contract value appears only for roles with finance access
+ * (the API returns it as null otherwise). Contact shortcuts only open WhatsApp, the phone or email:
+ * nothing is sent automatically.
+ */
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import {
-  Plus, Search, Building2, Phone, Mail, Globe, ExternalLink, MessageCircle,
-  Briefcase, FileText, StickyNote, Users, DollarSign,
-} from "lucide-react";
-import { PageHeader } from "@/components/admin/page-header";
-import { StatCard } from "@/components/admin/stat-card";
-import { EmptyState } from "@/components/admin/empty-state";
-import { FilterTabs } from "@/components/admin/filter-tabs";
+import { Plus, Phone, Mail, MessageCircle, AtSign, Globe, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const STATUS_COLORS: Record<string, string> = {
-  ACTIVE:   "bg-emerald-50 os-dark:bg-emerald-500/10 text-emerald-700 os-dark:text-emerald-300 border-emerald-100 os-dark:border-emerald-500/30",
-  PAUSED:   "bg-amber-50 os-dark:bg-amber-500/10 text-amber-700 os-dark:text-amber-300 border-amber-100 os-dark:border-amber-500/30",
-  ARCHIVED: "bg-[#F3F4F6] os-dark:bg-[var(--os-surface-2)] text-[#6B7280] os-dark:text-[var(--os-text)] border-[var(--os-border)]",
-};
-
-const STATUS_DOTS: Record<string, string> = {
-  ACTIVE:   "bg-emerald-500",
-  PAUSED:   "bg-amber-500",
-  ARCHIVED: "bg-[#9CA3AF]",
-};
-
 type Client = {
-  id: string;
-  companyName: string;
-  contactPerson: string;
-  phone: string;
-  whatsapp: string;
-  email: string;
-  website: string;
-  industry: string;
-  contractValue: number;
-  acquisitionSource: string;
-  status: string;
-  accountManagerId: string | null;
+  id: string; companyName: string; contactPerson: string; phone: string; whatsapp: string; email: string;
+  website: string; industry: string; contractValue: number | null; status: string; createdAt: string;
   accountManager: { id: string; fullName: string; avatarInitials: string } | null;
-  _count: { projects: number; proposals: number; notes: number };
-  createdAt: string;
-  updatedAt: string;
+  projects?: { id: string; name: string }[];
+  prospect?: { instagram: string } | null;
 };
 
-function formatMAD(value: number) {
-  return new Intl.NumberFormat("fr-MA", { maximumFractionDigits: 0 }).format(value);
-}
+const STATUS: Record<string, { label: string; cls: string }> = {
+  ACTIVE: { label: "Active", cls: "bg-[var(--os-success-bg)] text-[var(--os-success-fg)]" },
+  PAUSED: { label: "Paused", cls: "bg-[var(--os-hover)] text-[var(--os-text-muted)]" },
+  ARCHIVED: { label: "Archived", cls: "bg-[var(--os-hover)] text-[var(--os-text-faint)]" },
+};
+const FILTERS = [["ACTIVE", "Active"], ["PAUSED", "Paused"], ["ARCHIVED", "Archived"], ["ALL", "All"]] as const;
 
-function MoneyStat({ value, label, accent, index }: { value: number; label: string; accent?: boolean; index: number }) {
+const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("") || "?";
+const digits = (s: string) => s.replace(/[^\d+]/g, "").replace(/^\+/, "");
+const since = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+const mad = (n: number) => `${new Intl.NumberFormat("fr-MA", { maximumFractionDigits: 0 }).format(n)} MAD`;
+
+function QuickContact({ c }: { c: Client }) {
+  const ig = c.prospect?.instagram?.replace(/^@/, "");
+  const wa = digits(c.whatsapp || c.phone);
+  const site = c.website ? (c.website.startsWith("http") ? c.website : `https://${c.website}`) : "";
+  const items = [
+    wa && { href: `https://wa.me/${wa}`, label: "WhatsApp", Icon: MessageCircle, ext: true },
+    ig && { href: `https://instagram.com/${ig}`, label: "Instagram", Icon: AtSign, ext: true },
+    c.phone && { href: `tel:${c.phone.replace(/\s/g, "")}`, label: "Call", Icon: Phone, ext: false },
+    c.email && { href: `mailto:${c.email}`, label: "Email", Icon: Mail, ext: false },
+    site && { href: site, label: "Website", Icon: Globe, ext: true },
+  ].filter(Boolean) as { href: string; label: string; Icon: typeof Phone; ext: boolean }[];
+  if (!items.length) return null;
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: index * 0.08, ease: [0.25, 0.46, 0.45, 0.94] }}
-      className={cn(
-        "rounded-2xl border p-4 sm:p-5 shadow-sm border-[var(--os-border)] bg-[var(--os-surface)]",
-      )}
-    >
-      <div className="flex items-start justify-between mb-3">
-        <div className={cn(
-          "flex items-center justify-center w-9 h-9 rounded-xl",
-          "bg-[var(--os-hover)]", accent ? "text-[var(--os-brand)]" : "text-[var(--os-text-muted)]",
-        )}>
-          <DollarSign className="w-5 h-5" />
-        </div>
-      </div>
-      <div className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--os-text)]">
-        {formatMAD(value)}
-        <span className="text-[12px] sm:text-[13px] font-medium text-[#9CA3AF] os-dark:text-[var(--os-text-soft)] ml-1.5">MAD</span>
-      </div>
-      <div className="text-[12px] sm:text-[13px] text-[var(--os-text-soft)] mt-1 font-medium">{label}</div>
-    </motion.div>
+    <div className="mt-1 flex gap-1">
+      {items.map(({ href, label, Icon, ext }) => (
+        <a key={label} href={href} onClick={(e) => e.stopPropagation()} aria-label={`${label} ${c.companyName}`} title={label}
+          {...(ext ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          className="grid h-7 w-7 place-items-center rounded-md border border-[var(--os-border)] text-[var(--os-text-muted)] hover:border-[var(--os-border-hover)] hover:text-[var(--os-text)]">
+          <Icon className="h-3.5 w-3.5" />
+        </a>
+      ))}
+    </div>
   );
 }
 
 export default function ClientsPage() {
   const router = useRouter();
-  const [clients, setClients] = useState<Client[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<string>("ALL");
-  const [query, setQuery] = useState("");
+  const [clients, setClients] = useState<Client[] | null>(null);
+  const [q, setQ] = useState("");
+  const [filter, setFilter] = useState<(typeof FILTERS)[number][0]>("ACTIVE");
+  const [error, setError] = useState("");
 
   useEffect(() => {
     fetch("/api/admin/clients")
-      .then((r) => { if (r.status === 401) { router.push("/admin/login"); return null; } return r.json(); })
-      .then((d) => { if (Array.isArray(d)) setClients(d); })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+      .then((r) => { if (r.status === 401) { router.push("/admin/login"); return null; } if (!r.ok) throw new Error(); return r.json(); })
+      .then((d) => { if (d) setClients(d); })
+      .catch(() => { setError("Clients could not be loaded. Reload to try again."); setClients([]); });
   }, [router]);
 
-  const filtered = useMemo(() => {
-    let list = clients;
-    if (filter !== "ALL") list = list.filter((c) => c.status === filter);
-    if (query.trim()) {
-      const q = query.trim().toLowerCase();
-      list = list.filter((c) =>
-        c.companyName.toLowerCase().includes(q) ||
-        c.contactPerson.toLowerCase().includes(q) ||
-        c.email.toLowerCase().includes(q) ||
-        c.industry.toLowerCase().includes(q),
-      );
-    }
-    return list;
-  }, [clients, filter, query]);
-
-  const stats = useMemo(() => {
-    const active = clients.filter((c) => c.status === "ACTIVE").length;
-    const totalValue = clients.reduce((sum, c) => sum + (c.contractValue || 0), 0);
-    const avg = clients.length ? totalValue / clients.length : 0;
-    return { total: clients.length, active, totalValue, avg };
+  const finance = useMemo(() => (clients ?? []).some((c) => c.contractValue !== null && c.contractValue !== undefined), [clients]);
+  const counts = useMemo(() => {
+    const m: Record<string, number> = { ALL: clients?.length ?? 0 };
+    for (const c of clients ?? []) m[c.status] = (m[c.status] ?? 0) + 1;
+    return m;
   }, [clients]);
-
-  if (loading) {
-    return (
-      <div>
-        <PageHeader title="Clients" />
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-          {[...Array(4)].map((_, i) => <div key={i} className="os-skeleton h-24 rounded-xl" />)}
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {[...Array(6)].map((_, i) => <div key={i} className="os-skeleton h-44 rounded-xl" />)}
-        </div>
-      </div>
-    );
-  }
+  const list = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    return (clients ?? []).filter((c) => (filter === "ALL" || c.status === filter) && (!t ||
+      [c.companyName, c.contactPerson, c.email, c.phone, c.industry, c.prospect?.instagram ?? ""].some((v) => v?.toLowerCase().includes(t))));
+  }, [clients, q, filter]);
 
   return (
-    <div>
-      <PageHeader
-        title="Clients"
-        subtitle="Active accounts, contracts and account managers"
-        count={clients.length}
-        actions={
-          <Link
-            href="/admin/clients/new"
-            className="os-btn-primary inline-flex items-center gap-1.5 h-10 px-4 rounded-lg text-[13px] font-semibold"
-          >
-            <Plus className="w-4 h-4" /> New client
-          </Link>
-        }
-      />
-
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
-        <StatCard value={stats.total} label="Total clients" icon={<Building2 className="w-5 h-5" />} index={0} />
-        <StatCard value={stats.active} label="Active" icon={<Users className="w-5 h-5" />} index={1} />
-        <MoneyStat value={stats.totalValue} label="Contract value" accent index={2} />
-        <MoneyStat value={stats.avg} label="Avg deal size" index={3} />
-      </div>
-
-      <div className="flex items-center gap-3 flex-wrap mb-4">
-        <FilterTabs
-          items={[
-            { value: "ALL", label: "All", count: clients.length },
-            { value: "ACTIVE", label: "Active", count: clients.filter((c) => c.status === "ACTIVE").length },
-            { value: "PAUSED", label: "Paused", count: clients.filter((c) => c.status === "PAUSED").length },
-            { value: "ARCHIVED", label: "Archived", count: clients.filter((c) => c.status === "ARCHIVED").length },
-          ]}
-          active={filter}
-          onChange={setFilter}
-        />
-        <div className="relative w-full sm:w-auto sm:ml-auto">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9CA3AF] os-dark:text-[var(--os-text-soft)]" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search clients..."
-            className="h-10 pl-9 pr-3 w-full sm:w-72 bg-[var(--os-surface)] border border-[var(--os-border)] rounded-lg text-[13px] text-[#111827] os-dark:text-[var(--os-text)] placeholder:text-[#9CA3AF] os-dark:placeholder:text-[var(--os-text-soft)] focus:outline-none focus:border-[#0077B3] focus:ring-2 focus:ring-[#0077B3]/15"
-          />
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex-[0_1_300px]">
+          <label htmlFor="cq" className="sr-only">Search clients</label>
+          <input id="cq" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search clients…"
+            className="h-9 w-full rounded-lg border border-[var(--os-control-border)] bg-[var(--os-control-bg)] px-3 text-[14px] text-[var(--os-text)]" />
         </div>
-      </div>
-
-      {filtered.length === 0 ? (
-        <EmptyState
-          icon={<Building2 className="w-7 h-7" />}
-          title={clients.length === 0 ? "No clients yet" : "No clients match this filter"}
-          description={clients.length === 0
-            ? "Convert a prospect or create one manually to get started."
-            : "Try a different filter or clear the search."}
-          action={
-            clients.length === 0 ? (
-              <Link
-                href="/admin/clients/new"
-                className="os-btn-primary inline-flex items-center gap-1.5 h-10 px-4 rounded-lg text-[13px] font-semibold"
-              >
-                <Plus className="w-4 h-4" /> New client
-              </Link>
-            ) : undefined
-          }
-        />
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filtered.map((c, i) => (
-            <motion.div
-              key={c.id}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25, delay: i * 0.03 }}
-            >
-              <Link
-                href={`/admin/clients/${c.id}`}
-                className="block bg-[var(--os-surface)] border border-[var(--os-border)] rounded-xl p-5 hover:border-[var(--os-border-hover)] hover:shadow-md hover:shadow-slate-900/[0.04] transition-all"
-              >
-                <div className="flex items-start justify-between gap-3 mb-3">
-                  <div className="min-w-0">
-                    <h3 className="text-[15px] font-semibold text-[#111827] os-dark:text-[var(--os-text)] truncate">{c.companyName}</h3>
-                    <p className="text-[12px] text-[#6B7280] os-dark:text-[var(--os-text)] truncate">{c.industry || "—"}</p>
-                  </div>
-                  <span className={cn(
-                    "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[10px] font-semibold shrink-0",
-                    STATUS_COLORS[c.status] ?? STATUS_COLORS.ACTIVE,
-                  )}>
-                    <span className={cn("w-1.5 h-1.5 rounded-full", STATUS_DOTS[c.status] ?? STATUS_DOTS.ACTIVE)} />
-                    {c.status.charAt(0) + c.status.slice(1).toLowerCase()}
-                  </span>
-                </div>
-
-                <div className="space-y-1.5 mb-3">
-                  {c.contactPerson && (
-                    <p className="text-[13px] text-[#374151] os-dark:text-[var(--os-text)] truncate">{c.contactPerson}</p>
-                  )}
-                  {c.email && (
-                    <p className="text-[12px] text-[#6B7280] os-dark:text-[var(--os-text)] flex items-center gap-1.5 truncate">
-                      <Mail className="w-3 h-3 shrink-0" /> {c.email}
-                    </p>
-                  )}
-                  {c.phone && (
-                    <p className="text-[12px] text-[#6B7280] os-dark:text-[var(--os-text)] flex items-center gap-1.5">
-                      <Phone className="w-3 h-3 shrink-0" /> {c.phone}
-                    </p>
-                  )}
-                  {c.website && (
-                    <p className="text-[12px] text-[#6B7280] os-dark:text-[var(--os-text)] flex items-center gap-1.5 truncate">
-                      <Globe className="w-3 h-3 shrink-0" /> {c.website.replace(/^https?:\/\//, "")}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex items-center justify-between pt-3 border-t border-[#F3F4F6] os-dark:border-[var(--os-border)]">
-                  <div className="flex items-center gap-3">
-                    <span className="inline-flex items-center gap-1 text-[11px] text-[#6B7280] os-dark:text-[var(--os-text)]">
-                      <Briefcase className="w-3 h-3" /> {c._count.projects}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] text-[#6B7280] os-dark:text-[var(--os-text)]">
-                      <FileText className="w-3 h-3" /> {c._count.proposals}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] text-[#6B7280] os-dark:text-[var(--os-text)]">
-                      <StickyNote className="w-3 h-3" /> {c._count.notes}
-                    </span>
-                  </div>
-                  <p className="text-[13px] font-semibold text-[#111827] os-dark:text-[var(--os-text)]">
-                    {formatMAD(c.contractValue)} <span className="text-[10px] font-normal text-[#9CA3AF] os-dark:text-[var(--os-text-soft)]">MAD</span>
-                  </p>
-                </div>
-
-                {c.accountManager && (
-                  <div className="flex items-center gap-2 pt-3 mt-2 border-t border-[#F3F4F6] os-dark:border-[var(--os-border)]">
-                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[var(--os-hover)] border border-[var(--os-border)] text-[var(--os-text)] text-[10px] font-bold">
-                      {c.accountManager.avatarInitials}
-                    </span>
-                    <span className="text-[11px] text-[#6B7280] os-dark:text-[var(--os-text)]">
-                      Managed by {c.accountManager.fullName}
-                    </span>
-                  </div>
-                )}
-              </Link>
-            </motion.div>
+        <div role="tablist" aria-label="Client status" className="flex gap-1">
+          {FILTERS.map(([k, l]) => (
+            <button key={k} role="tab" aria-selected={filter === k} onClick={() => setFilter(k)}
+              className={cn("h-8 rounded-md px-2.5 text-[13px]", filter === k ? "bg-[var(--os-hover)] font-semibold text-[var(--os-text)]" : "text-[var(--os-text-muted)] hover:text-[var(--os-text)]")}>
+              {l} <span className="tabular-nums text-[var(--os-text-faint)]">{counts[k] ?? 0}</span>
+            </button>
           ))}
         </div>
-      )}
+        <Link href="/admin/clients/new" className="ml-auto flex h-9 items-center gap-1.5 rounded-lg bg-[var(--os-accent)] px-3 text-[13px] font-semibold text-white">
+          <Plus className="h-4 w-4" /> New client
+        </Link>
+      </div>
+
+      {error && <p role="alert" className="text-[13px] text-[var(--os-danger-fg)]">{error}</p>}
+
+      <div className="overflow-x-auto rounded-xl border border-[var(--os-border)] bg-[var(--os-surface)]">
+        {clients === null ? (
+          <div className="grid place-items-center py-16"><Loader2 className="h-5 w-5 animate-spin text-[var(--os-text-faint)]" /></div>
+        ) : list.length === 0 ? (
+          <div className="px-4 py-14 text-center text-[13.5px] text-[var(--os-text-muted)]">
+            {clients.length === 0 ? <>No clients yet. Convert a won lead from Sales, or <Link href="/admin/clients/new" className="font-medium text-[var(--os-accent-ink)] underline">add one</Link>.</> : "No client matches."}
+          </div>
+        ) : (
+          <table className="w-full min-w-[760px] text-left text-[13.5px]">
+            <thead>
+              <tr className="border-b border-[var(--os-border)] text-[12px] font-semibold text-[var(--os-text-muted)]">
+                <th className="px-4 py-2.5">Client</th><th className="px-4 py-2.5">Contact</th><th className="px-4 py-2.5">Status</th>
+                <th className="px-4 py-2.5">Open projects</th>
+                {finance && <th className="px-4 py-2.5 text-right">Contract value</th>}
+                <th className="px-4 py-2.5">Manager</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((c) => {
+                const st = STATUS[c.status] ?? STATUS.ARCHIVED;
+                return (
+                  <tr key={c.id} onClick={() => router.push(`/admin/clients/${c.id}`)} className="cursor-pointer border-b border-[var(--os-border)] last:border-0 hover:bg-[var(--os-hover)]">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2.5">
+                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--os-hover)] text-[12px] font-semibold text-[var(--os-text)]">{initials(c.companyName)}</span>
+                        <div className="min-w-0">
+                          <Link href={`/admin/clients/${c.id}`} onClick={(e) => e.stopPropagation()} className="font-semibold text-[var(--os-text)]">{c.companyName}</Link>
+                          <div className="text-[12.5px] text-[var(--os-text-muted)]">{c.industry ? `${c.industry} · ` : ""}client since {since(c.createdAt)}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-[var(--os-text)]">{c.contactPerson || <span className="text-[var(--os-text-faint)]">—</span>}<QuickContact c={c} /></td>
+                    <td className="px-4 py-3"><span className={cn("rounded-full px-2 py-0.5 text-[12px] font-medium", st.cls)}>{st.label}</span></td>
+                    <td className="px-4 py-3 text-[var(--os-text)]">{c.projects?.length ? c.projects.map((p) => p.name).join(", ") : <span className="text-[var(--os-text-faint)]">—</span>}</td>
+                    {finance && <td className="px-4 py-3 text-right tabular-nums text-[var(--os-text)]">{c.contractValue ? mad(c.contractValue) : "—"}</td>}
+                    <td className="px-4 py-3">{c.accountManager ? <span title={c.accountManager.fullName} className="grid h-6 w-6 place-items-center rounded-full bg-[var(--os-accent-soft)] text-[10.5px] font-semibold text-[var(--os-accent-ink)]">{c.accountManager.avatarInitials}</span> : <span className="text-[var(--os-text-faint)]">—</span>}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </div>
     </div>
   );
 }

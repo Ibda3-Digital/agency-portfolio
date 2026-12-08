@@ -6,6 +6,8 @@ import { CheckCircle2, ExternalLink, Undo2, X } from "lucide-react";
 import { Field, FormButton, FormError, Input, Select, Textarea } from "@/components/admin/form";
 import {
   CAPTION_MAX,
+  CONTENT_CHANNELS,
+  CONTENT_CHANNEL_LABELS,
   CONTENT_FORMATS,
   CONTENT_FORMAT_LABELS,
   CONTENT_METRICS,
@@ -35,6 +37,7 @@ const fromLocalInput = (v: string): string | null => (v ? new Date(v).toISOStrin
 type FormState = {
   title: string;
   format: string;
+  channel: string;
   status: string;
   plannedAt: string;
   pillar: string;
@@ -51,6 +54,7 @@ function initialState(post: ContentPostDTO | null, defaultDate: string | null): 
   return {
     title: post?.title ?? "",
     format: post?.format ?? "REEL",
+    channel: post?.channel ?? "INSTAGRAM",
     status: post?.status ?? "IDEA",
     plannedAt: post ? toLocalInput(post.plannedAt) : defaultDate ? `${defaultDate}T18:00` : "",
     pillar: post?.pillar ?? "",
@@ -137,6 +141,7 @@ export function ContentPostForm({ post, defaultDate = null, onClose, onSaved }: 
     const body: Record<string, unknown> = {
       title: form.title,
       format: form.format,
+      channel: form.channel,
       plannedAt: fromLocalInput(form.plannedAt),
       pillar: form.pillar,
       hook: form.hook,
@@ -181,7 +186,12 @@ export function ContentPostForm({ post, defaultDate = null, onClose, onSaved }: 
               <Input id="cp-title" value={form.title} onChange={set("title")} maxLength={200} placeholder="What is this post about?" />
             </Field>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <Field label="Channel" htmlFor="cp-channel">
+                <Select id="cp-channel" value={form.channel} onChange={set("channel")}>
+                  {CONTENT_CHANNELS.map((c) => <option key={c} value={c}>{CONTENT_CHANNEL_LABELS[c]}</option>)}
+                </Select>
+              </Field>
               <Field label="Format" htmlFor="cp-format">
                 <Select id="cp-format" value={form.format} onChange={set("format")}>
                   {CONTENT_FORMATS.map((f) => <option key={f} value={f}>{CONTENT_FORMAT_LABELS[f]}</option>)}
