@@ -654,3 +654,42 @@
 .wrap[dir="rtl"] .hero {
   direction: ltr;
 }
+
+/* Narrow phones (mobile only) */
+@media (max-width: 760px) {
+  .lead { font-size: 16px; }
+  .cardText { font-size: 15px; }
+  .cardChevron { width: 40px; height: 40px; }
+  .whyList { font-size: 16px; }
+}
+@media (max-width: 480px) {
+  /* four steps stay visible: 2 × 2 so every label reads on one or two lines */
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 16px;
+  }
+  .stepIcon {
+    width: 92px;
+    height: 92px;
+  }
+  .stepName {
+    font-size: 16px;
+  }
+}
+@media (max-width: 420px) {
+  .card {
+    gap: 12px;
+    padding: 12px 12px 12px 10px;
+  }
+  .cardIcon {
+    width: 68px;
+    height: 68px;
+  }
+  .cardTitle {
+    font-size: 17px;
+  }
+  .cardChevron {
+    width: 34px;
+    height: 34px;
+  }
+}
