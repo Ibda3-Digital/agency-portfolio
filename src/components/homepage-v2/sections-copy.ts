@@ -4,7 +4,7 @@ import type { HV2Locale } from "./copy";
 
 type SecCopy = {
   sol: { eyebrow: string; title: [string, string]; highlight: string; lead: string; more: string; items: [string, string][]; concept: string; demo: string };
-  work: { eyebrow: string; title: [string, string]; highlight: string; lead: string; all: string; delivered: string; bespoke: [string, string]; local: [string, string]; view: string; visit: string };
+  work: { eyebrow: string; title: [string, string]; highlight: string; lead: string; all: string; delivered: string; bespoke: [string, string]; local: [string, string]; view: string; visit: string; concept: string };
   approach: { eyebrow: string; title: [string, string]; highlight: string; lead: string; steps: [string, string][]; ctaTitle: string; ctaHighlight: string; ctaText: string; cta: string };
   diag: { eyebrow: string; title: string; highlight: string; lead: string; points: [string, string][]; or: string };
   finale: { eyebrow: string; title: string; highlight: string; lead: string; checks: string[]; primary: string; secondary: string };
@@ -19,7 +19,7 @@ export const SEC: Record<HV2Locale, SecCopy> = {
       eyebrow: "Nos réalisations", title: ["Des projets concrets,", "des résultats"], highlight: "réels.",
       lead: "Sites web, applications et solutions sur mesure pour des entreprises qui avancent.",
       all: "Voir tous nos projets", delivered: "Projets en ligne", bespoke: ["Sur mesure", "Chaque projet est unique"], local: ["Marrakech", "Une équipe proche de vous"],
-      view: "Voir le projet", visit: "Visiter le site",
+      view: "Voir le projet", visit: "Visiter le site", concept: "Projet concept",
     },
     approach: {
       eyebrow: "Notre approche", title: ["Une méthode simple", "et efficace pour concrétiser"], highlight: "votre projet.",
@@ -42,7 +42,7 @@ export const SEC: Record<HV2Locale, SecCopy> = {
       eyebrow: "Our work", title: ["Real projects,", "real"], highlight: "results.",
       lead: "Websites, apps and tailored solutions for companies that move forward.",
       all: "See all projects", delivered: "Projects live", bespoke: ["Tailor-made", "Every project is unique"], local: ["Marrakech", "A team close to you"],
-      view: "View project", visit: "Visit site",
+      view: "View project", visit: "Visit site", concept: "Concept project",
     },
     approach: {
       eyebrow: "Our approach", title: ["A simple, effective", "method to bring"], highlight: "your project to life.",
@@ -65,7 +65,7 @@ export const SEC: Record<HV2Locale, SecCopy> = {
       eyebrow: "أعمالنا", title: ["مشاريع ملموسة،", "ونتائج"], highlight: "حقيقية.",
       lead: "مواقع وتطبيقات وحلول مخصّصة لشركات تتقدّم.",
       all: "شاهد كل مشاريعنا", delivered: "مشاريع منشورة", bespoke: ["حسب الطلب", "كل مشروع فريد"], local: ["مراكش", "فريق قريب منك"],
-      view: "عرض المشروع", visit: "زيارة الموقع",
+      view: "عرض المشروع", visit: "زيارة الموقع", concept: "مشروع مفاهيمي",
     },
     approach: {
       eyebrow: "منهجيتنا", title: ["منهجية بسيطة وفعّالة", "لتحقيق"], highlight: "مشروعك.",

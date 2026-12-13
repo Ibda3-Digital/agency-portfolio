@@ -117,15 +117,13 @@ export default async function HomeSections({ locale }: { locale: HV2Locale }) {
 
       {/* 04 — work */}
       {featured.length > 0 && (
-        <section className={s.sec} id="realisations" aria-labelledby="hv2-work">
-          <Ribbon id="r4" className={s.r4} d="M-60 300 C 120 120, 260 120, 300 330 S 520 560, 760 470 S 1180 360, 1300 520 S 1500 640, 1680 560" />
-          <div className={s.inner}>
-            <ProjectShowcase
-              projects={featured.map((p) => ({ slug: p.slug, title: p.title, sector: p.sector, image: p.image, url: p.url }))}
-              labels={{ eyebrow: c.work.eyebrow, title: c.work.title, highlight: c.work.highlight, lead: c.work.lead, all: c.work.all, view: c.work.view }}
-              rtl={rtl}
-            />
-            <ul className={s.stats} data-rv>
+        <section className={s.workSec} id="realisations" aria-labelledby="hv2-work">
+          <ProjectShowcase
+            projects={featured.map((p) => ({ slug: p.slug, title: p.title, sector: p.sector, image: p.image, concept: !isClientProject(p) }))}
+            labels={{ eyebrow: c.work.eyebrow, title: c.work.title, highlight: c.work.highlight, lead: c.work.lead, all: c.work.all, view: c.work.view, concept: c.work.concept }}
+            rtl={rtl}
+          >
+            <ul className={s.workStats} dir={rtl ? "rtl" : "ltr"} data-rv>
               <li>
                 <Svg size={30}><g><circle cx="16" cy="16" r="12" /><path d="M4 16h24M16 4c3.5 3.5 5 7.5 5 12s-1.5 8.5-5 12c-3.5-3.5-5-7.5-5-12s1.5-8.5 5-12Z" /></g></Svg>
                 <span><b>{projects.length}</b>{c.work.delivered}</span>
@@ -146,7 +144,7 @@ export default async function HomeSections({ locale }: { locale: HV2Locale }) {
                 </Link>
               </li>
             </ul>
-          </div>
+          </ProjectShowcase>
         </section>
       )}
 
