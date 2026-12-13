@@ -5,13 +5,14 @@ import { getHomepageProjects } from "@/lib/dal";
 import { isClientProject } from "@/lib/project-kind";
 import { isRenderableProjectImage } from "@/lib/project-image";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
-import { SERVICE_GROUPS, groupHref } from "@/lib/services-catalog";
+import { serviceHref, type ServiceId } from "@/lib/services-catalog";
 import DiagnosisForm from "@/components/home-v2/DiagnosisForm";
 import { alexandria, tajawal } from "@/components/home-v2/fonts";
 import type { HV2Locale } from "./copy";
 import { SEC } from "./sections-copy";
 import ProjectShowcase from "./ProjectShowcase";
 import Reveal from "./Reveal";
+import SolutionsFx from "./SolutionsFx";
 import s from "./sections.module.css";
 
 const Arrow = () => (
@@ -45,12 +46,13 @@ const Eyebrow = ({ children, dark }: { children: string; dark?: boolean }) => (
   </p>
 );
 
-const ICON: Record<string, React.ReactNode> = {
-  "web-digital": <g><rect x="3" y="4" width="26" height="18" rx="2" /><path d="M12 28h8M16 22v6" /></g>,
-  growth: <g><rect x="5" y="17" width="4.5" height="10" rx="1" /><rect x="13.75" y="11" width="4.5" height="16" rx="1" /><rect x="22.5" y="4" width="4.5" height="23" rx="1" /></g>,
-  support: <g><path d="M16 3 27 7v8c0 7-4.6 11.6-11 14-6.4-2.4-11-7-11-14V7l11-4Z" /><path d="m11 16 3.5 3.5L21 13" /></g>,
-  creative: <g><path d="M16 3c.9 6.6 3.4 9.1 10 10-6.6.9-9.1 3.4-10 10-.9-6.6-3.4-9.1-10-10 6.6-.9 9.1-3.4 10-10Z" /></g>,
-};
+/** Section 03 columns: x = card centre in the 1672-px reference frame; line = connector length (frame px). */
+const SOL_COLS: { id: ServiceId; x: number; line: number; icon: React.ReactNode }[] = [
+  { id: "web", x: 173, line: 30, icon: <g><rect x="3" y="5" width="26" height="17" rx="2" /><path d="M11 27h10M16 22v5" /></g> },
+  { id: "mobile", x: 548, line: 66, icon: <g><rect x="10" y="3" width="12" height="26" rx="2.6" /><path d="M14.5 25h3" /></g> },
+  { id: "ai", x: 921, line: 112, icon: <path d="M16 4c.8 5.8 3.2 8.2 9 9-5.8.8-8.2 3.2-9 9-.8-5.8-3.2-8.2-9-9 5.8-.8 8.2-3.2 9-9Z" /> },
+  { id: "seo", x: 1288, line: 166, icon: <path d="M7 27v-8M13 27V13M19 27v-10M25 27V7" /> },
+];
 const STEP_ICON = [
   <g key="0"><path d="M16 4a8 8 0 0 0-4.6 14.5c.9.7 1.6 1.8 1.6 3V23h6v-1.5c0-1.2.7-2.3 1.6-3A8 8 0 0 0 16 4Z" /><path d="M13 27h6" /></g>,
   <g key="1"><path d="m16 4 12 6.5L16 17 4 10.5 16 4Z" /><path d="m4 16 12 6.5L28 16" /><path d="m4 21.5 12 6.5 12-6.5" /></g>,
@@ -66,65 +68,46 @@ const Svg = ({ children, size = 30 }: { children: React.ReactNode; size?: number
 export default async function HomeSections({ locale }: { locale: HV2Locale }) {
   const c = SEC[locale] ?? SEC.fr;
   const rtl = locale === "ar";
-  const sv = await getTranslations({ locale, namespace: "Services" });
   const wa = await getTranslations({ locale, namespace: "WhatsApp" });
   const waUrl = buildWhatsAppUrl(wa("prefill_general"));
-  const groups = SERVICE_GROUPS.map((g) => ({ id: g.id, href: groupHref(g.id), title: sv(`group_${g.msg}_title`), desc: sv(`group_${g.msg}_desc`) }));
 
   const projects = (await getHomepageProjects(locale)).filter((p) => isRenderableProjectImage(p.image));
   const featured = [...projects.filter(isClientProject), ...projects.filter((p) => !isClientProject(p))].slice(0, 4);
-  const heroShot = featured[0]?.image;
 
   return (
     <div className={`${s.wrap} ${alexandria.variable} ${tajawal.variable}`} dir={rtl ? "rtl" : "ltr"} lang={locale}>
       <Reveal />
 
-      {/* 03 — solutions */}
-      <section className={s.sec} id="solutions" aria-labelledby="hv2-sol">
-        <Ribbon id="r3" className={s.r3} d="M-40 470 C 220 330, 330 560, 560 430 S 900 300, 1060 420 S 1350 120, 1660 60" />
-        <div className={s.inner}>
-          <div className={s.headRow}>
-            <div data-rv>
-              <Eyebrow>{c.sol.eyebrow}</Eyebrow>
-              <h2 id="hv2-sol" className={s.h2}>
-                {c.sol.title[0]} <br />
-                {c.sol.title[1]} <span className={s.blue}>{c.sol.highlight}</span>
-              </h2>
-            </div>
-            <p className={s.leadSide} data-rv>{c.sol.lead}</p>
+      {/* 03 — solutions: approved pre-rendered artwork (Blender) + real HTML copy and links */}
+      <section className={s.sol} id="solutions" aria-labelledby="hv2-sol">
+        <SolutionsFx />
+        <header className={s.solHead}>
+          <div data-rv>
+            <Eyebrow>{c.sol.eyebrow}</Eyebrow>
+            <h2 id="hv2-sol" className={s.solH2}>
+              {c.sol.title[0]} <br />
+              {c.sol.title[1]} <br className={rtl ? s.solBrRtl : undefined} />
+              <span className={s.blue}>{c.sol.highlight}</span>
+            </h2>
           </div>
-          <div className={s.cards}>
-            {groups.map((g, i) => (
-              <Link key={g.id} href={g.href} className={s.card} data-rv style={{ transitionDelay: `${i * 90}ms` }}>
-                <div className={`${s.glass} ${s[`tilt${i}`]}`}>
-                  {g.id === "web-digital" && (
-                    <div className={s.mockBrowser}>
-                      <i /><i /><i />
-                      {/* eslint-disable-next-line @next/next/no-img-element -- published project screenshot */}
-                      {heroShot ? <img src={heroShot} alt="" loading="lazy" /> : <span className={s.mockFill} />}
-                    </div>
-                  )}
-                  {g.id === "growth" && (
-                    <div className={s.mockChart}>
-                      {[30, 44, 38, 58, 72, 88].map((h, k) => <span key={k} style={{ height: `${h}%` }} />)}
-                      <svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 34 L20 28 L40 30 L60 18 L80 14 L100 4" /></svg>
-                    </div>
-                  )}
-                  {g.id === "support" && (
-                    <div className={s.mockList}>
-                      {[0, 1, 2].map((k) => <span key={k}><b /><i /></span>)}
-                    </div>
-                  )}
-                  {g.id === "creative" && (
-                    <div className={s.mockSwatch}>
-                      <span /><span /><span /><span />
-                    </div>
-                  )}
-                </div>
-                <span className={s.connector} aria-hidden />
-                <span className={s.cardIcon}><Svg size={28}>{ICON[g.id]}</Svg></span>
-                <h3 className={s.h3}>{g.title}</h3>
-                <p className={s.p}>{g.desc}</p>
+          <p className={s.solLead} data-rv>{c.sol.lead}</p>
+        </header>
+        <div className={s.solScroll}>
+          <div className={s.solStage} dir="ltr">
+            <div className={s.solArt} data-sol-art aria-hidden>
+              <picture>
+                <source type="image/avif" srcSet="/homepage-v2/art/sol-1240.avif 1240w, /homepage-v2/art/sol-2072.avif 2072w" sizes="124vw" />
+                <img src="/homepage-v2/art/sol-2072.webp" srcSet="/homepage-v2/art/sol-1240.webp 1240w, /homepage-v2/art/sol-2072.webp 2072w" sizes="124vw" alt="" loading="lazy" decoding="async" draggable={false} />
+              </picture>
+            </div>
+            <span className={`${s.solTag} ${s.solTagConcept}`} dir="auto" data-rv>{c.sol.concept}</span>
+            <span className={`${s.solTag} ${s.solTagDemo}`} dir="auto" data-rv>{c.sol.demo}</span>
+            {SOL_COLS.map((col, i) => (
+              <Link key={col.id} href={serviceHref(col.id)} className={s.solCol} style={{ left: `${((rtl ? col.x - 40 : col.x) / 1672) * 100}%`, "--line": col.line + (rtl ? 22 : 0) } as unknown as React.CSSProperties} dir={rtl ? "rtl" : "ltr"} data-rv>
+                <span className={s.solLine} aria-hidden />
+                <span className={s.solIcon}><Svg size={26}>{col.icon}</Svg></span>
+                <h3 className={s.solH3}>{c.sol.items[i][0]}</h3>
+                <p className={s.solP}>{c.sol.items[i][1]}</p>
                 <span className={s.more}>{c.sol.more} <Arrow /></span>
               </Link>
             ))}

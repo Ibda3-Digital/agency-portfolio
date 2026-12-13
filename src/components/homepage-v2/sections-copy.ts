@@ -3,7 +3,7 @@
 import type { HV2Locale } from "./copy";
 
 type SecCopy = {
-  sol: { eyebrow: string; title: [string, string]; highlight: string; lead: string; more: string };
+  sol: { eyebrow: string; title: [string, string]; highlight: string; lead: string; more: string; items: [string, string][]; concept: string; demo: string };
   work: { eyebrow: string; title: [string, string]; highlight: string; lead: string; all: string; delivered: string; bespoke: [string, string]; local: [string, string]; view: string; visit: string };
   approach: { eyebrow: string; title: [string, string]; highlight: string; lead: string; steps: [string, string][]; ctaTitle: string; ctaHighlight: string; ctaText: string; cta: string };
   diag: { eyebrow: string; title: string; highlight: string; lead: string; points: [string, string][]; or: string };
@@ -12,7 +12,9 @@ type SecCopy = {
 
 export const SEC: Record<HV2Locale, SecCopy> = {
   fr: {
-    sol: { eyebrow: "Nos solutions", title: ["Un écosystème digital", "complet pour développer"], highlight: "votre activité.", lead: "Des solutions qui travaillent ensemble pour attirer, convertir et fidéliser vos clients.", more: "Découvrir" },
+    sol: { eyebrow: "Nos solutions", title: ["Un écosystème digital", "complet pour développer"], highlight: "votre activité.", lead: "Des solutions qui travaillent ensemble pour attirer, convertir et fidéliser vos clients.", more: "Découvrir",
+      items: [["Sites & Expériences Web", "Des sites modernes qui attirent et convertissent."], ["Applications & Plateformes", "Des applications sur mesure pour vos besoins métier."], ["IA & Automatisation", "Des outils intelligents qui vous font gagner du temps."], ["Data & Performance", "Business Intelligence, tableaux de bord et analyses de données."]],
+      concept: "Projet concept · Hammam Nour", demo: "Chiffres de démonstration" },
     work: {
       eyebrow: "Nos réalisations", title: ["Des projets concrets,", "des résultats"], highlight: "réels.",
       lead: "Sites web, applications et solutions sur mesure pour des entreprises qui avancent.",
@@ -33,7 +35,9 @@ export const SEC: Record<HV2Locale, SecCopy> = {
     finale: { eyebrow: "Ibda3 Digital", title: "Construisons ensemble votre prochaine", highlight: "réussite.", lead: "Un partenaire digital pour créer, automatiser et faire grandir votre activité durablement.", checks: ["Stratégie", "Conception", "Développement", "Accompagnement"], primary: "Démarrer un projet", secondary: "Voir notre approche" },
   },
   en: {
-    sol: { eyebrow: "Our solutions", title: ["A complete digital", "ecosystem to grow"], highlight: "your business.", lead: "Solutions that work together to attract, convert and retain your customers.", more: "Discover" },
+    sol: { eyebrow: "Our solutions", title: ["A complete digital", "ecosystem to grow"], highlight: "your business.", lead: "Solutions that work together to attract, convert and retain your customers.", more: "Discover",
+      items: [["Websites & Web Experiences", "Modern websites that attract and convert."], ["Apps & Platforms", "Custom applications for your business needs."], ["AI & Automation", "Smart tools that save you time."], ["Data & Performance", "Business Intelligence, dashboards and data analytics."]],
+      concept: "Concept project · Hammam Nour", demo: "Demo figures" },
     work: {
       eyebrow: "Our work", title: ["Real projects,", "real"], highlight: "results.",
       lead: "Websites, apps and tailored solutions for companies that move forward.",
@@ -54,7 +58,9 @@ export const SEC: Record<HV2Locale, SecCopy> = {
     finale: { eyebrow: "Ibda3 Digital", title: "Let’s build your next", highlight: "success together.", lead: "A digital partner to create, automate and grow your business for the long term.", checks: ["Strategy", "Design", "Development", "Support"], primary: "Start a project", secondary: "See our approach" },
   },
   ar: {
-    sol: { eyebrow: "حلولنا", title: ["منظومة رقمية متكاملة", "لتطوير"], highlight: "نشاطك.", lead: "حلول تعمل معًا لجذب عملائك وتحويلهم والحفاظ عليهم.", more: "اكتشف" },
+    sol: { eyebrow: "حلولنا", title: ["منظومة رقمية متكاملة", "لتطوير"], highlight: "نشاطك.", lead: "حلول تعمل معًا لجذب عملائك وتحويلهم والحفاظ عليهم.", more: "اكتشف",
+      items: [["المواقع والتجارب الرقمية", "مواقع حديثة تجذب عملاءك وتحوّلهم."], ["التطبيقات والمنصات", "تطبيقات مخصّصة لاحتياجات عملك."], ["الذكاء الاصطناعي والأتمتة", "أدوات ذكية توفّر وقتك."], ["البيانات والأداء", "ذكاء الأعمال، لوحات المتابعة وتحليل البيانات."]],
+      concept: "مشروع مفاهيمي · Hammam Nour", demo: "أرقام توضيحية" },
     work: {
       eyebrow: "أعمالنا", title: ["مشاريع ملموسة،", "ونتائج"], highlight: "حقيقية.",
       lead: "مواقع وتطبيقات وحلول مخصّصة لشركات تتقدّم.",
