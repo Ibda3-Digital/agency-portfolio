@@ -9,7 +9,8 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Lightformer } from "@react-three/drei";
+import { Environment, Lightformer, MeshReflectorMaterial, MeshTransmissionMaterial } from "@react-three/drei";
+import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import * as THREE from "three";
 import shapesJson from "./logo-shapes.json";
 
@@ -32,12 +33,14 @@ type RibbonDef = {
   wave: number;
   kind: "main" | "accent" | "pale";
   draw: [number, number]; // intro window in which the ribbon draws itself
+  followHero?: boolean; // moves with the HTML hero zoom (keeps clear of the headline)
 };
 type Layout = {
   refW: number;
   refH: number;
   sculpt: { u: number; v: number; h: number; rotY: number; rotX: number };
   zoom: { s: number; u: number; v: number };
+  heroZoom: { s: number; u: number; v: number };
   ribbons: RibbonDef[];
 };
 
@@ -46,24 +49,26 @@ const DESKTOP: Layout = {
   refH: 941,
   sculpt: { u: 1236, v: 528, h: 610, rotY: 0.2, rotX: 0.06 },
   zoom: { s: 0.773, u: 1122, v: -184 },
+  heroZoom: { s: 0.8, u: 395, v: -180 },
   ribbons: [
     {
       kind: "main",
-      width: 150,
-      wave: 0.22,
+      width: 104,
+      wave: 0.2,
       draw: [0.0, 0.62],
       pts: [
-        [-700, 1500, 380], [-260, 1150, 280], [200, 935, 180], [540, 805, 100], [790, 700, 50],
-        [960, 610, 150], [1120, 530, 170], [1330, 452, -130], [1560, 376, -230], [1820, 300, -280], [2250, 220, -330],
+        [-760, 1090, 240], [-320, 985, 190], [150, 962, 140], [560, 868, 70], [790, 770, -40],
+        [930, 690, -200], [1080, 610, -250], [1300, 515, -255], [1530, 420, -255], [1780, 330, -270], [2200, 225, -310],
       ],
       twist: [[0, 0.3], [0.2, 0.2], [0.34, 1.25], [0.44, 2.45], [0.56, 3.0], [0.76, 3.25], [1, 3.55]],
     },
     {
       kind: "accent",
-      width: 112,
+      width: 92,
       wave: 0.18,
       draw: [0.18, 0.6],
-      pts: [[-300, -80, -60], [30, 60, 0], [125, 150, 30], [70, 255, 20], [-120, 345, -20], [-360, 430, -60]],
+      followHero: true,
+      pts: [[-320, -90, -60], [-10, 50, 0], [88, 140, 30], [44, 248, 20], [-140, 340, -20], [-380, 425, -60]],
       twist: [[0, 0.9], [0.35, 0.45], [0.55, 0.25], [0.8, 0.7], [1, 1.0]],
     },
     {
@@ -82,23 +87,25 @@ const MOBILE: Layout = {
   refH: 844,
   sculpt: { u: 232, v: 640, h: 262, rotY: 0.2, rotX: 0.06 },
   zoom: { s: 0.8, u: 200, v: -120 },
+  heroZoom: { s: 0.82, u: 195, v: -120 },
   ribbons: [
     {
       kind: "main",
-      width: 68,
-      wave: 0.22,
+      width: 50,
+      wave: 0.2,
       draw: [0.0, 0.62],
       pts: [
-        [-260, 1010, 110], [-60, 892, 80], [80, 806, 45], [158, 744, 30], [204, 704, 85],
-        [252, 668, 92], [300, 632, -60], [362, 590, -105], [462, 540, -140], [620, 476, -170],
+        [-320, 820, 120], [-90, 762, 80], [40, 728, -40], [120, 700, -130], [230, 648, -160],
+        [330, 598, -165], [440, 540, -175], [610, 468, -200],
       ],
       twist: [[0, 0.3], [0.22, 0.2], [0.36, 1.25], [0.46, 2.45], [0.58, 3.0], [0.78, 3.25], [1, 3.55]],
     },
     {
       kind: "accent",
-      width: 46,
+      width: 40,
       wave: 0.18,
       draw: [0.18, 0.6],
+      followHero: true,
       pts: [[470, 110, -40], [384, 160, 0], [362, 206, 10], [386, 252, 5], [480, 296, -20]],
       twist: [[0, 0.9], [0.4, 0.4], [0.7, 0.5], [1, 1.0]],
     },
@@ -141,8 +148,8 @@ function keyed(keys: [number, number][], t: number) {
 
 /* ------------------------------------------------------------------ ribbon */
 
-const SEG = 260; // samples along the ribbon
-const COLS = 5; // vertices across (slightly curled cross-section)
+const SEG = 340; // samples along the ribbon
+const COLS = 7; // vertices across (slightly curled cross-section)
 
 function Ribbon({ def, state, mirror }: { def: RibbonDef; state: React.RefObject<MotionState>; mirror: boolean }) {
   const ref = useRef<THREE.Mesh>(null);
@@ -244,19 +251,30 @@ function Ribbon({ def, state, mirror }: { def: RibbonDef; state: React.RefObject
         color: new THREE.Color("#cddcff"), envMapIntensity: 0.5, specularIntensity: 0.1, roughness: 0.3,
         side: THREE.DoubleSide, toneMapped: false,
       });
-    return new THREE.MeshPhysicalMaterial({
+    const m = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color("#0066FF"),
-      roughness: 0.34,
+      roughness: 0.3,
       metalness: 0,
-      specularIntensity: 0.05,
-      clearcoat: 0.12,
-      clearcoatRoughness: 0.04,
-      emissive: new THREE.Color("#0045ff"),
-      emissiveIntensity: 0.12,
+      specularIntensity: 0.06,
+      clearcoat: 0.28,
+      clearcoatRoughness: 0.03,
+      emissive: new THREE.Color("#0050ff"),
+      emissiveIntensity: 0.08,
       side: THREE.DoubleSide,
-      envMapIntensity: 0.9,
+      envMapIntensity: 1.0,
       toneMapped: false,
     });
+    m.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace(
+        "#include emissivemap_fragment",
+        `#include emissivemap_fragment
+        float facing = pow(clamp(abs(normal.z), 0.0, 1.0), 0.7);
+        float fold = mix(0.22, 1.0, facing) * (gl_FrontFacing ? 1.0 : 0.62);
+        diffuseColor.rgb *= fold;
+        totalEmissiveRadiance *= fold;`,
+      );
+    };
+    return m;
   }, [def.kind]);
 
   return <mesh ref={ref} geometry={geometry} material={material} castShadow={false} frustumCulled={false} />;
@@ -276,13 +294,13 @@ function useLogoPieces(): Piece[] {
       const geo = new THREE.ExtrudeGeometry(shape, {
         depth,
         bevelEnabled: true,
-        bevelThickness: 0.05,
-        bevelSize: 0.03,
-        bevelSegments: 6,
+        bevelThickness: 0.045,
+        bevelSize: 0.028,
+        bevelSegments: 10,
         curveSegments: 4,
       });
       geo.translate(0, 0, -depth / 2);
-      geo.computeVertexNormals();
+      const smooth = toCreasedNormals(geo, Math.PI / 4.5) as THREE.ExtrudeGeometry;
       const ys = d.outer.map((p) => p[1]);
       const top = Math.max(...ys);
       const isDot = d.color === "blue" && top > 0.45;
@@ -290,7 +308,7 @@ function useLogoPieces(): Piece[] {
       const xs = d.outer.map((p) => p[0]);
       const isStem = d.color === "white" && Math.min(...xs) < -0.4;
       return {
-        geo,
+        geo: smooth,
         mat: isDot ? "blue" : isChevron ? "chevron" : "clear",
         delay: isDot ? 0.5 : isChevron ? 0.34 : isStem ? 0.16 : 0.24,
         drop: isDot,
@@ -306,18 +324,16 @@ function Sculpture({ layout, state, mirror }: { layout: Layout; state: React.Ref
   const mats = useMemo(
     () => ({
       clear: new THREE.MeshPhysicalMaterial({
-        color: "#eef3ff",
+        color: "#ffffff",
         transmission: 1,
-        thickness: 0.09,
-        roughness: 0.03,
-        ior: 1.45,
-        dispersion: 0.6,
-        attenuationColor: new THREE.Color("#e9f0ff"),
-        attenuationDistance: 6,
-        clearcoat: 0.8,
-        clearcoatRoughness: 0.05,
+        thickness: 0.14,
+        roughness: 0,
+        ior: 1.5,
+        dispersion: 0.12,
+        clearcoat: 1,
+        clearcoatRoughness: 0,
         specularIntensity: 1,
-        envMapIntensity: 1.35,
+        envMapIntensity: 1.7,
       }),
       blue: new THREE.MeshPhysicalMaterial({
         color: "#0066FF",
@@ -391,8 +407,29 @@ function Sculpture({ layout, state, mirror }: { layout: Layout; state: React.Ref
             pieceRefs.current[i] = el;
           }}
           geometry={pc.geo}
-          material={mats[pc.mat]}
-        />
+          material={pc.mat === "clear" ? undefined : mats[pc.mat]}
+        >
+          {/* Clear glass renders its own transmission buffer, so it stays correct next to the reflective floor. */}
+          {pc.mat === "clear" && (
+            <MeshTransmissionMaterial
+              transmission={1}
+              thickness={0.16}
+              roughness={0}
+              ior={1.5}
+              chromaticAberration={0.035}
+              anisotropicBlur={0.05}
+              distortion={0}
+              backside
+              backsideThickness={0.08}
+              resolution={768}
+              samples={6}
+              color="#ffffff"
+              clearcoat={1}
+              clearcoatRoughness={0}
+              envMapIntensity={1.4}
+            />
+          )}
+        </mesh>
       ))}
     </group>
   );
@@ -424,11 +461,52 @@ function SoftShadow({ x, y, size }: { x: number; y: number; size: number }) {
   );
 }
 
+/* ------------------------------------------------------------ studio floor */
+
+function Floor({ x, y, size, bg }: { x: number; y: number; size: number; bg: string }) {
+  const alpha = useMemo(() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 256;
+    const g = c.getContext("2d")!;
+    const r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    r.addColorStop(0, "#fff");
+    r.addColorStop(0.45, "#888");
+    r.addColorStop(1, "#000");
+    g.fillStyle = r;
+    g.fillRect(0, 0, 256, 256);
+    return new THREE.CanvasTexture(c);
+  }, []);
+  return (
+    <mesh position={[x, y - 1, 0]} rotation-x={-Math.PI / 2} scale={[size * 2.4, size * 1.3, 1]} renderOrder={-2}>
+      <planeGeometry />
+      <MeshReflectorMaterial
+        color={bg}
+        resolution={512}
+        blur={[420, 120]}
+        mixBlur={1}
+        mixStrength={0.55}
+        mixContrast={1}
+        depthScale={0.6}
+        minDepthThreshold={0.5}
+        maxDepthThreshold={1.2}
+        roughness={1}
+        metalness={0}
+        envMapIntensity={0}
+        alphaMap={alpha}
+        transparent
+        depthWrite={false}
+        toneMapped={false}
+      />
+    </mesh>
+  );
+}
+
 /* ------------------------------------------------------------------- stage */
 
-function Stage({ state }: { state: React.RefObject<MotionState> }) {
+function Stage({ state, bg }: { state: React.RefObject<MotionState>; bg: string }) {
   const outer = useRef<THREE.Group>(null);
   const zoomer = useRef<THREE.Group>(null);
+  const heroZ = useRef<THREE.Group>(null);
   const { size, invalidate } = useThree();
   const mobile = state.current?.mobile ?? false;
   const mirror = state.current?.rtl ?? false;
@@ -451,6 +529,12 @@ function Stage({ state }: { state: React.RefObject<MotionState> }) {
     const zu = mirror ? -layout.zoom.u : layout.zoom.u;
     zoomer.current.scale.setScalar(s);
     zoomer.current.position.set(zu * (1 - s), -layout.zoom.v * (1 - s), 0);
+    if (heroZ.current) {
+      const hs = 1 + (layout.heroZoom.s - 1) * p;
+      const hu = mirror ? -layout.heroZoom.u : layout.heroZoom.u;
+      heroZ.current.scale.setScalar(hs);
+      heroZ.current.position.set(hu * (1 - hs), -layout.heroZoom.v * (1 - hs), 0);
+    }
   });
 
   const floorY = -(layout.sculpt.v + layout.sculpt.h * 0.475);
@@ -458,11 +542,13 @@ function Stage({ state }: { state: React.RefObject<MotionState> }) {
   return (
     <group ref={outer}>
       <group ref={zoomer}>
-        {layout.ribbons.map((r, i) => (
-          <Ribbon key={i} def={r} state={state} mirror={mirror} />
-        ))}
+        {layout.ribbons.map((r, i) => (r.followHero ? null : <Ribbon key={i} def={r} state={state} mirror={mirror} />))}
         <Sculpture layout={layout} state={state} mirror={mirror} />
+        <Floor x={sx} y={floorY} size={layout.sculpt.h} bg={bg} />
         <SoftShadow x={sx} y={floorY} size={layout.sculpt.h} />
+      </group>
+      <group ref={heroZ}>
+        {layout.ribbons.map((r, i) => (r.followHero ? <Ribbon key={i} def={r} state={state} mirror={mirror} /> : null))}
       </group>
     </group>
   );
@@ -482,19 +568,20 @@ export default function Scene({ state, bg }: { state: React.RefObject<MotionStat
       <ambientLight intensity={0.15} />
       <directionalLight position={[4, 8, 6]} intensity={0.6} />
       <Environment resolution={256} frames={1}>
-        <color attach="background" args={["#eef1f8"]} />
+        <color attach="background" args={["#e9ecf3"]} />
         <Lightformer form="rect" intensity={2.4} position={[0, 6, -4]} scale={[14, 4, 1]} />
         <Lightformer form="rect" intensity={3.2} position={[-7, 1.5, 3]} rotation-y={Math.PI / 2} scale={[9, 1.4, 1]} />
         <Lightformer form="rect" intensity={2.2} position={[7, 2, 2]} rotation-y={-Math.PI / 2} scale={[9, 2, 1]} />
         <Lightformer form="rect" intensity={1} position={[0, -6, 0]} rotation-x={-Math.PI / 2} scale={[40, 40, 1]} color="#5a6684" />
-        <Lightformer form="rect" intensity={1.6} position={[0, 1, 9]} scale={[12, 5, 1]} />
+        <Lightformer form="rect" intensity={2.2} position={[-4.5, 3, 8]} rotation-y={0.5} scale={[1.6, 9, 1]} />
+        <Lightformer form="rect" intensity={1.4} position={[5, 2.5, 8]} rotation-y={-0.55} scale={[1, 9, 1]} />
         <Lightformer form="circle" intensity={2} position={[3, 4, 5]} scale={2} />
         {/* dark strips: give the glass crisp edge definition on a white set */}
         <Lightformer form="rect" intensity={1} color="#1b2340" position={[-5, -1, 6]} rotation-y={0.7} scale={[1.2, 12, 1]} />
         <Lightformer form="rect" intensity={1} color="#2a3557" position={[5.5, 0, 5]} rotation-y={-0.8} scale={[0.8, 12, 1]} />
         <Lightformer form="rect" intensity={1} color="#3d4a70" position={[0, -2.5, -6]} scale={[16, 1.2, 1]} />
       </Environment>
-      <Stage state={state} />
+      <Stage state={state} bg={bg} />
     </Canvas>
   );
 }
