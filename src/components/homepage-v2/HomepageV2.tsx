@@ -36,12 +36,12 @@ const L = {
     scroll: { x: 90, y: 823, show: true },
     heroZoom: { s: 0.8, ox: 395, oy: -180 },
     // canvas placement in reference px (LTR / RTL x), pull-back about the reference-02 origin, then lift
-    art: { x: -340, xr: -210, y: -120, w: 2222, h: 1720, zoom: { s: 0.76, ox: 0, oy: 0, dx: 250, dy: -39 }, par: 6 },
+    art: { x: -340, xr: -210, y: -120, w: 2222, h: 1720, zoom: { s: 0.92, ox: 0, oy: 0, dx: 0, dy: -260 }, par: 6 },
     sol: {
       top: 740, sq: { x: 193, y: 16, d: 10 }, eyebrow: { x: 211, y: 11, fs: 14 },
       title: { x: 193, y: 50, fs: 48, lh: 48 },
       items: [881, 1061, 1255, 1449], itemY: 44, icon: 34, itemFs: 19, itemLh: 23,
-      dividers: [968, 1160, 1356], divY: 40, divH: 100, enter: 260,
+      dividers: [968, 1160, 1356], divY: 40, divH: 100, enter: 260, rise: 330,
     },
   },
   mob: {
@@ -62,7 +62,7 @@ const L = {
       top: 622, sq: { x: 24, y: 6, d: 8 }, eyebrow: { x: 38, y: 2, fs: 10.5 },
       title: { x: 24, y: 26, fs: 28, lh: 30 },
       items: [62, 151, 240, 329], itemY: 106, icon: 24, itemFs: 11.5, itemLh: 14,
-      dividers: [106, 195, 284], divY: 104, divH: 70, enter: 220,
+      dividers: [106, 195, 284], divY: 104, divH: 70, enter: 220, rise: 280,
     },
   },
 };
@@ -113,6 +113,8 @@ export default function HomepageV2({ locale, embedded = false }: { locale: HV2Lo
       const mobile = w < 768 || w / h < 0.8;
       const lay = mobile ? L.mob : L.desk;
       rootRef.current!.style.setProperty("--k", `${Math.min(w / lay.rw, h / lay.rh)}px`);
+      // artwork: cover (never letterboxed) on desktop; mobile crop keeps the text grid factor
+      rootRef.current!.style.setProperty("--ka", `${mobile ? Math.min(w / lay.rw, h / lay.rh) : Math.max(w / lay.rw, h / lay.rh)}px`);
       setMode((m) => (m && m.mobile === mobile && m.reduced === mq.matches ? m : { mobile, reduced: mq.matches }));
     };
     measure();
@@ -133,7 +135,7 @@ export default function HomepageV2({ locale, embedded = false }: { locale: HV2Lo
     if (!mode) return;
     gsap.registerPlugin(ScrollTrigger);
     const root = rootRef.current!;
-    const kpx = () => parseFloat(getComputedStyle(root).getPropertyValue("--k")) || 1;
+    const kpx = () => parseFloat(getComputedStyle(root).getPropertyValue("--ka")) || 1;
     const solEnter = () => parseFloat(getComputedStyle(root).getPropertyValue("--k")) * lay.sol.enter;
     const ctxCleanup: (() => void)[] = [];
     const ctx = gsap.context(() => {
@@ -156,9 +158,12 @@ export default function HomepageV2({ locale, embedded = false }: { locale: HV2Lo
         scrollTrigger: { trigger: trackRef.current, scroller: embedded ? undefined : root, start: "top top", end: "bottom bottom", scrub: 0.9 },
       });
       if (hintRef.current) p.to(hintRef.current, { autoAlpha: 0, duration: 0.35 }, 0);
-      p.fromTo(artZoomRef.current, { scale: 1, x: 0, y: 0 }, { scale: lay.art.zoom.s, x: () => (rtl ? -1 : 1) * lay.art.zoom.dx * kpx(), y: () => lay.art.zoom.dy * kpx(), duration: 1, ease: "power2.inOut" }, 0)
-        .fromTo(heroRef.current, { scale: 1 }, { scale: lay.heroZoom.s, duration: 1, ease: "power2.inOut" }, 0)
-        .fromTo(solRef.current, { y: () => solEnter(), autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.85, ease: "power2.out" }, 0.15);
+      // 1) the whole scene (artwork + copy) drifts up and dissolves; 2) only then the solutions rise in on a clean background.
+      // The artwork only ever moves up inside its overscan and fades, so no image edge can appear.
+      p.fromTo(artZoomRef.current, { y: 0, scale: 1, autoAlpha: 1 }, { y: () => -0.32 * stageRef.current!.clientHeight, scale: 1.04, duration: 0.55, ease: "power2.in" }, 0)
+        .to(artZoomRef.current, { autoAlpha: 0, duration: 0.3, ease: "power1.in" }, 0.25)
+        .fromTo(heroRef.current, { y: 0, autoAlpha: 1 }, { y: () => -0.18 * stageRef.current!.clientHeight, autoAlpha: 0, duration: 0.45, ease: "power2.in" }, 0.05)
+        .fromTo(solRef.current, { y: () => solEnter(), autoAlpha: 0 }, { y: () => -lay.sol.rise * parseFloat(getComputedStyle(root).getPropertyValue("--k")), autoAlpha: 1, duration: 0.4, ease: "power3.out" }, 0.6);
 
       // slow idle float
       gsap.to(artParRef.current, { yPercent: 0.45, duration: 3.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
@@ -203,10 +208,11 @@ export default function HomepageV2({ locale, embedded = false }: { locale: HV2Lo
 
   const originX = rtl ? lay.rw - lay.heroZoom.ox : lay.heroZoom.ox;
   // artwork is laid out on the same centred reference grid as the copy, so clearances hold in every locale
-  const fx = (x: number) => `calc(50% + var(--k) * ${x - lay.rw / 2})`;
-  const fy = (y: number) => `calc(50% + var(--k) * ${y - lay.rh / 2})`;
+  const fx = (x: number) => `calc(50% + var(--ka) * ${x - lay.rw / 2})`;
+  const fy = (y: number) => `calc(50% + var(--ka) * ${y - lay.rh / 2})`;
+  const ka = (n: number) => `calc(var(--ka) * ${n})`;
   const artOrigin = `${fx(rtl ? lay.rw - lay.art.zoom.ox : lay.art.zoom.ox)} ${fy(lay.art.zoom.oy)}`;
-  const artBox: CSSProperties = { left: fx(rtl ? lay.art.xr : lay.art.x), top: fy(lay.art.y), width: k(lay.art.w), height: k(lay.art.h) };
+  const artBox: CSSProperties = { left: fx(rtl ? lay.art.xr : lay.art.x), top: fy(lay.art.y), width: ka(lay.art.w), height: ka(lay.art.h) };
   const artSrc = `${ART}-${mode?.mobile ? "mobile-" : ""}${rtl ? "rtl" : "ltr"}`;
   const frameVars = { "--rw": lay.rw, "--rh": lay.rh } as CSSProperties;
 
@@ -269,17 +275,17 @@ export default function HomepageV2({ locale, embedded = false }: { locale: HV2Lo
                       <img className={s.artImg} src={`${artSrc}.webp`} alt="" fetchPriority="high" decoding="async" draggable={false} />
                     </picture>
                   </span>
+                  {/* top-corner ribbon layer, moves with the scene */}
+                  {!mode.mobile && (
+                    <span ref={accentRef} className={s.artSlot} style={{ left: fx(rtl ? 1252 : -340), top: fy(-120), width: ka(760), height: ka(740) }}>
+                      <picture key={`acc-${rtl}`}>
+                        <source type="image/avif" srcSet={`${ART}-accent-${rtl ? "rtl" : "ltr"}.avif`} />
+                        <img className={s.artImg} src={`${ART}-accent-${rtl ? "rtl" : "ltr"}.webp`} alt="" decoding="async" draggable={false} />
+                      </picture>
+                    </span>
+                  )}
                 </div>
               </div>
-              {/* top-corner ribbon: separate layer that stays in place during the pull-back (reference 02) */}
-              {!mode.mobile && (
-                <span ref={accentRef} className={s.artSlot} style={{ left: fx(rtl ? 1252 : -340), top: fy(-120), width: k(760), height: k(740) }}>
-                  <picture key={`acc-${rtl}`}>
-                    <source type="image/avif" srcSet={`${ART}-accent-${rtl ? "rtl" : "ltr"}.avif`} />
-                    <img className={s.artImg} src={`${ART}-accent-${rtl ? "rtl" : "ltr"}.webp`} alt="" decoding="async" draggable={false} />
-                  </picture>
-                </span>
-              )}
             </div>
           )}
           <div className={s.frame} style={frameVars} data-ready={mode ? "1" : "0"}>
