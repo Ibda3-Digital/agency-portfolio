@@ -6,7 +6,7 @@ type SecCopy = {
   sol: { eyebrow: string; title: [string, string]; highlight: string; lead: string; more: string; items: [string, string][]; concept: string; demo: string };
   work: { eyebrow: string; title: [string, string]; highlight: string; lead: string; all: string; delivered: string; bespoke: [string, string]; local: [string, string]; view: string; visit: string; concept: string };
   approach: { eyebrow: string; title: [string, string]; highlight: string; lead: string; steps: [string, string][]; ctaTitle: string; ctaHighlight: string; ctaText: string; cta: string };
-  diag: { eyebrow: string; title: string; highlight: string; lead: string; points: [string, string][]; or: string };
+  diag: { eyebrow: string; title: string; highlight: string; lead: string; points: [string, string][]; or: string; demo: string };
   finale: { eyebrow: string; title: string; highlight: string; lead: string; checks: string[]; primary: string; secondary: string };
 };
 
@@ -30,7 +30,7 @@ export const SEC: Record<HV2Locale, SecCopy> = {
     diag: {
       eyebrow: "Diagnostic digital gratuit", title: "Découvrez le potentiel de votre", highlight: "présence digitale.",
       lead: "Un audit rapide et personnalisé pour identifier les opportunités d’amélioration de votre site, vos réservations et votre expérience client.",
-      points: [["Analyse rapide", "(24–48h)"], ["Recommandations", "concrètes"], ["Plan d’action", "personnalisé"]], or: "ou écrivez-nous sur WhatsApp",
+      points: [["Analyse rapide", "(24–48h)"], ["Recommandations", "concrètes"], ["Plan d’action", "personnalisé"]], or: "ou écrivez-nous sur WhatsApp", demo: "Exemple · données de démonstration",
     },
     finale: { eyebrow: "Ibda3 Digital", title: "Construisons ensemble votre prochaine", highlight: "réussite.", lead: "Un partenaire digital pour créer, automatiser et faire grandir votre activité durablement.", checks: ["Stratégie", "Conception", "Développement", "Accompagnement"], primary: "Démarrer un projet", secondary: "Voir notre approche" },
   },
@@ -53,7 +53,7 @@ export const SEC: Record<HV2Locale, SecCopy> = {
     diag: {
       eyebrow: "Free digital diagnosis", title: "Discover the potential of your", highlight: "digital presence.",
       lead: "A quick, personalised audit to find improvement opportunities for your website, your bookings and your customer experience.",
-      points: [["Fast analysis", "(24–48h)"], ["Concrete", "recommendations"], ["Personalised", "action plan"]], or: "or message us on WhatsApp",
+      points: [["Fast analysis", "(24–48h)"], ["Concrete", "recommendations"], ["Personalised", "action plan"]], or: "or message us on WhatsApp", demo: "Example · demo data",
     },
     finale: { eyebrow: "Ibda3 Digital", title: "Let’s build your next", highlight: "success together.", lead: "A digital partner to create, automate and grow your business for the long term.", checks: ["Strategy", "Design", "Development", "Support"], primary: "Start a project", secondary: "See our approach" },
   },
@@ -76,7 +76,7 @@ export const SEC: Record<HV2Locale, SecCopy> = {
     diag: {
       eyebrow: "تشخيص رقمي مجاني", title: "اكتشف إمكانات", highlight: "حضورك الرقمي.",
       lead: "تدقيق سريع ومخصّص لتحديد فرص تحسين موقعك وحجوزاتك وتجربة عملائك.",
-      points: [["تحليل سريع", "(24–48 ساعة)"], ["توصيات", "عملية"], ["خطة عمل", "مخصّصة"]], or: "أو راسلنا عبر واتساب",
+      points: [["تحليل سريع", "(24–48 ساعة)"], ["توصيات", "عملية"], ["خطة عمل", "مخصّصة"]], or: "أو راسلنا عبر واتساب", demo: "مثال · بيانات توضيحية",
     },
     finale: { eyebrow: "إبداع ديجيتال", title: "لنبنِ معًا", highlight: "نجاحك القادم.", lead: "شريك رقمي للإبداع والأتمتة وتنمية نشاطك على المدى الطويل.", checks: ["الاستراتيجية", "التصميم", "التطوير", "المرافقة"], primary: "ابدأ مشروعك", secondary: "اكتشف منهجيتنا" },
   },

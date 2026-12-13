@@ -21,23 +21,6 @@ const Arrow = () => (
   </svg>
 );
 
-/** Lightweight vector ribbon (two layered strokes) used between the pre-rendered hero and the footer. */
-function Ribbon({ d, id, className }: { d: string; id: string; className?: string }) {
-  return (
-    <svg className={`${s.ribbon} ${className ?? ""}`} viewBox="0 0 1600 600" preserveAspectRatio="none" aria-hidden>
-      <defs>
-        <linearGradient id={`${id}-g`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#0047e6" />
-          <stop offset="0.45" stopColor="#1a66ff" />
-          <stop offset="0.7" stopColor="#0a3fd1" />
-          <stop offset="1" stopColor="#4d8dff" />
-        </linearGradient>
-      </defs>
-      <path d={d} stroke={`url(#${id}-g)`} strokeWidth="58" fill="none" strokeLinecap="round" />
-      <path d={d} stroke="#ffffff" strokeOpacity="0.28" strokeWidth="10" fill="none" strokeLinecap="round" transform="translate(0 -14)" />
-    </svg>
-  );
-}
 
 const Eyebrow = ({ children, dark }: { children: string; dark?: boolean }) => (
   <p className={`${s.eyebrow} ${dark ? s.eyebrowDark : ""}`}>
@@ -53,12 +36,8 @@ const SOL_COLS: { id: ServiceId; x: number; line: number; icon: React.ReactNode 
   { id: "ai", x: 921, line: 112, icon: <path d="M16 4c.8 5.8 3.2 8.2 9 9-5.8.8-8.2 3.2-9 9-.8-5.8-3.2-8.2-9-9 5.8-.8 8.2-3.2 9-9Z" /> },
   { id: "seo", x: 1288, line: 166, icon: <path d="M7 27v-8M13 27V13M19 27v-10M25 27V7" /> },
 ];
-const STEP_ICON = [
-  <g key="0"><path d="M16 4a8 8 0 0 0-4.6 14.5c.9.7 1.6 1.8 1.6 3V23h6v-1.5c0-1.2.7-2.3 1.6-3A8 8 0 0 0 16 4Z" /><path d="M13 27h6" /></g>,
-  <g key="1"><path d="m16 4 12 6.5L16 17 4 10.5 16 4Z" /><path d="m4 16 12 6.5L28 16" /><path d="m4 21.5 12 6.5 12-6.5" /></g>,
-  <g key="2"><path d="m11 9-7 7 7 7M21 9l7 7-7 7M18 6l-4 20" /></g>,
-  <g key="3"><path d="M19 4c4 0 8 2 9 3 0 1-.5 6-4 9.5l-6 6-8-8 6-6C19.5 5 19 4 19 4Z" /><circle cx="20.5" cy="11.5" r="2" /><path d="M10 22c-2 0-4 2-5 6 4-1 6-3 6-5" /></g>,
-];
+/** Section 05 step labels: top-left of each label block in the 1672×941 reference frame. */
+const AP_STEPS: [number, number][] = [[250, 570], [582, 538], [910, 446], [1247, 354]];
 const Svg = ({ children, size = 30 }: { children: React.ReactNode; size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden>
     {children}
@@ -148,86 +127,103 @@ export default async function HomeSections({ locale }: { locale: HV2Locale }) {
         </section>
       )}
 
-      {/* 05 — approach + CTA band */}
-      <section className={s.sec} id="approche" aria-labelledby="hv2-approach">
-        <Ribbon id="r5" className={s.r5} d="M-60 560 C 180 400, 300 420, 470 400 S 760 330, 900 250 S 1200 120, 1330 110 S 1560 60, 1680 70" />
-        <div className={s.inner}>
-          <div data-rv className={s.approachHead}>
-            <Eyebrow>{c.approach.eyebrow}</Eyebrow>
-            <h2 id="hv2-approach" className={s.h2}>
-              {c.approach.title[0]} <br />
-              {c.approach.title[1]} <span className={s.blue}>{c.approach.highlight}</span>
-            </h2>
-            <p className={s.lead}>{c.approach.lead}</p>
+      {/* 05 — approach: pre-rendered glass step icons + ribbon; copy, numbers and CTA band in HTML */}
+      <section className={s.ap} id="approche" aria-labelledby="hv2-approach">
+        <header className={s.apHead} data-rv>
+          <Eyebrow>{c.approach.eyebrow}</Eyebrow>
+          <h2 id="hv2-approach" className={s.apH2}>
+            {c.approach.title[0]} <br />
+            {c.approach.title[1]} <span className={s.blue}>{c.approach.highlight}</span>
+          </h2>
+          <p className={s.apLead}>{c.approach.lead}</p>
+        </header>
+        <div className={s.solScroll}>
+          <div className={s.apStage} dir="ltr">
+            <span className={s.apBandBg} aria-hidden />
+            <div className={s.solArt} data-sol-art aria-hidden>
+              <picture>
+                <source type="image/avif" srcSet="/homepage-v2/art/approach-1240.avif 1240w, /homepage-v2/art/approach-2072.avif 2072w" sizes="124vw" />
+                <img src="/homepage-v2/art/approach-2072.webp" srcSet="/homepage-v2/art/approach-1240.webp 1240w, /homepage-v2/art/approach-2072.webp 2072w" sizes="124vw" alt="" loading="lazy" decoding="async" draggable={false} />
+              </picture>
+            </div>
+            <ol className={s.apSteps}>
+              {c.approach.steps.map(([t, d], i) => (
+                <li key={t} className={s.apStep} style={{ left: `${(AP_STEPS[i][0] / 1672) * 100}%`, top: `${(AP_STEPS[i][1] / 941) * 100}%` }} dir={rtl ? "rtl" : "ltr"} data-rv>
+                  <span className={s.apNum}>{String(i + 1).padStart(2, "0")}</span>
+                  <h3 className={s.apH3}>{t}</h3>
+                  <p className={s.apP}>{d}</p>
+                </li>
+              ))}
+            </ol>
           </div>
-          <ol className={s.steps}>
-            {c.approach.steps.map(([t, d], i) => (
-              <li key={t} className={s.step} data-rv style={{ transitionDelay: `${i * 110}ms` }}>
-                <span className={s.tile}><Svg size={40}>{STEP_ICON[i]}</Svg></span>
-                <span className={s.num}>{String(i + 1).padStart(2, "0")}</span>
-                <h3 className={s.h3}>{t}</h3>
-                <p className={s.p}>{d}</p>
-              </li>
-            ))}
-          </ol>
-          <div className={s.band} data-rv>
-            <Ribbon id="rb" className={s.rBand} d="M-40 520 C 300 520, 520 420, 820 430 S 1300 300, 1660 40" />
-            <h2 className={s.bandTitle}>
-              {c.approach.ctaTitle} <br />
-              <span className={s.blueLight}>{c.approach.ctaHighlight}</span>
-            </h2>
-            <p className={s.bandText}>{c.approach.ctaText}</p>
-            <Link href="/contact" className={s.pillWhite}>{c.approach.cta} <Arrow /></Link>
-          </div>
+        </div>
+        <div className={s.apBand} data-rv>
+          <h2 className={s.apBandTitle}>
+            {c.approach.ctaTitle} <br />
+            <span className={s.blueLight}>{c.approach.ctaHighlight}</span>
+          </h2>
+          <p className={s.apBandText}>{c.approach.ctaText}</p>
+          <Link href="/contact" className={s.apBandBtn}>{c.approach.cta} <Arrow /></Link>
         </div>
       </section>
 
-      {/* 06 — diagnosis (existing, working form) + finale */}
-      <section className={`${s.sec} ${s.diagSec}`} id="diagnostic" aria-labelledby="hv2-diag">
-        <div className={`${s.inner} ${s.diagGrid}`}>
+      {/* 06 — diagnosis: pre-rendered laptop (demo dashboard) + the existing, working diagnosis form */}
+      <section className={s.dx} id="diagnostic" aria-labelledby="hv2-diag">
+        <div className={s.dxArt} data-sol-art aria-hidden>
+          <picture>
+                <source type="image/avif" srcSet="/homepage-v2/art/diag-1240.avif 1240w, /homepage-v2/art/diag-2072.avif 2072w" sizes="124vw" />
+                <img src="/homepage-v2/art/diag-2072.webp" srcSet="/homepage-v2/art/diag-1240.webp 1240w, /homepage-v2/art/diag-2072.webp 2072w" sizes="124vw" alt="" loading="lazy" decoding="async" draggable={false} />
+              </picture>
+        </div>
+        <span className={s.dxDemo} dir="auto">{c.diag.demo}</span>
+        <div className={s.dxText}>
           <div data-rv>
             <Eyebrow>{c.diag.eyebrow}</Eyebrow>
-            <h2 id="hv2-diag" className={s.h2}>
+            <h2 id="hv2-diag" className={s.dxH2}>
               {c.diag.title} <span className={s.blue}>{c.diag.highlight}</span>
             </h2>
-            <p className={s.lead}>{c.diag.lead}</p>
-            <ul className={s.points}>
+            <p className={s.dxLead}>{c.diag.lead}</p>
+            <ul className={s.dxPoints}>
               {c.diag.points.map(([a, b], i) => (
                 <li key={a}>
-                  <Svg size={28}>{[<path key="a" d="M18 3 6 18h9l-2 11 12-15h-9l2-11Z" />, <g key="b"><circle cx="16" cy="16" r="12" /><circle cx="16" cy="16" r="6" /><circle cx="16" cy="16" r="1.5" /></g>, <g key="c"><rect x="5" y="17" width="4.5" height="10" rx="1" /><rect x="13.75" y="11" width="4.5" height="16" rx="1" /><rect x="22.5" y="4" width="4.5" height="23" rx="1" /></g>][i]}</Svg>
+                  <Svg size={30}>{[<path key="a" d="M18 3 6 18h9l-2 11 12-15h-9l2-11Z" />, <g key="b"><circle cx="16" cy="16" r="12" /><circle cx="16" cy="16" r="6" /><circle cx="16" cy="16" r="1.5" /></g>, <g key="c"><rect x="5" y="17" width="4.5" height="10" rx="1" /><rect x="13.75" y="11" width="4.5" height="16" rx="1" /><rect x="22.5" y="4" width="4.5" height="23" rx="1" /></g>][i]}</Svg>
                   <span>{a}<br />{b}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <div className={s.dgHost} data-rv>
+          <div className={`${s.dgHost} ${s.dxForm}`} data-rv>
             <DiagnosisForm waUrl={waUrl} />
             <a href={waUrl} target="_blank" rel="noopener noreferrer" className={s.waLink}>{c.diag.or} <Arrow /></a>
           </div>
         </div>
       </section>
 
-      <section className={s.finale} aria-labelledby="hv2-finale">
-        <Ribbon id="rf" className={s.rFinale} d="M-40 560 C 400 560, 700 520, 980 470 S 1150 330, 1240 300 S 1300 220, 1330 160" />
-        <div className={`${s.inner} ${s.finaleInner}`}>
+      {/* 06b — finale over the pre-rendered mountain landscape */}
+      <section className={s.fin} aria-labelledby="hv2-finale">
+        <picture className={s.finBg}>
+          <source type="image/avif" srcSet="/homepage-v2/art/finale-1240.avif 1240w, /homepage-v2/art/finale-2072.avif 2072w" sizes="100vw" />
+          <img src="/homepage-v2/art/finale-2072.webp" srcSet="/homepage-v2/art/finale-1240.webp 1240w, /homepage-v2/art/finale-2072.webp 2072w" sizes="100vw" alt="" loading="lazy" decoding="async" draggable={false} />
+        </picture>
+        <div className={s.finInner}>
           <div data-rv>
             <Eyebrow dark>{c.finale.eyebrow}</Eyebrow>
-            <h2 id="hv2-finale" className={`${s.h2} ${s.white}`}>
+            <h2 id="hv2-finale" className={s.finH2}>
               {c.finale.title} <span className={s.blueLight}>{c.finale.highlight}</span>
             </h2>
-            <p className={s.finaleLead}>{c.finale.lead}</p>
-            <ul className={s.checks}>
+            <p className={s.finLead}>{c.finale.lead}</p>
+            <ul className={s.finChecks}>
               {c.finale.checks.map((x) => (
                 <li key={x}><span aria-hidden>✓</span>{x}</li>
               ))}
             </ul>
           </div>
-          <div className={s.finaleCtas} data-rv>
+          <div className={s.finCtas} data-rv>
             <a href="#approche" className={s.playLinkDark}>
               <span className={s.playDark}><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden style={{ transform: rtl ? "scaleX(-1)" : undefined }}><path d="M5 3.2v9.6L12.6 8 5 3.2Z" fill="currentColor" /></svg></span>
               {c.finale.secondary}
             </a>
-            <Link href="/contact" className={s.pillWhite}>{c.finale.primary} <Arrow /></Link>
+            <Link href="/contact" className={s.finBtn}>{c.finale.primary} <Arrow /></Link>
           </div>
         </div>
       </section>

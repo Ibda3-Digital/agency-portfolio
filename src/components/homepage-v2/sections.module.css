@@ -1454,3 +1454,437 @@
     grid-column: 1 / -1;
   }
 }
+
+/* ===== 05 — Approach (pre-rendered glass step icons; 1u = 1 frame px of 1672×941) ===== */
+.ap {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  isolation: isolate;
+  --u: calc(100cqw / 1672);
+}
+.apHead {
+  position: absolute;
+  left: calc(var(--u) * 128);
+  top: calc(var(--u) * 116);
+  width: calc(var(--u) * 640);
+  z-index: 3;
+}
+.apHead .eyebrow,
+.dxText .eyebrow {
+  font-size: max(11px, calc(var(--u) * 15));
+  margin-bottom: calc(var(--u) * 14);
+}
+.apH2 {
+  margin: 0;
+  font-size: calc(var(--u) * 50);
+  line-height: 1.02;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.apLead {
+  margin: calc(var(--u) * 22) 0 0;
+  max-width: calc(var(--u) * 580);
+  font-size: max(13px, calc(var(--u) * 18.5));
+  line-height: 1.4;
+  color: #3d414c;
+}
+.apStage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1672 / 941;
+}
+.apBandBg {
+  position: absolute;
+  left: calc(var(--u) * 88);
+  top: calc(var(--u) * 728);
+  width: calc(var(--u) * 1497);
+  height: calc(var(--u) * 186);
+  border-radius: calc(var(--u) * 46);
+  background: linear-gradient(100deg, #0a0f22 0%, #0b1430 55%, #0d1d4c 100%);
+  box-shadow: 0 30px 60px -30px rgba(4, 16, 60, 0.6);
+}
+.apSteps {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  z-index: 2;
+}
+.apStep {
+  position: absolute;
+  width: calc(var(--u) * 310);
+}
+.apNum {
+  display: inline-block;
+  padding: calc(var(--u) * 2) calc(var(--u) * 7);
+  border: 2px solid var(--blue);
+  border-radius: calc(var(--u) * 7);
+  font-size: max(11px, calc(var(--u) * 15));
+  font-weight: 700;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.75);
+}
+.apH3 {
+  margin: calc(var(--u) * 10) 0 calc(var(--u) * 6);
+  font-size: max(15px, calc(var(--u) * 27));
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.apP {
+  margin: 0;
+  font-size: max(12.5px, calc(var(--u) * 19));
+  line-height: 1.34;
+  color: #4b4f5c;
+}
+.apBand {
+  position: absolute;
+  left: calc(var(--u) * 88);
+  top: calc(var(--u) * 728);
+  width: calc(var(--u) * 1497);
+  height: calc(var(--u) * 186);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 62);
+  padding: 0 calc(var(--u) * 96);
+  z-index: 3;
+  color: #fff;
+}
+.apBandTitle {
+  margin: 0;
+  flex: none;
+  font-size: calc(var(--u) * 46);
+  line-height: 1.04;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.apBandText {
+  margin: 0;
+  max-width: calc(var(--u) * 400);
+  padding-inline-start: calc(var(--u) * 62);
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: max(12.5px, calc(var(--u) * 19));
+  line-height: 1.38;
+  color: rgba(255, 255, 255, 0.88);
+}
+.apBandBtn,
+.finBtn {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: max(44px, calc(var(--u) * 58));
+  padding: 0 calc(var(--u) * 36);
+  border-radius: 99px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: max(13px, calc(var(--u) * 18));
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s;
+}
+.apBandBtn:hover,
+.finBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -12px rgba(0, 102, 255, 0.7);
+}
+.wrap[dir="rtl"] .apH2,
+.wrap[dir="rtl"] .apBandTitle,
+.wrap[dir="rtl"] .dxH2,
+.wrap[dir="rtl"] .finH2 {
+  letter-spacing: 0;
+  line-height: 1.3;
+  font-family: var(--font-alexandria), var(--font-arabic), system-ui, sans-serif;
+}
+.wrap[dir="rtl"] .apH3 {
+  letter-spacing: 0;
+}
+
+/* ===== 06 — Diagnosis (pre-rendered laptop with demo dashboard + the existing form) ===== */
+.dx {
+  position: relative;
+  z-index: 2;
+  container-type: inline-size;
+  overflow-x: clip;
+  --u: calc(100cqw / 1672);
+  min-height: calc(var(--u) * 600);
+}
+.dxArt {
+  position: absolute;
+  left: calc(var(--u) * -200);
+  top: calc(var(--u) * -110);
+  width: calc(var(--u) * 2072);
+  height: calc(var(--u) * 1161);
+  pointer-events: none;
+  will-change: transform;
+}
+.dxArt img,
+.apStage .solArt img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.dxDemo {
+  position: absolute;
+  left: calc(var(--u) * 1180);
+  top: calc(var(--u) * 552);
+  z-index: 2;
+  font-size: max(10.5px, calc(var(--u) * 12));
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 0.5em 0.95em;
+  border-radius: 99px;
+  white-space: nowrap;
+  color: #0047bb;
+  background: rgba(232, 240, 255, 0.92);
+  border: 1px solid rgba(0, 102, 255, 0.18);
+}
+.dxText {
+  position: relative;
+  z-index: 3;
+  margin-left: calc(var(--u) * 128);
+  margin-right: auto;
+  width: calc(var(--u) * 660);
+  padding: calc(var(--u) * 110) 0 calc(var(--u) * 70);
+}
+.dxH2 {
+  margin: 0;
+  font-size: calc(var(--u) * 52);
+  line-height: 1.02;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.dxLead {
+  margin: calc(var(--u) * 20) 0 0;
+  font-size: max(13px, calc(var(--u) * 19.5));
+  line-height: 1.38;
+  color: #3d414c;
+}
+.dxPoints {
+  margin: calc(var(--u) * 30) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+}
+.dxPoints li {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 14);
+  padding-inline: calc(var(--u) * 26);
+  border-inline-start: 1px solid #d5dae5;
+  font-size: max(12.5px, calc(var(--u) * 15.5));
+  line-height: 1.3;
+  font-weight: 500;
+}
+.dxPoints li:first-child {
+  padding-inline-start: 0;
+  border: 0;
+}
+.dxPoints svg {
+  color: var(--blue);
+  flex: none;
+}
+.dxForm {
+  margin-top: calc(var(--u) * 30);
+  max-width: max(320px, calc(var(--u) * 600));
+}
+
+/* ===== 06b — Finale over the mountain render ===== */
+.fin {
+  position: relative;
+  z-index: 1;
+  container-type: inline-size;
+  overflow: hidden;
+  --u: calc(100cqw / 1672);
+  min-height: calc(var(--u) * 646);
+  margin-top: calc(var(--u) * -40);
+  background: #0a1330;
+  color: #fff;
+}
+.finBg {
+  position: absolute;
+  inset: 0;
+}
+.finBg img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 68% 0;
+}
+.finInner {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(var(--u) * 40);
+  padding: calc(var(--u) * 300) calc(var(--u) * 106) calc(var(--u) * 66) calc(var(--u) * 128);
+}
+.finH2 {
+  margin: 0;
+  font-size: calc(var(--u) * 54);
+  line-height: 1.02;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.finLead {
+  margin: calc(var(--u) * 20) 0 0;
+  max-width: calc(var(--u) * 470);
+  font-size: max(13px, calc(var(--u) * 20));
+  line-height: 1.38;
+  color: rgba(255, 255, 255, 0.88);
+}
+.finChecks {
+  margin: calc(var(--u) * 30) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 14) calc(var(--u) * 34);
+  font-size: max(12.5px, calc(var(--u) * 16));
+}
+.finChecks li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.finChecks span {
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: var(--blue);
+  font-size: 0.8em;
+}
+.finCtas {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 30);
+  flex: none;
+}
+
+@media (max-width: 1099px) {
+  .ap {
+    padding-top: clamp(72px, 12vw, 110px);
+    padding-bottom: 56px;
+  }
+  .apHead {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    padding-inline: var(--pad);
+  }
+  .apHead .eyebrow,
+  .dxText .eyebrow {
+    font-size: 13px;
+  }
+  .apH2,
+  .dxH2,
+  .finH2 {
+    font-size: clamp(30px, 7.4vw, 52px);
+  }
+  .apLead,
+  .dxLead,
+  .finLead {
+    font-size: 16px;
+    max-width: 34em;
+  }
+  .apStage {
+    width: 1180px;
+    --u: calc(1180px / 1672);
+    margin-top: -170px;
+    margin-bottom: -150px;
+  }
+  .apBandBg {
+    display: none;
+  }
+  .apP {
+    font-size: 13px;
+  }
+  .apBand {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    height: auto;
+    margin: 0 var(--pad);
+    padding: 32px 26px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    border-radius: 28px;
+    background: linear-gradient(120deg, #0a0f22, #0d1d4c);
+  }
+  .apBandTitle {
+    font-size: 30px;
+  }
+  .apBandText {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    font-size: 15px;
+  }
+  .apBandBtn {
+    margin-inline-start: 0;
+  }
+  .dx {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .dxText {
+    order: -1;
+    margin: 0;
+    width: auto;
+    padding: clamp(72px, 12vw, 110px) var(--pad) 8px;
+  }
+  .dxPoints {
+    gap: 12px 0;
+  }
+  .dxPoints li {
+    font-size: 13px;
+    padding-inline: 12px;
+  }
+  .dxForm {
+    max-width: none;
+  }
+  /* laptop crop: 760 frame px = 100vw */
+  .dxArt {
+    position: relative;
+    left: auto;
+    top: auto;
+    flex: none;
+    width: calc(100vw * 2072 / 760);
+    height: calc(100vw * 1161 / 760);
+    margin: calc(100vw * -110 / 760) 0 calc(100vw * -560 / 760) calc(100vw * -1050 / 760);
+  }
+  .dxDemo {
+    position: relative;
+    left: auto;
+    top: auto;
+    align-self: center;
+    margin-bottom: 18px;
+  }
+  .fin {
+    min-height: 0;
+    margin-top: 0;
+  }
+  .finInner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 300px var(--pad) 56px;
+  }
+  .finBg img {
+    object-position: 66% 0;
+  }
+  .finCtas {
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+}
