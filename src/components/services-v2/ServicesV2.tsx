@@ -15,7 +15,7 @@ const ROOT_ID = "services-v2";
 
 // Everything below the Services hero: cards, comparison, FAQ and CTA
 // (design-exploration/services-v2). Content comes from the Services and Comparison messages.
-export default function ServicesV2({ faqItems }: { faqItems: { question: string; answer: string }[] }) {
+export default function ServicesV2({ faqItems, showCta = true }: { faqItems: { question: string; answer: string }[]; showCta?: boolean }) {
   preconnect("https://cdn.fontshare.com", { crossOrigin: "anonymous" });
   const t = useTranslations("Services");
   const c = useTranslations("Comparison");
@@ -146,7 +146,8 @@ export default function ServicesV2({ faqItems }: { faqItems: { question: string;
         </div>
       </section>
 
-      {/* CTA */}
+      {/* CTA (the cinematic page renders its own mountain finale instead) */}
+      {showCta && (
       <section className={s.cta} id="contact">
         <div className={s.wrap}>
           {secLabel(num(SERVICE_GROUPS.length + 2), <span>{nav("contact")}</span>)}
@@ -162,6 +163,7 @@ export default function ServicesV2({ faqItems }: { faqItems: { question: string;
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 }
