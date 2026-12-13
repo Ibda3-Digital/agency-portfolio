@@ -77,16 +77,6 @@ const Chevron = ({ size }: { size: string }) => (
     <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
-const ICONS = [
-  // monitor
-  <g key="0"><rect x="3" y="4" width="26" height="18" rx="2" /><path d="M12 28h8M16 22v6" /></g>,
-  // layers
-  <g key="1"><path d="m16 4 12 6.5L16 17 4 10.5 16 4Z" /><path d="m4 16 12 6.5L28 16" /><path d="m4 21.5 12 6.5 12-6.5" /></g>,
-  // sparkle
-  <g key="2"><path d="M16 3c.9 6.6 3.4 9.1 10 10-6.6.9-9.1 3.4-10 10-.9-6.6-3.4-9.1-10-10 6.6-.9 9.1-3.4 10-10Z" /></g>,
-  // bars
-  <g key="3"><rect x="5" y="17" width="4.5" height="10" rx="1" /><rect x="13.75" y="11" width="4.5" height="16" rx="1" /><rect x="22.5" y="4" width="4.5" height="23" rx="1" /></g>,
-];
 
 export default function HomepageV2({ locale, embedded = false }: { locale: HV2Locale; embedded?: boolean }) {
   const c = COPY[locale] ?? COPY.fr;
@@ -95,7 +85,6 @@ export default function HomepageV2({ locale, embedded = false }: { locale: HV2Lo
   const stageRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
-  const solRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
   const artZoomRef = useRef<HTMLDivElement>(null);
   const artParRef = useRef<HTMLDivElement>(null);
@@ -136,7 +125,6 @@ export default function HomepageV2({ locale, embedded = false }: { locale: HV2Lo
     gsap.registerPlugin(ScrollTrigger);
     const root = rootRef.current!;
     const kpx = () => parseFloat(getComputedStyle(root).getPropertyValue("--ka")) || 1;
-    const solEnter = () => parseFloat(getComputedStyle(root).getPropertyValue("--k")) * lay.sol.enter;
     const ctxCleanup: (() => void)[] = [];
     const ctx = gsap.context(() => {
       const q = gsap.utils.selector(root);
@@ -152,18 +140,16 @@ export default function HomepageV2({ locale, embedded = false }: { locale: HV2Lo
         .from(q("[data-a='fade']"), { autoAlpha: 0, y: 22, duration: 1.1, stagger: 0.08 }, 0.95)
         .from(q("[data-a='rule']"), { scaleX: 0, duration: 1.4, ease: "power3.inOut" }, 1.3);
 
-      // scroll: hero pulls back, the ribbon flows on, solutions rise in
+      // scroll: hero hands over to section 03
       const p = gsap.timeline({
         defaults: { ease: "none" },
-        scrollTrigger: { trigger: trackRef.current, scroller: embedded ? undefined : root, start: "top top", end: "bottom bottom", scrub: 0.9 },
+        scrollTrigger: { trigger: trackRef.current, scroller: embedded ? undefined : root, start: "top top", end: "bottom top", scrub: 0.6 },
       });
       if (hintRef.current) p.to(hintRef.current, { autoAlpha: 0, duration: 0.35 }, 0);
-      // 1) the whole scene (artwork + copy) drifts up and dissolves; 2) only then the solutions rise in on a clean background.
-      // The artwork only ever moves up inside its overscan and fades, so no image edge can appear.
-      p.fromTo(artZoomRef.current, { y: 0, scale: 1, autoAlpha: 1 }, { y: () => -0.32 * stageRef.current!.clientHeight, scale: 1.04, duration: 0.55, ease: "power2.in" }, 0)
-        .to(artZoomRef.current, { autoAlpha: 0, duration: 0.3, ease: "power1.in" }, 0.25)
-        .fromTo(heroRef.current, { y: 0, autoAlpha: 1 }, { y: () => -0.18 * stageRef.current!.clientHeight, autoAlpha: 0, duration: 0.45, ease: "power2.in" }, 0.05)
-        .fromTo(solRef.current, { y: () => solEnter(), autoAlpha: 0 }, { y: () => -lay.sol.rise * parseFloat(getComputedStyle(root).getPropertyValue("--k")), autoAlpha: 1, duration: 0.4, ease: "power3.out" }, 0.6);
+      // The hero scrolls away in normal flow (no pin, so no blank viewport); the artwork lags slightly
+      // behind (parallax) and the copy lifts and fades, handing over directly to section 03.
+      p.fromTo(artZoomRef.current, { y: 0, scale: 1, autoAlpha: 1 }, { y: () => 0.22 * stageRef.current!.clientHeight, scale: 1.03, autoAlpha: 0.35, duration: 1 }, 0)
+        .fromTo(heroRef.current, { y: 0, autoAlpha: 1 }, { y: () => -0.08 * stageRef.current!.clientHeight, autoAlpha: 0, duration: 0.6, ease: "power1.in" }, 0);
 
       // slow idle float
       gsap.to(artParRef.current, { yPercent: 0.45, duration: 3.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
@@ -216,43 +202,6 @@ export default function HomepageV2({ locale, embedded = false }: { locale: HV2Lo
   const artSrc = `${ART}-${mode?.mobile ? "mobile-" : ""}${rtl ? "rtl" : "ltr"}`;
   const frameVars = { "--rw": lay.rw, "--rh": lay.rh } as CSSProperties;
 
-  const solutions = (inFlow: boolean) => (
-    <div ref={inFlow ? undefined : solRef} className={s.sol} style={{ top: inFlow ? 0 : k(lay.sol.top), height: k(200) }} data-a={inFlow ? undefined : "sol"}>
-      <span className={s.sq} style={at(lay.sol.sq.x, lay.sol.sq.y, lay.sol.sq.d, lay.sol.sq.d)} />
-      <span className={s.eyebrow} style={{ ...at(lay.sol.eyebrow.x, lay.sol.eyebrow.y), ...fs(lay.sol.eyebrow.fs, lay.sol.eyebrow.fs * 1.4) }}>
-        {c.solEyebrow}
-      </span>
-      <h2 className={s.solTitle} style={{ ...at(lay.sol.title.x, lay.sol.title.y), ...fs(lay.sol.title.fs, lay.sol.title.lh) }}>
-        {c.solTitle[0]}
-        <br />
-        {c.solTitle[1]} <span className={s.blue}>{c.solHighlight}</span>
-      </h2>
-      {lay.sol.dividers.map((x) => (
-        <span key={x} className={s.divider} style={at(x, lay.sol.divY, undefined, lay.sol.divH)} />
-      ))}
-      {c.services.map(([a, b], i) => (
-        <div key={a + b} className={s.svc} style={{ ...at(lay.sol.items[i], lay.sol.itemY), ...fs(lay.sol.itemFs, lay.sol.itemLh) }}>
-          <svg
-            width={k(lay.sol.icon)}
-            height={k(lay.sol.icon)}
-            viewBox="0 0 32 32"
-            fill="none"
-            stroke="#0a0a0b"
-            strokeWidth="1.7"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-            aria-hidden
-            style={{ marginBottom: k(lay.sol.icon * 0.32) }}
-          >
-            {ICONS[i]}
-          </svg>
-          <span>{a}</span>
-          <span>{b}</span>
-        </div>
-      ))}
-    </div>
-  );
-
   return (
     <div
       ref={rootRef}
@@ -263,7 +212,7 @@ export default function HomepageV2({ locale, embedded = false }: { locale: HV2Lo
       lang={locale}
       style={(embedded ? { "--hv2-bg": BG, background: BG } : { "--hv2-bg": BG, position: "fixed", inset: 0, zIndex: 2147483000, background: BG }) as unknown as CSSProperties}
     >
-      <div ref={trackRef} className={s.track} style={{ height: reduced || !mode ? "100svh" : "195svh" }}>
+      <div ref={trackRef} className={s.track} style={{ height: "100svh" }}>
         <div ref={stageRef} className={s.stage}>
           {mode && (
             <div className={s.art} data-mobile={mode.mobile ? "1" : "0"} aria-hidden>
@@ -369,16 +318,9 @@ export default function HomepageV2({ locale, embedded = false }: { locale: HV2Lo
               )}
             </div>
 
-            {/* solutions (enters with the scroll transition) */}
-            {!reduced && solutions(false)}
           </div>
         </div>
       </div>
-      {reduced && (
-        <section className={s.staticSol} style={{ ...frameVars, width: k(lay.rw) }}>
-          {solutions(true)}
-        </section>
-      )}
     </div>
   );
 }
