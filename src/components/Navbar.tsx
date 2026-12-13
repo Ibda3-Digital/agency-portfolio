@@ -6,22 +6,23 @@ import { Link, usePathname } from "@/i18n/navigation";
 import Image from "next/image";
 import LanguageSwitcher from "./LanguageSwitcher";
 import ThemeToggle from "./ThemeToggle";
-import { HiMenu, HiX } from "react-icons/hi";
+import { HiX } from "react-icons/hi";
 import { motion, AnimatePresence } from "./motion";
 
+// Redesign V2: official trimmed horizontal logo on a black tab, centred links with a blue active dot,
+// black pill CTA and a round menu button. On the homepage it floats over the pre-rendered hero.
 export default function Navbar() {
   const t = useTranslations("Nav");
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [dark, setDark] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const home = pathname === "/";
 
   useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
-    const observer = new MutationObserver(() => {
-      setDark(document.documentElement.classList.contains("dark"));
-    });
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => observer.disconnect();
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const links = [
@@ -33,62 +34,66 @@ export default function Navbar() {
     { href: "/contact", label: t("contact") },
   ] as const;
 
+  const solid = !home || scrolled || open;
+
   return (
-    <nav className="sticky top-0 z-50 backdrop-blur-md border-b border-line-soft" style={{ background: "var(--nav-bg)" }}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          <Link href="/" className="flex items-center gap-2">
-            <Image
-              src={dark ? "/Logo_horizontal.png" : "/logo_transparent.png"}
-              alt="Ibda3 Digital"
-              width={160}
-              height={40}
-              priority
-              className="hidden xl:block"
-              style={{ width: "auto", height: "auto" }}
-            />
-            <Image
-              src="/logo_ibda3.png"
-              alt="Ibda3 Digital"
-              width={48}
-              height={48}
-              priority
-              className="xl:hidden rounded-lg"
-            />
+    <nav
+      className={`${home ? "fixed inset-x-0" : "sticky"} top-0 z-50 transition-[background,box-shadow,backdrop-filter] duration-300 ${
+        solid ? "backdrop-blur-xl shadow-[0_1px_0_rgba(10,10,11,0.06)]" : ""
+      }`}
+      style={{ background: solid ? "var(--nav-bg)" : "transparent" }}
+    >
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="flex items-center justify-between h-[76px] gap-4">
+          <Link href="/" className="flex items-center rounded-[14px] bg-[#0a0a0b] px-3 py-2 shrink-0" aria-label="Ibda3 Digital">
+            <Image src="/homepage-v2/logo-horizontal.png" alt="Ibda3 Digital" width={150} height={34} priority style={{ width: "auto", height: 30 }} />
           </Link>
 
-          <div className="hidden xl:flex items-center gap-1">
-            {links.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`px-3 py-2 rounded-lg text-sm whitespace-nowrap transition-colors ${
-                  pathname === link.href
-                    ? "text-[#7455d1] dark:text-primary font-medium"
-                    : "text-text-muted hover:text-[#7455d1] dark:hover:text-primary"
-                }`}
-              >
-                {link.label}
-              </Link>
-            ))}
-            <LanguageSwitcher />
-            <ThemeToggle />
-            <Link
-              href="/contact"
-              className="ml-3 px-5 py-2 whitespace-nowrap bg-[#7455d1] text-white rounded-lg text-sm font-semibold hover:bg-[#6a4bc4] transition-colors active:scale-95"
-            >
-              {t("cta")}
-            </Link>
+          <div className="hidden xl:flex items-center gap-8">
+            {links.map((link) => {
+              const active = pathname === link.href || (link.href !== "/" && pathname.startsWith(link.href));
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`relative py-2 text-[15px] whitespace-nowrap transition-colors ${
+                    active ? "text-foreground font-medium" : "text-foreground/70 hover:text-foreground"
+                  }`}
+                >
+                  {link.label}
+                  {active && <span className="absolute left-1/2 -bottom-1 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#0066FF]" />}
+                </Link>
+              );
+            })}
           </div>
 
-          <button
-            onClick={() => setOpen(!open)}
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-            className="xl:hidden p-2 rounded-lg text-text-muted hover:bg-foreground/5"
-          >
-            {open ? <HiX size={24} /> : <HiMenu size={24} />}
-          </button>
+          <div className="flex items-center gap-3">
+            <div className="hidden xl:flex items-center gap-1">
+              <LanguageSwitcher />
+              <ThemeToggle />
+            </div>
+            <Link
+              href="/contact"
+              className="hidden sm:inline-flex items-center gap-2 h-11 px-5 whitespace-nowrap rounded-full bg-[#0a0a0b] text-white text-sm font-medium hover:bg-[#0066FF] transition-colors active:scale-95"
+            >
+              {t("cta")}
+              <span aria-hidden>↗</span>
+            </Link>
+            <button
+              onClick={() => setOpen(!open)}
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              className="xl:hidden grid place-items-center h-11 w-11 rounded-full border border-foreground/15 bg-background/60 text-foreground hover:border-foreground/40 transition-colors"
+            >
+              {open ? (
+                <HiX size={20} />
+              ) : (
+                <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden>
+                  <path d="M3 6h14M3 10h14M3 14h9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                </svg>
+              )}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -99,9 +104,9 @@ export default function Navbar() {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25, ease: [0.25, 0.4, 0.25, 1] }}
-            className="xl:hidden border-t border-line-soft bg-background overflow-hidden"
+            className="xl:hidden bg-background overflow-hidden border-t border-line-soft"
           >
-            <div className="px-4 py-3 space-y-1">
+            <div className="px-5 py-4 space-y-1">
               {links.map((link, i) => (
                 <motion.div
                   key={link.href}
@@ -112,26 +117,24 @@ export default function Navbar() {
                   <Link
                     href={link.href}
                     onClick={() => setOpen(false)}
-                    className={`block px-3 py-2 rounded-lg text-sm ${
-                      pathname === link.href
-                        ? "text-[#7455d1] dark:text-primary font-medium"
-                        : "text-text-muted hover:text-[#7455d1] dark:hover:text-primary"
+                    className={`block px-2 py-3 text-lg border-b border-line-soft ${
+                      pathname === link.href ? "text-[#0066FF] font-medium" : "text-foreground"
                     }`}
                   >
                     {link.label}
                   </Link>
                 </motion.div>
               ))}
-              <div className="pt-2 flex items-center gap-3">
+              <div className="pt-3 flex items-center gap-3">
                 <LanguageSwitcher />
                 <ThemeToggle />
               </div>
               <Link
                 href="/contact"
                 onClick={() => setOpen(false)}
-                className="block mt-2 px-4 py-2 bg-[#7455d1] text-white rounded-lg text-sm font-semibold text-center hover:bg-[#6a4bc4] transition-colors"
+                className="flex items-center justify-center gap-2 mt-3 h-12 rounded-full bg-[#0a0a0b] text-white text-sm font-medium"
               >
-                {t("cta")}
+                {t("cta")} <span aria-hidden>↗</span>
               </Link>
             </div>
           </motion.div>

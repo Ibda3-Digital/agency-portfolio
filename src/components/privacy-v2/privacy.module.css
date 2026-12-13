@@ -3,20 +3,20 @@
    Tokens use --pg / --ez rather than --bg / --ease: those are the site's own theme variables. */
 
 .root {
-  --pg: #f6f5f1;
+  --pg: #f5f6fa;
   --ink: #0b0b0f;
   --muted: #5d5d66;
   --line: rgba(11, 11, 15, 0.12);
   --line-2: rgba(11, 11, 15, 0.22);
-  --plate: #ecebe5;
-  --card: #fbfaf7;
+  --plate: #e4e8f1;
+  --card: #fafbfd;
   --field: #ffffff;
-  --grad: linear-gradient(100deg, #8b6fe0 0%, #2563eb 100%);
-  --btn-grad: linear-gradient(100deg, #6a4ee0 0%, #2563eb 100%);
+  --grad: linear-gradient(100deg, #0066ff 0%, #0066ff 100%);
+  --btn-grad: linear-gradient(100deg, #0052d6 0%, #0066ff 100%);
   --ok: #067647;
   --warn: #b54708;
   --warn-bg: rgba(181, 71, 8, 0.07);
-  --display: "Cabinet Grotesk", var(--font-alexandria), system-ui, sans-serif;
+  --display: var(--font-jakarta), var(--font-alexandria), system-ui, sans-serif;
   /* next/font family names directly: var(--font-inter) also carries "Inter Fallback" (local
      Arial), which has Arabic glyphs and would win over Tajawal. */
   --body: "Inter", "Tajawal", system-ui, sans-serif;
@@ -30,15 +30,15 @@
 .root[dir="rtl"] { font-size: 17px; }
 :global(.dark) .root {
   --pg: #09090b;
-  --ink: #f2f1ee;
+  --ink: #eef1f7;
   --muted: #9d9da8;
   --line: rgba(255, 255, 255, 0.11);
   --line-2: rgba(255, 255, 255, 0.2);
   --plate: #121216;
   --card: #0e0e11;
   --field: #09090b;
-  --grad: linear-gradient(100deg, #a78bfa 0%, #60a5fa 100%);
-  --btn-grad: linear-gradient(100deg, #5b3fd6 0%, #1d4ed8 100%);
+  --grad: linear-gradient(100deg, #4d94ff 0%, #4d94ff 100%);
+  --btn-grad: linear-gradient(100deg, #0047bb 0%, #0052d6 100%);
   --ok: #47cd89;
   --warn: #fdb022;
   --warn-bg: rgba(253, 176, 34, 0.08);
@@ -56,8 +56,8 @@
 /* ── Hero ── */
 .hero { padding: 56px 0 0; border-bottom: 1px solid var(--line); }
 @media (min-width: 768px) { .hero { padding-top: 72px; } }
-.blueGlow { background: #2563eb; }
-:global(.dark) .blueGlow { background: #60a5fa; }
+.blueGlow { background: #0066ff; }
+:global(.dark) .blueGlow { background: #4d94ff; }
 .root[dir="rtl"] :global(.pill) { font-family: var(--font-arabic), system-ui, sans-serif; letter-spacing: 0; }
 .h1 { margin: 28px 0 0; max-width: 12ch; font-size: clamp(44px, 13vw, 60px); line-height: 0.92; letter-spacing: -0.025em; overflow-wrap: break-word; color: var(--color-foreground); }
 @media (min-width: 768px) { .h1 { font-size: 96px; } }
@@ -95,7 +95,7 @@
 .draft p { margin: 0; font: 500 14.5px/1.6 var(--body); color: var(--ink); }
 .sec { display: grid; grid-template-columns: 120px minmax(0, var(--read)); gap: 0 40px; padding-block: clamp(36px, 4.4vw, 56px); border-top: 1px solid var(--line); scroll-margin-top: 88px; }
 .sec:first-of-type { border-top: 0; padding-top: 0; }
-.num { font: italic 400 64px/0.8 var(--font-instrument), Georgia, serif; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; padding-top: 6px; padding-inline-end: 0.08em; width: fit-content; }
+.num { font: italic 400 64px/0.8 var(--font-jakarta), Georgia, serif; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; padding-top: 6px; padding-inline-end: 0.08em; width: fit-content; }
 .sec h2 { margin: 0 0 18px; font-size: clamp(1.75rem, 2.6vw, 2.35rem); }
 .text { margin: 0 0 14px; font: 400 17px/1.75 var(--body); color: color-mix(in srgb, var(--ink) 78%, var(--muted)); }
 .text:last-child { margin-bottom: 0; }

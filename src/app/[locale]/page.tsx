@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import HomeV2 from "@/components/home-v2/HomeV2";
+import HomepageV2 from "@/components/homepage-v2/HomepageV2";
+import HomeSections from "@/components/homepage-v2/HomeSections";
+import type { HV2Locale } from "@/components/homepage-v2/copy";
 import { pageMetadata } from "@/lib/site";
 
 export async function generateMetadata({
@@ -19,5 +21,12 @@ export default async function HomePage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  return <HomeV2 locale={locale} />;
+  const l = (["fr", "en", "ar"].includes(locale) ? locale : "fr") as HV2Locale;
+  // Redesign V2: pre-rendered hero + scroll transition, then sections 03–06 on live data.
+  return (
+    <>
+      <HomepageV2 locale={l} embedded />
+      <HomeSections locale={l} />
+    </>
+  );
 }

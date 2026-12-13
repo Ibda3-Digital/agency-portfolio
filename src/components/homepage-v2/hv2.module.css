@@ -296,3 +296,42 @@
   transform: none !important;
   opacity: 1 !important;
 }
+/* ---------------------------------------------- pre-rendered artwork (Blender V2) */
+/* Overscan canvas: extends well past every viewport edge, so no image boundary is ever visible. */
+.art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.artZoom,
+.artPar {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.artSlot {
+  position: absolute;
+  display: block;
+  will-change: transform, opacity;
+}
+.artImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .artZoom,
+  .artPar,
+  .artSlot {
+    will-change: auto;
+  }
+}
+/* ---------------------------------------------- embedded in the live site (normal document flow) */
+.root[data-embedded="1"] {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  overflow: visible;
+}

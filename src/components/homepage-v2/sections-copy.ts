@@ -1,0 +1,77 @@
+// Homepage V2 — copy for sections 03–06 (EN/AR are drafts for review). No invented statistics:
+// counts are computed from published data, everything else is qualitative.
+import type { HV2Locale } from "./copy";
+
+type SecCopy = {
+  sol: { eyebrow: string; title: [string, string]; highlight: string; lead: string; more: string };
+  work: { eyebrow: string; title: [string, string]; highlight: string; lead: string; all: string; delivered: string; bespoke: [string, string]; local: [string, string]; view: string; visit: string };
+  approach: { eyebrow: string; title: [string, string]; highlight: string; lead: string; steps: [string, string][]; ctaTitle: string; ctaHighlight: string; ctaText: string; cta: string };
+  diag: { eyebrow: string; title: string; highlight: string; lead: string; points: [string, string][]; or: string };
+  finale: { eyebrow: string; title: string; highlight: string; lead: string; checks: string[]; primary: string; secondary: string };
+};
+
+export const SEC: Record<HV2Locale, SecCopy> = {
+  fr: {
+    sol: { eyebrow: "Nos solutions", title: ["Un écosystème digital", "complet pour développer"], highlight: "votre activité.", lead: "Des solutions qui travaillent ensemble pour attirer, convertir et fidéliser vos clients.", more: "Découvrir" },
+    work: {
+      eyebrow: "Nos réalisations", title: ["Des projets concrets,", "des résultats"], highlight: "réels.",
+      lead: "Sites web, applications et solutions sur mesure pour des entreprises qui avancent.",
+      all: "Voir tous nos projets", delivered: "Projets en ligne", bespoke: ["Sur mesure", "Chaque projet est unique"], local: ["Marrakech", "Une équipe proche de vous"],
+      view: "Voir le projet", visit: "Visiter le site",
+    },
+    approach: {
+      eyebrow: "Notre approche", title: ["Une méthode simple", "et efficace pour concrétiser"], highlight: "votre projet.",
+      lead: "De l’idée au lancement, nous vous accompagnons à chaque étape avec une approche claire, agile et orientée résultats.",
+      steps: [["Comprendre", "Analyse de vos besoins, objectifs et opportunités."], ["Concevoir", "Une solution sur mesure, performante et évolutive."], ["Développer", "Conception, développement et intégration avec soin."], ["Lancer & Grandir", "Mise en ligne, suivi et optimisation continue."]],
+      ctaTitle: "Prêt à donner vie", ctaHighlight: "à votre projet ?", ctaText: "Discutons de vos idées et voyons ensemble comment les transformer en une solution concrète, performante et durable.", cta: "Parlons de votre projet",
+    },
+    diag: {
+      eyebrow: "Diagnostic digital gratuit", title: "Découvrez le potentiel de votre", highlight: "présence digitale.",
+      lead: "Un audit rapide et personnalisé pour identifier les opportunités d’amélioration de votre site, vos réservations et votre expérience client.",
+      points: [["Analyse rapide", "(24–48h)"], ["Recommandations", "concrètes"], ["Plan d’action", "personnalisé"]], or: "ou écrivez-nous sur WhatsApp",
+    },
+    finale: { eyebrow: "Ibda3 Digital", title: "Construisons ensemble votre prochaine", highlight: "réussite.", lead: "Un partenaire digital pour créer, automatiser et faire grandir votre activité durablement.", checks: ["Stratégie", "Conception", "Développement", "Accompagnement"], primary: "Démarrer un projet", secondary: "Voir notre approche" },
+  },
+  en: {
+    sol: { eyebrow: "Our solutions", title: ["A complete digital", "ecosystem to grow"], highlight: "your business.", lead: "Solutions that work together to attract, convert and retain your customers.", more: "Discover" },
+    work: {
+      eyebrow: "Our work", title: ["Real projects,", "real"], highlight: "results.",
+      lead: "Websites, apps and tailored solutions for companies that move forward.",
+      all: "See all projects", delivered: "Projects live", bespoke: ["Tailor-made", "Every project is unique"], local: ["Marrakech", "A team close to you"],
+      view: "View project", visit: "Visit site",
+    },
+    approach: {
+      eyebrow: "Our approach", title: ["A simple, effective", "method to bring"], highlight: "your project to life.",
+      lead: "From idea to launch, we guide you at every step with a clear, agile, results-driven approach.",
+      steps: [["Understand", "Analysis of your needs, goals and opportunities."], ["Design", "A tailored, high-performing and scalable solution."], ["Build", "Careful design, development and integration."], ["Launch & Grow", "Go-live, monitoring and continuous optimisation."]],
+      ctaTitle: "Ready to bring", ctaHighlight: "your project to life?", ctaText: "Let’s discuss your ideas and see together how to turn them into a concrete, high-performing and lasting solution.", cta: "Let’s talk about your project",
+    },
+    diag: {
+      eyebrow: "Free digital diagnosis", title: "Discover the potential of your", highlight: "digital presence.",
+      lead: "A quick, personalised audit to find improvement opportunities for your website, your bookings and your customer experience.",
+      points: [["Fast analysis", "(24–48h)"], ["Concrete", "recommendations"], ["Personalised", "action plan"]], or: "or message us on WhatsApp",
+    },
+    finale: { eyebrow: "Ibda3 Digital", title: "Let’s build your next", highlight: "success together.", lead: "A digital partner to create, automate and grow your business for the long term.", checks: ["Strategy", "Design", "Development", "Support"], primary: "Start a project", secondary: "See our approach" },
+  },
+  ar: {
+    sol: { eyebrow: "حلولنا", title: ["منظومة رقمية متكاملة", "لتطوير"], highlight: "نشاطك.", lead: "حلول تعمل معًا لجذب عملائك وتحويلهم والحفاظ عليهم.", more: "اكتشف" },
+    work: {
+      eyebrow: "أعمالنا", title: ["مشاريع ملموسة،", "ونتائج"], highlight: "حقيقية.",
+      lead: "مواقع وتطبيقات وحلول مخصّصة لشركات تتقدّم.",
+      all: "شاهد كل مشاريعنا", delivered: "مشاريع منشورة", bespoke: ["حسب الطلب", "كل مشروع فريد"], local: ["مراكش", "فريق قريب منك"],
+      view: "عرض المشروع", visit: "زيارة الموقع",
+    },
+    approach: {
+      eyebrow: "منهجيتنا", title: ["منهجية بسيطة وفعّالة", "لتحقيق"], highlight: "مشروعك.",
+      lead: "من الفكرة إلى الإطلاق، نرافقك في كل مرحلة بمنهجية واضحة ومرنة وموجّهة نحو النتائج.",
+      steps: [["الفهم", "تحليل احتياجاتك وأهدافك والفرص المتاحة."], ["التصميم", "حل مخصّص وعالي الأداء وقابل للتطوّر."], ["التطوير", "تصميم وتطوير وتكامل بعناية."], ["الإطلاق والنمو", "النشر والمتابعة والتحسين المستمر."]],
+      ctaTitle: "هل أنت مستعد لإطلاق", ctaHighlight: "مشروعك؟", ctaText: "لنتحدث عن أفكارك ونرَ معًا كيف نحوّلها إلى حل ملموس وعالي الأداء ومستدام.", cta: "لنتحدث عن مشروعك",
+    },
+    diag: {
+      eyebrow: "تشخيص رقمي مجاني", title: "اكتشف إمكانات", highlight: "حضورك الرقمي.",
+      lead: "تدقيق سريع ومخصّص لتحديد فرص تحسين موقعك وحجوزاتك وتجربة عملائك.",
+      points: [["تحليل سريع", "(24–48 ساعة)"], ["توصيات", "عملية"], ["خطة عمل", "مخصّصة"]], or: "أو راسلنا عبر واتساب",
+    },
+    finale: { eyebrow: "إبداع ديجيتال", title: "لنبنِ معًا", highlight: "نجاحك القادم.", lead: "شريك رقمي للإبداع والأتمتة وتنمية نشاطك على المدى الطويل.", checks: ["الاستراتيجية", "التصميم", "التطوير", "المرافقة"], primary: "ابدأ مشروعك", secondary: "اكتشف منهجيتنا" },
+  },
+};

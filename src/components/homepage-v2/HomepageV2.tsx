@@ -1,14 +1,14 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- static pre-rendered artwork laid out on the reference grid; AVIF/WebP prepared offline */
 
-import dynamic from "next/dynamic";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { COPY, type HV2Locale } from "./copy";
-import type { MotionState } from "./Scene";
 import s from "./hv2.module.css";
 
-const Scene = dynamic(() => import("./Scene"), { ssr: false });
+// Pre-rendered Blender V2 artwork (no live WebGL on this route). Built by qa/homepage-v2/blender/build_assets.py.
+const ART = "/homepage-v2/art/hero-os"; // overscan stills: room for the reference-02 pull-back without exposing an edge
 
 const BG = "#f5f6fa";
 const k = (n: number) => `calc(var(--k) * ${n})`;
@@ -35,6 +35,8 @@ const L = {
     secondary: { x: 438, y: 674, d: 50, gap: 18, fs: 17, wrap: 0 },
     scroll: { x: 90, y: 823, show: true },
     heroZoom: { s: 0.8, ox: 395, oy: -180 },
+    // canvas placement in reference px (LTR / RTL x), pull-back about the reference-02 origin, then lift
+    art: { x: -340, xr: -210, y: -120, w: 2222, h: 1720, zoom: { s: 0.76, ox: 0, oy: 0, dx: 250, dy: -39 }, par: 6 },
     sol: {
       top: 740, sq: { x: 193, y: 16, d: 10 }, eyebrow: { x: 211, y: 11, fs: 14 },
       title: { x: 193, y: 50, fs: 48, lh: 48 },
@@ -55,6 +57,7 @@ const L = {
     secondary: { x: 220, y: 363, d: 46, gap: 10, fs: 13.5, wrap: 100 },
     scroll: { x: 0, y: 0, show: false },
     heroZoom: { s: 0.82, ox: 195, oy: -120 },
+    art: { x: -138.5, xr: -103.5, y: 320.8, w: 632, h: 848, zoom: { s: 0.8, ox: 390, oy: 380, dx: 0, dy: -150 }, par: 0 },
     sol: {
       top: 622, sq: { x: 24, y: 6, d: 8 }, eyebrow: { x: 38, y: 2, fs: 10.5 },
       title: { x: 24, y: 26, fs: 28, lh: 30 },
@@ -85,7 +88,7 @@ const ICONS = [
   <g key="3"><rect x="5" y="17" width="4.5" height="10" rx="1" /><rect x="13.75" y="11" width="4.5" height="16" rx="1" /><rect x="22.5" y="4" width="4.5" height="23" rx="1" /></g>,
 ];
 
-export default function HomepageV2({ locale }: { locale: HV2Locale }) {
+export default function HomepageV2({ locale, embedded = false }: { locale: HV2Locale; embedded?: boolean }) {
   const c = COPY[locale] ?? COPY.fr;
   const rtl = locale === "ar";
   const rootRef = useRef<HTMLDivElement>(null);
@@ -94,7 +97,10 @@ export default function HomepageV2({ locale }: { locale: HV2Locale }) {
   const heroRef = useRef<HTMLDivElement>(null);
   const solRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
-  const state = useRef<MotionState>({ p: 0, intro: 0, px: 0, py: 0, reduced: false, mobile: false, rtl });
+  const artZoomRef = useRef<HTMLDivElement>(null);
+  const artParRef = useRef<HTMLDivElement>(null);
+  const artImgRef = useRef<HTMLSpanElement>(null);
+  const accentRef = useRef<HTMLSpanElement>(null);
   const [mode, setMode] = useState<{ mobile: boolean; reduced: boolean } | null>(null);
 
   // layout mode + --k (reference px → screen px)
@@ -107,10 +113,7 @@ export default function HomepageV2({ locale }: { locale: HV2Locale }) {
       const mobile = w < 768 || w / h < 0.8;
       const lay = mobile ? L.mob : L.desk;
       rootRef.current!.style.setProperty("--k", `${Math.min(w / lay.rw, h / lay.rh)}px`);
-      state.current.mobile = mobile;
-      state.current.reduced = mq.matches;
       setMode((m) => (m && m.mobile === mobile && m.reduced === mq.matches ? m : { mobile, reduced: mq.matches }));
-      state.current.invalidate?.();
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -130,20 +133,16 @@ export default function HomepageV2({ locale }: { locale: HV2Locale }) {
     if (!mode) return;
     gsap.registerPlugin(ScrollTrigger);
     const root = rootRef.current!;
-    const st = state.current;
+    const kpx = () => parseFloat(getComputedStyle(root).getPropertyValue("--k")) || 1;
     const solEnter = () => parseFloat(getComputedStyle(root).getPropertyValue("--k")) * lay.sol.enter;
+    const ctxCleanup: (() => void)[] = [];
     const ctx = gsap.context(() => {
       const q = gsap.utils.selector(root);
-      if (reduced) {
-        st.intro = 1;
-        st.p = 0;
-        st.invalidate?.();
-        return;
-      }
-      // entrance
-      st.intro = 0;
+      if (reduced) return;
+      // entrance: artwork settles in (transform/opacity only), then the copy
       const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-      tl.to(st, { intro: 1, duration: 3.1, ease: "none" }, 0)
+      if (accentRef.current) tl.fromTo(accentRef.current, { autoAlpha: 0, x: () => (rtl ? 1 : -1) * kpx() * 40 }, { autoAlpha: 1, x: 0, duration: 2.2 }, 0.35);
+      tl.fromTo(artImgRef.current, { autoAlpha: 0, scale: 1.07, y: () => kpx() * 26 }, { autoAlpha: 1, scale: 1, y: 0, duration: 2.4 }, 0.05)
         .from(q("[data-a='nav']"), { y: -24, autoAlpha: 0, duration: 1.1, stagger: 0.05 }, 0.15)
         .from(q("[data-a='sq']"), { scale: 0, duration: 0.8, ease: "back.out(3)" }, 0.35)
         .from(q("[data-a='eyebrow']"), { autoAlpha: 0, x: rtl ? 16 : -16, duration: 1 }, 0.4)
@@ -154,15 +153,30 @@ export default function HomepageV2({ locale }: { locale: HV2Locale }) {
       // scroll: hero pulls back, the ribbon flows on, solutions rise in
       const p = gsap.timeline({
         defaults: { ease: "none" },
-        scrollTrigger: { trigger: trackRef.current, scroller: root, start: "top top", end: "bottom bottom", scrub: 0.9 },
+        scrollTrigger: { trigger: trackRef.current, scroller: embedded ? undefined : root, start: "top top", end: "bottom bottom", scrub: 0.9 },
       });
       if (hintRef.current) p.to(hintRef.current, { autoAlpha: 0, duration: 0.35 }, 0);
-      p.to(st, { p: 1, duration: 1 }, 0)
+      p.fromTo(artZoomRef.current, { scale: 1, x: 0, y: 0 }, { scale: lay.art.zoom.s, x: () => (rtl ? -1 : 1) * lay.art.zoom.dx * kpx(), y: () => lay.art.zoom.dy * kpx(), duration: 1, ease: "power2.inOut" }, 0)
         .fromTo(heroRef.current, { scale: 1 }, { scale: lay.heroZoom.s, duration: 1, ease: "power2.inOut" }, 0)
         .fromTo(solRef.current, { y: () => solEnter(), autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.85, ease: "power2.out" }, 0.15);
 
-      // magnetic buttons (Cuberto-style), fine pointers only
+      // slow idle float
+      gsap.to(artParRef.current, { yPercent: 0.45, duration: 3.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
+
+      // magnetic buttons (Cuberto-style) + artwork parallax, fine pointers only
       if (window.matchMedia("(pointer: fine)").matches) {
+        if (lay.art.par && artParRef.current) {
+          const xTo = gsap.quickTo(artParRef.current, "x", { duration: 1.4, ease: "power3.out" });
+          const yTo = gsap.quickTo(artParRef.current, "y", { duration: 1.4, ease: "power3.out" });
+          const onPointer = (e: PointerEvent) => {
+            const px = (e.clientX / window.innerWidth) * 2 - 1;
+            const py = (e.clientY / window.innerHeight) * 2 - 1;
+            xTo(-px * lay.art.par * kpx());
+            yTo(-py * lay.art.par * 0.6 * kpx());
+          };
+          window.addEventListener("pointermove", onPointer);
+          ctxCleanup.push(() => window.removeEventListener("pointermove", onPointer));
+        }
         q("[data-mag]").forEach((el) => {
           const xTo = gsap.quickTo(el, "x", { duration: 0.6, ease: "elastic.out(1, 0.4)" });
           const yTo = gsap.quickTo(el, "y", { duration: 0.6, ease: "elastic.out(1, 0.4)" });
@@ -181,18 +195,19 @@ export default function HomepageV2({ locale }: { locale: HV2Locale }) {
       }
     }, root);
 
-    const onPointer = (e: PointerEvent) => {
-      st.px = (e.clientX / window.innerWidth) * 2 - 1;
-      st.py = (e.clientY / window.innerHeight) * 2 - 1;
-    };
-    window.addEventListener("pointermove", onPointer);
     return () => {
-      window.removeEventListener("pointermove", onPointer);
+      ctxCleanup.forEach((f) => f());
       ctx.revert();
     };
-  }, [mode, reduced, rtl, lay]);
+  }, [mode, reduced, rtl, lay, embedded]);
 
   const originX = rtl ? lay.rw - lay.heroZoom.ox : lay.heroZoom.ox;
+  // artwork is laid out on the same centred reference grid as the copy, so clearances hold in every locale
+  const fx = (x: number) => `calc(50% + var(--k) * ${x - lay.rw / 2})`;
+  const fy = (y: number) => `calc(50% + var(--k) * ${y - lay.rh / 2})`;
+  const artOrigin = `${fx(rtl ? lay.rw - lay.art.zoom.ox : lay.art.zoom.ox)} ${fy(lay.art.zoom.oy)}`;
+  const artBox: CSSProperties = { left: fx(rtl ? lay.art.xr : lay.art.x), top: fy(lay.art.y), width: k(lay.art.w), height: k(lay.art.h) };
+  const artSrc = `${ART}-${mode?.mobile ? "mobile-" : ""}${rtl ? "rtl" : "ltr"}`;
   const frameVars = { "--rw": lay.rw, "--rh": lay.rh } as CSSProperties;
 
   const solutions = (inFlow: boolean) => (
@@ -233,13 +248,43 @@ export default function HomepageV2({ locale }: { locale: HV2Locale }) {
   );
 
   return (
-    <div ref={rootRef} data-hv2-root className={s.root} dir={rtl ? "rtl" : "ltr"} lang={locale} style={{ "--hv2-bg": BG, position: "fixed", inset: 0, zIndex: 2147483000, background: BG } as CSSProperties}>
+    <div
+      ref={rootRef}
+      data-hv2-root
+      data-embedded={embedded ? "1" : "0"}
+      className={s.root}
+      dir={rtl ? "rtl" : "ltr"}
+      lang={locale}
+      style={(embedded ? { "--hv2-bg": BG, background: BG } : { "--hv2-bg": BG, position: "fixed", inset: 0, zIndex: 2147483000, background: BG }) as unknown as CSSProperties}
+    >
       <div ref={trackRef} className={s.track} style={{ height: reduced || !mode ? "100svh" : "195svh" }}>
         <div ref={stageRef} className={s.stage}>
-          <div className={s.canvas}>{mode && <Scene key={`${mode.mobile}-${mode.reduced}`} state={state} bg={BG} />}</div>
+          {mode && (
+            <div className={s.art} data-mobile={mode.mobile ? "1" : "0"} aria-hidden>
+              <div ref={artZoomRef} className={s.artZoom} style={{ transformOrigin: artOrigin }}>
+                <div ref={artParRef} className={s.artPar}>
+                  <span ref={artImgRef} className={s.artSlot} style={artBox}>
+                    <picture key={artSrc}>
+                      <source type="image/avif" srcSet={`${artSrc}.avif`} />
+                      <img className={s.artImg} src={`${artSrc}.webp`} alt="" fetchPriority="high" decoding="async" draggable={false} />
+                    </picture>
+                  </span>
+                </div>
+              </div>
+              {/* top-corner ribbon: separate layer that stays in place during the pull-back (reference 02) */}
+              {!mode.mobile && (
+                <span ref={accentRef} className={s.artSlot} style={{ left: fx(rtl ? 1252 : -340), top: fy(-120), width: k(760), height: k(740) }}>
+                  <picture key={`acc-${rtl}`}>
+                    <source type="image/avif" srcSet={`${ART}-accent-${rtl ? "rtl" : "ltr"}.avif`} />
+                    <img className={s.artImg} src={`${ART}-accent-${rtl ? "rtl" : "ltr"}.webp`} alt="" decoding="async" draggable={false} />
+                  </picture>
+                </span>
+              )}
+            </div>
+          )}
           <div className={s.frame} style={frameVars} data-ready={mode ? "1" : "0"}>
-            {/* nav */}
-            <header>
+            {/* nav (prototype only: the live site uses the shared redesigned Navbar) */}
+            {!embedded && <header>
               <a
                 href={`/${locale}`}
                 className={s.logoTab}
@@ -247,7 +292,6 @@ export default function HomepageV2({ locale }: { locale: HV2Locale }) {
                 aria-label="Ibda3 Digital"
                 style={{ ...at(lay.logo.x, lay.logo.y, undefined, lay.logo.h), padding: `${k(lay.logo.h * 0.2)} ${k(lay.logo.pad)}` }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/homepage-v2/logo-horizontal.png" alt="Ibda3 Digital" />
               </a>
               <nav aria-label="Main">
@@ -270,7 +314,7 @@ export default function HomepageV2({ locale }: { locale: HV2Locale }) {
                 <i />
                 <i />
               </button>
-            </header>
+            </header>}
 
             {/* hero */}
             <div ref={heroRef} className={s.hero} style={{ transformOrigin: `${k(originX)} ${k(lay.heroZoom.oy)}` }}>
@@ -296,11 +340,11 @@ export default function HomepageV2({ locale }: { locale: HV2Locale }) {
               <p className={s.lead} data-a="fade" style={{ ...at(lay.lead.x, lay.lead.y, lay.lead.w), ...fs(lay.lead.fs, lay.lead.lh) }}>
                 {c.lead}
               </p>
-              <a href="#" className={s.pill} data-a="fade" data-mag style={{ ...at(lay.primary.x, lay.primary.y, lay.primary.w, lay.primary.h), ...fs(lay.primary.fs) }}>
+              <a href={`/${locale}/contact`} className={s.pill} data-a="fade" data-mag style={{ ...at(lay.primary.x, lay.primary.y, lay.primary.w, lay.primary.h), ...fs(lay.primary.fs) }}>
                 <span>{c.primary}</span>
                 <Arrow size={k(lay.primary.fs)} />
               </a>
-              <a href="#" className={s.secondary} data-a="fade" style={{ ...at(lay.secondary.x, lay.secondary.y), ...fs(lay.secondary.fs), gap: k(lay.secondary.gap) }}>
+              <a href="#approche" className={s.secondary} data-a="fade" style={{ ...at(lay.secondary.x, lay.secondary.y), ...fs(lay.secondary.fs), gap: k(lay.secondary.gap) }}>
                 <span className={s.circle} data-mag style={{ width: k(lay.secondary.d), height: k(lay.secondary.d) }}>
                   <svg width={k(16)} height={k(16)} viewBox="0 0 16 16" aria-hidden style={{ transform: rtl ? "scaleX(-1)" : undefined }}>
                     <path d="M5 3.2v9.6L12.6 8 5 3.2Z" fill="#0a0a0b" />

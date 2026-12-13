@@ -3,21 +3,21 @@
    Tokens use --pg / --ez rather than --bg / --ease: those are the site's own theme variables. */
 
 .root {
-  --pg: #f6f5f1;
+  --pg: #f5f6fa;
   --ink: #0b0b0f;
   --muted: #5d5d66;
   --line: rgba(11, 11, 15, 0.12);
   --line-2: rgba(11, 11, 15, 0.22);
-  --plate: #ecebe5;
-  --card: #fbfaf7;
+  --plate: #e4e8f1;
+  --card: #fafbfd;
   --field: #ffffff;
-  --grad: linear-gradient(100deg, #8b6fe0 0%, #2563eb 100%);
-  --btn-grad: linear-gradient(100deg, #6a4ee0 0%, #2563eb 100%);
-  --focus: #6a4ee0;
+  --grad: linear-gradient(100deg, #0066ff 0%, #0066ff 100%);
+  --btn-grad: linear-gradient(100deg, #0052d6 0%, #0066ff 100%);
+  --focus: #0052d6;
   --err: #b42318;
   --err-bg: rgba(180, 35, 24, 0.07);
   --wa: #25d366;
-  --display: "Cabinet Grotesk", var(--font-alexandria), system-ui, sans-serif;
+  --display: var(--font-jakarta), var(--font-alexandria), system-ui, sans-serif;
   /* next/font family names directly: var(--font-inter) also carries "Inter Fallback" (local
      Arial), which has Arabic glyphs and would win over Tajawal. */
   --body: "Inter", "Tajawal", system-ui, sans-serif;
@@ -29,16 +29,16 @@
 .root[dir="rtl"] { font-size: 17px; }
 :global(.dark) .root {
   --pg: #09090b;
-  --ink: #f2f1ee;
+  --ink: #eef1f7;
   --muted: #9d9da8;
   --line: rgba(255, 255, 255, 0.11);
   --line-2: rgba(255, 255, 255, 0.2);
   --plate: #121216;
   --card: #0e0e11;
   --field: #09090b;
-  --grad: linear-gradient(100deg, #a78bfa 0%, #60a5fa 100%);
-  --btn-grad: linear-gradient(100deg, #5b3fd6 0%, #1d4ed8 100%);
-  --focus: #a78bfa;
+  --grad: linear-gradient(100deg, #4d94ff 0%, #4d94ff 100%);
+  --btn-grad: linear-gradient(100deg, #0047bb 0%, #0052d6 100%);
+  --focus: #4d94ff;
   --err: #ff8a80;
   --err-bg: rgba(255, 138, 128, 0.08);
 }
@@ -58,8 +58,8 @@
 /* ── Hero ── */
 .hero { padding: 56px 0 64px; }
 @media (min-width: 768px) { .hero { padding: 72px 0 88px; } }
-.blueGlow { background: #2563eb; }
-:global(.dark) .blueGlow { background: #60a5fa; }
+.blueGlow { background: #0066ff; }
+:global(.dark) .blueGlow { background: #4d94ff; }
 .heroGrid { display: grid; gap: 36px; }
 @media (min-width: 1024px) { .heroGrid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: clamp(40px, 5vw, 80px); align-items: end; } }
 .h1 { margin: 28px 0 0; max-width: 11ch; color: var(--color-foreground); }
@@ -165,7 +165,7 @@ textarea.ctl { min-height: 150px; resize: vertical; line-height: 1.55; }
 .waBtn { position: relative; margin-top: 22px; width: 100%; background: #fff; color: #0b0b0f !important; }
 .waBtn:hover { transform: translateY(-2px); }
 .root .waCard :focus-visible { outline-color: #fff; outline-offset: 4px; }
-:global(.dark) .waCard { background: #f2f1ee; color: #0b0b0f; }
+:global(.dark) .waCard { background: #eef1f7; color: #0b0b0f; }
 :global(.dark) .waBtn { background: #0b0b0f; color: #fff !important; }
 :global(.dark) .root .waCard :focus-visible { outline-color: #0b0b0f; }
 

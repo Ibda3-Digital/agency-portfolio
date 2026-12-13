@@ -25,7 +25,7 @@ export default function NotFound() {
             fontSize: "120px",
             fontWeight: 800,
             lineHeight: 1,
-            background: "linear-gradient(135deg, #A78BFA, #2563EB)",
+            background: "linear-gradient(135deg, #4d94ff, #0066ff)",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
           }}
@@ -47,7 +47,7 @@ export default function NotFound() {
           style={{
             display: "inline-block",
             padding: "12px 32px",
-            background: "#A78BFA",
+            background: "#4d94ff",
             color: "#fff",
             borderRadius: "12px",
             textDecoration: "none",

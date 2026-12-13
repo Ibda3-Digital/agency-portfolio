@@ -3,7 +3,7 @@
 @variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #fafafa;
+  --bg: #f5f6fa;
   --fg: #0a0a0a;
   --surf: #f0f0f0;
   --surf-2: #e8e8e8;
@@ -11,21 +11,21 @@
   --txt-muted: #666666;
   --ln: rgba(10, 10, 10, 0.1);
   --ln-soft: rgba(0, 0, 0, 0.06);
-  --prim: #8B6FE0;
-  --prim-dark: #7C5CFA;
-  --acc: #d4c420;
-  --acc-dark: #b8a900;
+  --prim: #0066ff;
+  --prim-dark: #0057e6;
+  --acc: #0066ff;
+  --acc-dark: #0052d6;
   --grid-line: rgba(10, 10, 10, 0.04);
   --glow-opacity: 0.06;
-  --pill-bg: rgba(139, 111, 224, 0.06);
-  --card-from: rgba(139, 111, 224, 0.04);
+  --pill-bg: rgba(0, 102, 255, 0.06);
+  --card-from: rgba(0, 102, 255, 0.04);
   --card-border: rgba(10, 10, 10, 0.1);
   --nav-bg: rgba(250, 250, 250, 0.85);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --duration: 0.6s;
-  /* Hero brand gradient: Ibda3 purple -> blue */
-  --grad-a: #8B6FE0;
-  --grad-b: #2563EB;
+  /* Brand gradient: Ibda3 electric blue (no purple) */
+  --grad-a: #0066ff;
+  --grad-b: #0066ff;
 }
 
 .dark {
@@ -35,20 +35,20 @@
   --surf-2: #0e0e0e;
   --surf-3: #161616;
   --txt-muted: #888888;
-  --ln: rgba(245, 230, 66, 0.12);
+  --ln: rgba(77, 148, 255, 0.12);
   --ln-soft: rgba(255, 255, 255, 0.06);
-  --prim: #A78BFA;
-  --prim-dark: #7C5CFA;
-  --acc: #f5e642;
-  --acc-dark: #d4c420;
-  --grid-line: rgba(245, 230, 66, 0.04);
+  --prim: #4d94ff;
+  --prim-dark: #0057e6;
+  --acc: #4d94ff;
+  --acc-dark: #0066ff;
+  --grid-line: rgba(77, 148, 255, 0.04);
   --glow-opacity: 0.15;
-  --pill-bg: rgba(167, 139, 250, 0.06);
-  --card-from: rgba(167, 139, 250, 0.04);
-  --card-border: rgba(245, 230, 66, 0.1);
+  --pill-bg: rgba(77, 148, 255, 0.06);
+  --card-from: rgba(77, 148, 255, 0.04);
+  --card-border: rgba(77, 148, 255, 0.1);
   --nav-bg: rgba(10, 10, 10, 0.85);
-  --grad-a: #A78BFA;
-  --grad-b: #60A5FA;
+  --grad-a: #4d94ff;
+  --grad-b: #4d94ff;
 }
 
 @theme inline {
@@ -64,15 +64,15 @@
   --color-text-muted: var(--txt-muted);
   --color-line: var(--ln);
   --color-line-soft: var(--ln-soft);
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-instrument);
+  --font-sans: var(--font-jakarta), var(--font-inter);
+  --font-serif: var(--font-jakarta);
   --font-display: var(--font-jakarta);
   --font-mono: var(--font-jetbrains);
 }
 
 html[dir="rtl"] {
   --font-sans: var(--font-arabic), var(--font-inter);
-  --font-serif: var(--font-arabic), var(--font-instrument);
+  --font-serif: var(--font-arabic), var(--font-jakarta);
 }
 
 html {
@@ -114,9 +114,9 @@ body {
   --os-text: #0F172A;
   --os-text-muted: #475569;
   --os-text-dim: #64748B;
-  --os-purple: #8B00FF;
-  --os-purple-glow: rgba(139, 0, 255, 0.12);
-  --os-purple-subtle: rgba(139, 0, 255, 0.05);
+  --os-purple: #0066FF;
+  --os-purple-glow: rgba(0, 102, 255, 0.12);
+  --os-purple-subtle: rgba(0, 102, 255, 0.05);
   --os-green: #10b981;
   --os-blue: #3b82f6;
   --os-amber: #f59e0b;
@@ -137,9 +137,9 @@ body {
   --os-text: #E4E4E7;
   --os-text-muted: #9CA3AF;
   --os-text-dim: #6B7280;
-  --os-purple: #A78BFA;
-  --os-purple-glow: rgba(167, 139, 250, 0.15);
-  --os-purple-subtle: rgba(167, 139, 250, 0.08);
+  --os-purple: #4d94ff;
+  --os-purple-glow: rgba(77, 148, 255, 0.15);
+  --os-purple-subtle: rgba(77, 148, 255, 0.08);
 }
 
 .admin-os.os-dark .os-gradient-blob-1 {
@@ -251,7 +251,7 @@ body {
 
 /* ─── Homepage hero ─── */
 
-/* Purple -> blue brand gradient on text. The inline-block + padding keeps
+/* Blue brand gradient on text. The inline-block + padding keeps
    descenders (the "g" in "grow") inside the painted background box. */
 .text-gradient-brand {
   display: inline-block;
@@ -432,4 +432,21 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Redesign V2 — shared display typography: semibold, tight tracking; emphasis set in brand blue, upright. */
+main h1,
+main h2 {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+main h1 em,
+main h2 em,
+main h1 i,
+main h2 i {
+  font-style: normal;
+}
+html[dir="rtl"] main h1,
+html[dir="rtl"] main h2 {
+  letter-spacing: 0;
 }

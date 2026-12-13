@@ -3,16 +3,16 @@
    same tokens as the homepage (home-v2) and Services v2. */
 
 .root {
-  --bg: #f6f5f1;
+  --bg: #f5f6fa;
   --ink: #0b0b0f;
   --muted: #5d5d66;
   --line: rgba(11, 11, 15, 0.12);
   --line-2: rgba(11, 11, 15, 0.22);
-  --plate: #ecebe5;
-  --card: #fbfaf7;
-  --grad: linear-gradient(100deg, #8b6fe0 0%, #2563eb 100%);
-  --cta-grad: linear-gradient(100deg, #6a4ee0 0%, #2563eb 100%);
-  --display: "Cabinet Grotesk", var(--font-alexandria), system-ui, sans-serif;
+  --plate: #e4e8f1;
+  --card: #fafbfd;
+  --grad: linear-gradient(100deg, #0066ff 0%, #0066ff 100%);
+  --cta-grad: linear-gradient(100deg, #0052d6 0%, #0066ff 100%);
+  --display: var(--font-jakarta), var(--font-alexandria), system-ui, sans-serif;
   /* next/font family names directly: var(--font-inter) also carries "Inter Fallback" (local
      Arial), which has Arabic glyphs and would win over Tajawal. */
   --body: "Inter", "Tajawal", system-ui, sans-serif;
@@ -27,14 +27,14 @@
 .root[dir="rtl"] { font-size: 17px; }
 :global(.dark) .root {
   --bg: #09090b;
-  --ink: #f2f1ee;
+  --ink: #eef1f7;
   --muted: #9d9da8;
   --line: rgba(255, 255, 255, 0.11);
   --line-2: rgba(255, 255, 255, 0.2);
   --plate: #121216;
   --card: #0e0e11;
-  --grad: linear-gradient(100deg, #a78bfa 0%, #60a5fa 100%);
-  --cta-grad: linear-gradient(100deg, #5b3fd6 0%, #1d4ed8 100%);
+  --grad: linear-gradient(100deg, #4d94ff 0%, #4d94ff 100%);
+  --cta-grad: linear-gradient(100deg, #0047bb 0%, #0052d6 100%);
 }
 
 .root *, .root *::before, .root *::after { box-sizing: border-box; }
