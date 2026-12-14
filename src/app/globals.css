@@ -663,6 +663,17 @@ body:has([data-sd-cine]) nav[aria-label="Breadcrumb"]:not([data-sd-crumbs]) {
   display: none;
 }
 
+/* Project Detail V2: navbar over the navy hero; the hero carries its own breadcrumb
+   (the page's BreadcrumbList JSON-LD stays). */
+body:has([data-pd-cine]) nav {
+  --nav-bg: rgba(6, 12, 34, 0.86);
+  --fg: #ffffff;
+  --bg: #070e26;
+}
+body:has([data-pd-cine]) nav[aria-label="Breadcrumb"]:not([data-pd-crumbs]) {
+  display: none;
+}
+
 /* V2: no purple in the admin. Tailwind colour utilities read --color-*; inside .admin-os the purple,
    violet, indigo and fuchsia scales resolve to Ibda3 blue (500+ are text-safe on white, white-safe as fills). */
 .admin-os {

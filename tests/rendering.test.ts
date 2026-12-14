@@ -270,10 +270,26 @@ test("case study: Key Features (section and its number) is hidden when there are
   const heading = (msgs.fr.CaseStudy as Record<string, string>).features_label;
   const without = html(await ProjectDetailV2({ project: project("") as never, locale: "fr" }));
   assert.ok(!without.includes(heading), "no empty Key Features section");
-  assert.ok(without.includes("Next.js, React"), "the stack is still shown in the facts row");
+  for (const x of ["Next.js", "React"]) assert.ok(without.includes(`>${x}</span>`), `the stack is still shown in the information card: ${x}`);
   const withFeatures = html(await ProjectDetailV2({ project: project("Réservation en ligne, Menu digital") as never, locale: "fr" }));
   assert.ok(withFeatures.includes(heading));
   assert.ok(withFeatures.includes("Réservation en ligne"));
+});
+
+test("case study: optional parts disappear without data; concepts never show a client", async () => {
+  const { default: ProjectDetailV2 } = await import("../src/components/project-detail-v2/ProjectDetailV2");
+  const cs = msgs.fr.CaseStudy as Record<string, string>;
+  const full = html(await ProjectDetailV2({ project: project("A, B") as never, locale: "fr" }));
+  assert.ok(full.includes('href="#pd-gallery"') && full.includes('id="pd-gallery"'), "gallery + its CTA with an image");
+  assert.ok(full.includes(cs.visit_site), "live-site CTA with a URL");
+  assert.ok(full.includes(`>${cs.client_label}</dt>`), "client row for client work");
+  assert.ok(full.includes("Terrene Studio"), "next project in portfolio order");
+  const bare = { ...project(""), url: "", image: "", kind: "CONCEPT" };
+  const none = html(await ProjectDetailV2({ project: bare as never, locale: "fr" }));
+  assert.ok(!none.includes("pd-gallery"), "no image: no gallery, no screenshot CTA");
+  assert.ok(!none.includes(cs.visit_site) && !none.includes(cs.live_label), "no URL: no live-site CTA or row");
+  assert.ok(!none.includes(`>${cs.client_label}</dt>`), "a concept never names a client");
+  assert.ok(none.includes((msgs.fr.HomeV2 as Record<string, string>).lab_note.slice(0, 30).replace(/'/g, "&#x27;")), "concept note shown");
 });
 
 test("case study: contextual WhatsApp CTA names the project", async () => {
