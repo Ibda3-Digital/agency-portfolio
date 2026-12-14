@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { requireTeam } from "@/lib/authz";
+import { redactExecutive } from "@/lib/finance-access";
+import { requireTeam, canSeeFinance } from "@/lib/authz";
 import { prisma, hasPrisma } from "@/lib/prisma";
 
 export async function GET() {
@@ -49,7 +50,7 @@ export async function GET() {
   const conversionRate = totalProspects > 0 ? Math.round((totalClients / totalProspects) * 100) : 0;
   const proposalAcceptRate = proposalsSent > 0 ? Math.round((proposalsAccepted / proposalsSent) * 100) : 0;
 
-  return NextResponse.json({
+  const body = {
     totalProspects,
     totalClients,
     activeProjects,
@@ -63,5 +64,6 @@ export async function GET() {
     overdueTasks,
     teamMembers,
     recentWins,
-  });
+  };
+  return NextResponse.json((await canSeeFinance(auth.session)) ? body : redactExecutive(body));
 }

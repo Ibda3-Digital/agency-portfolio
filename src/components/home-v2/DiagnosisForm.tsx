@@ -205,7 +205,7 @@ export default function DiagnosisForm({ waUrl }: { waUrl: string }) {
             />
             <button type="submit" className={`${s.pill} ${s.pillGrad} ${s.dgGo}`}>
               <span>{t("start")}</span>
-              <span className={s.flip} aria-hidden="true">→</span>
+              <span className={`${s.flip} ${s.dgArrow}`} aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" /></svg></span>
             </button>
           </div>
           {err(SITE_URL_FIELD)}
@@ -266,7 +266,7 @@ export default function DiagnosisForm({ waUrl }: { waUrl: string }) {
               ) : (
                 <>
                   <span>{t("submit")}</span>
-                  <span className={s.flip} aria-hidden="true">→</span>
+                  <span className={`${s.flip} ${s.dgArrow}`} aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" /></svg></span>
                 </>
               )}
             </button>

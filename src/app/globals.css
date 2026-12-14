@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
-@variant dark (&:where(.dark, .dark *));
+/* .dark = public site toggle; .os-dark = admin shell toggle (src/app/admin/layout.tsx). */
+@variant dark (&:where(.dark, .dark *, .os-dark, .os-dark *));
+/* Admin dark mode only, and never inside a panel that deliberately stays white (.os-light). */
+@custom-variant os-dark (&:where(.os-dark *):not(.os-light, .os-light *));
 
 :root {
   --bg: #f5f6fa;
@@ -11,21 +14,24 @@
   --txt-muted: #666666;
   --ln: rgba(10, 10, 10, 0.1);
   --ln-soft: rgba(0, 0, 0, 0.06);
-  --prim: #0066ff;
-  --prim-dark: #0057e6;
-  --acc: #0066ff;
-  --acc-dark: #0052d6;
+  /* Brand blue #00AAFF. Text/icons on light surfaces use the darker #006699 (5.7:1 on #f6f5f1, 5.2:1 on #ecebe5);
+     fills use #00AAFF itself with near-black text (7.7:1). */
+  --prim: #006699;
+  --prim-dark: #005F8F;
+  --prim-strong: #00AAFF;
+  --acc: #d4c420;
+  --acc-dark: #b8a900;
   --grid-line: rgba(10, 10, 10, 0.04);
   --glow-opacity: 0.06;
-  --pill-bg: rgba(0, 102, 255, 0.06);
-  --card-from: rgba(0, 102, 255, 0.04);
+  --pill-bg: rgba(0, 170, 255, 0.06);
+  --card-from: rgba(0, 170, 255, 0.04);
   --card-border: rgba(10, 10, 10, 0.1);
   --nav-bg: rgba(250, 250, 250, 0.85);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --duration: 0.6s;
-  /* Brand gradient: Ibda3 electric blue (no purple) */
-  --grad-a: #0066ff;
-  --grad-b: #0066ff;
+  /* Brand accent, flat (a and b are equal, so "gradients" render solid) */
+  --grad-a: #00AAFF;
+  --grad-b: #00AAFF;
 }
 
 .dark {
@@ -35,25 +41,28 @@
   --surf-2: #0e0e0e;
   --surf-3: #161616;
   --txt-muted: #888888;
-  --ln: rgba(77, 148, 255, 0.12);
+  --ln: rgba(255, 255, 255, 0.12);
   --ln-soft: rgba(255, 255, 255, 0.06);
-  --prim: #4d94ff;
-  --prim-dark: #0057e6;
-  --acc: #4d94ff;
-  --acc-dark: #0066ff;
-  --grid-line: rgba(77, 148, 255, 0.04);
+  /* Dark mode: #00AAFF for text, icons and fills (7.7:1 on #0a0a0a) */
+  --prim: #00AAFF;
+  --prim-dark: #0099E6;
+  --prim-strong: #00AAFF;
+  --acc: #f5e642;
+  --acc-dark: #d4c420;
+  --grid-line: rgba(255, 255, 255, 0.04);
   --glow-opacity: 0.15;
-  --pill-bg: rgba(77, 148, 255, 0.06);
-  --card-from: rgba(77, 148, 255, 0.04);
-  --card-border: rgba(77, 148, 255, 0.1);
+  --pill-bg: rgba(0, 170, 255, 0.06);
+  --card-from: rgba(0, 170, 255, 0.04);
+  --card-border: rgba(255, 255, 255, 0.1);
   --nav-bg: rgba(10, 10, 10, 0.85);
-  --grad-a: #4d94ff;
-  --grad-b: #4d94ff;
+  --grad-a: #00AAFF;
+  --grad-b: #00AAFF;
 }
 
 @theme inline {
   --color-primary: var(--prim);
   --color-primary-dark: var(--prim-dark);
+  --color-primary-strong: var(--prim-strong);
   --color-background: var(--bg);
   --color-foreground: var(--fg);
   --color-accent: var(--acc);
@@ -103,74 +112,132 @@ body {
 }
 
 /* ─── IBDA3 OS Admin Design System (Light Premium) ─── */
-.admin-os {
-  --os-bg: #F7F4FF;
+/* Light tokens. `.os-light` re-applies them inside a container that deliberately stays
+   white in dark mode (e.g. FormCard), so token-coloured text in it stays dark-on-white. */
+.admin-os,
+.admin-os .os-light {
+  --os-bg: #F5F5F3;
   --os-surface: #ffffff;
-  --os-surface-2: #FAFAFE;
+  --os-surface-2: #FAFAF9;
   --os-surface-3: #ffffff;
-  --os-hover: #F1F5F9;
-  --os-border: #E5E7EB;
-  --os-border-hover: #D1D5DB;
-  --os-text: #0F172A;
-  --os-text-muted: #475569;
-  --os-text-dim: #64748B;
-  --os-purple: #0066FF;
-  --os-purple-glow: rgba(0, 102, 255, 0.12);
-  --os-purple-subtle: rgba(0, 102, 255, 0.05);
+  --os-hover: #F2F2F0;
+  --os-border: #E6E6E2;
+  --os-border-hover: #D9D9D4;
+  --os-text: #0B0B0C;
+  --os-text-muted: #5D5D65;
+  --os-text-dim: #66666E;
+  /* Brand primary (= --prim-dark; --prim #8B6FE0 is too light for text on white).
+     Scoped copies, not var(--prim): html.dark follows the public site toggle, not .os-dark. */
+  --os-purple: #0077B3;
+  --os-purple-glow: rgba(0, 170, 255, 0.10);
+  --os-purple-subtle: rgba(0, 170, 255, 0.06);
+  /* Fill for small white text: white on #0077B3 = 4.9:1 */
+  --os-purple-strong: #006699;
+  /* Purple -> blue brand gradient; deeper start (= public diagnostic CTA) keeps white text >= 4.5:1 */
+  --os-grad-a: #0077B3;
+  --os-grad-b: #0077B3;
   --os-green: #10b981;
   --os-blue: #3b82f6;
   --os-amber: #f59e0b;
   --os-red: #ef4444;
+  /* Secondary text: = --os-text-dim in light, brighter in dark (dim fails on dark cards). */
+  --os-text-soft: #66666E;
+  /* Placeholders, hints and other faint text. */
+  --os-text-faint: #8A8A92;
+  /* Form controls (inputs, selects, secondary buttons). */
+  --os-control-bg: #ffffff;
+  --os-control-border: #D9D9D4;
+  --os-control-hover: #FAFAF9;
+  /* Official brand purple for accent text and icons. */
+  --os-brand: #0077B3;
+  /* Primary button fill: white text >= 4.5:1 in both themes. */
+  --os-btn-a: #0077B3;
+  --os-btn-b: #0077B3;
+  --os-on-accent: #ffffff;
+  /* Neutral primary button (.os-btn-primary): charcoal in light, light neutral in dark. */
+  --os-primary-bg: #0B0B0C;
+  --os-primary-hover: #2A2A2E;
+  --os-primary-fg: #ffffff;
+  /* Pop-ups: backdrop and panel surface. */
+  --os-overlay: rgba(15, 23, 42, 0.45);
+  --os-popover: #ffffff;
+  /* Semantic statuses: text, tinted background, border. */
+  --os-success-fg: #007A55;
+  --os-success-bg: #ECFDF5;
+  --os-success-border: #D0FAE5;
+  --os-warning-fg: #BB4D00;
+  --os-warning-bg: #FFFBEB;
+  --os-warning-border: #FEF3C6;
+  --os-danger-fg: #C10007;
+  --os-danger-bg: #FEF2F2;
+  --os-danger-border: #FFE2E2;
+  --os-info-fg: #006699;
+  --os-info-bg: #E6F6FF;
+  --os-info-border: #C7EAFF;
+  /* V2 accent: brand fill #00AAFF with near-black text; text-safe ink for links and active states. */
+  --os-accent: #00AAFF;
+  --os-accent-ink: #006699;
+  --os-accent-soft: #E6F6FF;
+}
+
+.admin-os {
   color: var(--os-text);
   background: var(--os-bg);
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+/* Inherited text inside a white-in-dark container follows its light tokens. */
+:where(.admin-os .os-light) {
+  color: var(--os-text);
+}
+
 .admin-os.os-dark {
-  --os-bg: #0B0B14;
-  --os-surface: #131320;
-  --os-surface-2: #1A1A2E;
-  --os-surface-3: #1E1E32;
-  --os-hover: #24243A;
-  --os-border: #2A2A3E;
-  --os-border-hover: #3A3A52;
-  --os-text: #E4E4E7;
-  --os-text-muted: #9CA3AF;
-  --os-text-dim: #6B7280;
-  --os-purple: #4d94ff;
-  --os-purple-glow: rgba(77, 148, 255, 0.15);
-  --os-purple-subtle: rgba(77, 148, 255, 0.08);
-}
-
-.admin-os.os-dark .os-gradient-blob-1 {
-  background: radial-gradient(circle, rgba(139,0,255,0.1), transparent 70%);
-}
-.admin-os.os-dark .os-gradient-blob-2 {
-  background: radial-gradient(circle, rgba(37,99,235,0.06), transparent 70%);
-}
-
-.admin-os .os-gradient-blob {
-  position: fixed;
-  border-radius: 50%;
-  filter: blur(120px);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.admin-os .os-gradient-blob-1 {
-  top: -10%;
-  right: -5%;
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle, rgba(139,0,255,0.06), transparent 70%);
-}
-
-.admin-os .os-gradient-blob-2 {
-  bottom: -15%;
-  left: 10%;
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, rgba(37,99,235,0.04), transparent 70%);
+  --os-bg: #0B0B0D;
+  --os-surface: #141417;
+  --os-surface-2: #1A1A1E;
+  --os-surface-3: #1E1E22;
+  --os-hover: #202025;
+  --os-border: #26262B;
+  --os-border-hover: #34343A;
+  --os-text: #F3F3F4;
+  --os-text-muted: #A3A3AC;
+  --os-text-dim: #8A8A93;
+  --os-purple: #4CC3FF;
+  --os-purple-glow: rgba(0, 170, 255, 0.14);
+  --os-purple-subtle: rgba(0, 170, 255, 0.08);
+  --os-purple-strong: #0077B3;
+  /* = .dark --grad-a / --grad-b */
+  --os-grad-a: #0077B3;
+  --os-grad-b: #0077B3;
+  --os-text-soft: #A3A3AC;
+  --os-text-faint: #7B7B85;
+  --os-control-bg: #1A1A1E;
+  --os-control-border: #34343A;
+  --os-control-hover: #202025;
+  --os-brand: #4CC3FF;
+  /* Same fill as light, so white text on it stays readable. */
+  --os-btn-a: #0077B3;
+  --os-btn-b: #0077B3;
+  --os-overlay: rgba(0, 0, 0, 0.65);
+  --os-popover: #1A1A1E;
+  --os-success-fg: #5EE9B5;
+  --os-success-bg: rgba(16, 185, 129, 0.12);
+  --os-success-border: rgba(16, 185, 129, 0.3);
+  --os-warning-fg: #FFD230;
+  --os-warning-bg: rgba(245, 158, 11, 0.12);
+  --os-warning-border: rgba(245, 158, 11, 0.3);
+  --os-danger-fg: #FFA2A2;
+  --os-danger-bg: rgba(239, 68, 68, 0.12);
+  --os-danger-border: rgba(239, 68, 68, 0.3);
+  --os-info-fg: #7FD4FF;
+  --os-info-bg: rgba(0, 170, 255, 0.12);
+  --os-info-border: rgba(0, 170, 255, 0.3);
+  --os-primary-bg: #E7E7EA;
+  --os-primary-hover: #FFFFFF;
+  --os-primary-fg: #111114;
+  --os-accent: #00AAFF;
+  --os-accent-ink: #4CC3FF;
+  --os-accent-soft: #0C2633;
 }
 
 @keyframes os-fade-in {
@@ -181,6 +248,27 @@ body {
 @keyframes os-shimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
+}
+
+/* Neutral primary action: solid, no gradient or coloured shadow. Brand purple only on the focus ring. */
+.os-btn-primary {
+  background-color: var(--os-primary-bg);
+  color: var(--os-primary-fg);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.os-btn-primary:hover {
+  background-color: var(--os-primary-hover);
+}
+.os-btn-primary:focus-visible {
+  outline: 2px solid var(--os-purple);
+  outline-offset: 2px;
+}
+.os-btn-primary:disabled,
+.os-btn-primary[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background-color: var(--os-primary-bg);
 }
 
 .os-skeleton {
@@ -251,7 +339,7 @@ body {
 
 /* ─── Homepage hero ─── */
 
-/* Blue brand gradient on text. The inline-block + padding keeps
+/* Electric blue brand gradient on text. The inline-block + padding keeps
    descenders (the "g" in "grow") inside the painted background box. */
 .text-gradient-brand {
   display: inline-block;
@@ -269,9 +357,7 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    radial-gradient(55% 45% at 82% 12%, color-mix(in srgb, var(--grad-b) 12%, transparent) 0%, transparent 72%),
-    radial-gradient(45% 40% at 6% 4%, color-mix(in srgb, var(--grad-a) 12%, transparent) 0%, transparent 70%);
+  background: none;
 }
 
 .hero-rule {
@@ -282,6 +368,13 @@ body {
   outline: 2px solid var(--prim);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+/* A dialog panel takes focus only so screen readers announce it (src/components/admin/dialog.tsx);
+   it is a container, not a control, so no ring and it keeps its own corner radius. */
+[role="dialog"][tabindex="-1"]:focus-visible {
+  outline: none;
+  border-radius: revert-layer;
 }
 
 @keyframes marquee {
@@ -334,7 +427,7 @@ body {
 }
 .prose-blog ul, .prose-blog ol {
   margin-bottom: 1.25rem;
-  padding-left: 1.5rem;
+  padding-inline-start: 1.5rem;
 }
 .prose-blog ul { list-style-type: disc; }
 .prose-blog ol { list-style-type: decimal; }
@@ -351,8 +444,8 @@ body {
   color: var(--prim-dark);
 }
 .prose-blog blockquote {
-  border-left: 3px solid var(--prim);
-  padding-left: 1rem;
+  border-inline-start: 3px solid var(--prim);
+  padding-inline-start: 1rem;
   margin: 1.5rem 0;
   font-style: italic;
   color: var(--txt-muted);
@@ -560,4 +653,54 @@ body:has([data-contact-cine]) nav[aria-label="Breadcrumb"] {
 }
 body:has([data-contact-cine]) nav[aria-label="Breadcrumb"] ol {
   color: rgba(220, 230, 255, 0.62);
+}
+
+/* V2: no purple in the admin. Tailwind colour utilities read --color-*; inside .admin-os the purple,
+   violet, indigo and fuchsia scales resolve to Ibda3 blue (500+ are text-safe on white, white-safe as fills). */
+.admin-os {
+  font-family: var(--font-admin), Inter, system-ui, sans-serif;
+  --color-purple-50: #E6F6FF;
+  --color-purple-100: #CCEEFF;
+  --color-purple-200: #99DDFF;
+  --color-purple-300: #66CCFF;
+  --color-purple-400: #33BBFF;
+  --color-purple-500: #0077B3;
+  --color-purple-600: #006699;
+  --color-purple-700: #00557F;
+  --color-purple-800: #004466;
+  --color-purple-900: #00334D;
+  --color-purple-950: #001F2E;
+  --color-violet-50: #E6F6FF;
+  --color-violet-100: #CCEEFF;
+  --color-violet-200: #99DDFF;
+  --color-violet-300: #66CCFF;
+  --color-violet-400: #33BBFF;
+  --color-violet-500: #0077B3;
+  --color-violet-600: #006699;
+  --color-violet-700: #00557F;
+  --color-violet-800: #004466;
+  --color-violet-900: #00334D;
+  --color-violet-950: #001F2E;
+  --color-indigo-50: #E6F6FF;
+  --color-indigo-100: #CCEEFF;
+  --color-indigo-200: #99DDFF;
+  --color-indigo-300: #66CCFF;
+  --color-indigo-400: #33BBFF;
+  --color-indigo-500: #0077B3;
+  --color-indigo-600: #006699;
+  --color-indigo-700: #00557F;
+  --color-indigo-800: #004466;
+  --color-indigo-900: #00334D;
+  --color-indigo-950: #001F2E;
+  --color-fuchsia-50: #E6F6FF;
+  --color-fuchsia-100: #CCEEFF;
+  --color-fuchsia-200: #99DDFF;
+  --color-fuchsia-300: #66CCFF;
+  --color-fuchsia-400: #33BBFF;
+  --color-fuchsia-500: #0077B3;
+  --color-fuchsia-600: #006699;
+  --color-fuchsia-700: #00557F;
+  --color-fuchsia-800: #004466;
+  --color-fuchsia-900: #00334D;
+  --color-fuchsia-950: #001F2E;
 }

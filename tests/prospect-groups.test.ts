@@ -313,8 +313,7 @@ test("old links keep working: status= and due= still filter, group= is optional"
   const page = read("src/app/admin/prospecting/page.tsx");
   assert.match(page, /statusFilter === "ALL" && dueFilter === "ALL" && !legacyEvidence \? "NEW_LEADS" : null/);
   assert.match(page, /if \(status === "ALL" && due === "ALL" && group\) qs\.set\("group", group\);/);
-  const nav = read("src/lib/admin-nav.ts");
-  assert.match(nav, /\/admin\/prospecting\?status=MEETING,PROPOSAL_SENT,NEGOTIATION/);
+  assert.match(page, /searchParams\.get\("status"\)/, "in-talks links such as ?status=MEETING,PROPOSAL_SENT,NEGOTIATION keep filtering");
 });
 
 // ─── Phase 2 UI fixes (2026-11-15) ───────────────────────────────────────
@@ -367,7 +366,7 @@ test("list page: mobile tab grid, labelled score only, Clients without send badg
   assert.match(page, /className="grid grid-cols-2 [^"]*sm:flex/);
   assert.match(page, /p\.score != null && !!p\.scoreLabel && <ScoreBadge/);
   assert.match(page, /showsSendEvidence\(prospect\.summary\?\.group\) && <SendChip/);
-  assert.match(page, /<td colSpan=\{4\}[^>]*>\{renderMenuItems\(p, "row"\)\}<\/td>/);
+  assert.match(page, /<td colSpan=\{5\}[^>]*>\{renderMenuItems\(p, "row"\)\}<\/td>/);
   assert.match(page, /id=\{`actions-\$\{where\}-\$\{p\.id\}`\}/); // card and table copies never share an id
   assert.doesNotMatch(page, /<details>\s*<summary title="More actions"/);
   // Send-confirm safeguards unchanged: four armed sends, nothing recorded on click.
@@ -414,7 +413,7 @@ test("prospect page: overview first, then contact, first message, conversation, 
   assert.match(adv, /onChange=\{\(e\) => handleStatusChange\(e\.target\.value\)\}/);
   assert.equal((page.match(/handleStatusChange\(e\.target\.value\)/g) ?? []).length, 1);
   // Existing safeguards and tools are still on the page, unchanged.
-  for (const m of ["<OutreachDraftPanel prospect={prospect} onRecorded={refreshData} />", '<ContactCheck channel="WHATSAPP"', '<ContactCheck channel="INSTAGRAM"', "<PlaybookPanel", "handleConvertToLead", "handleOwnerChange", "/edit`}"]) {
+  for (const m of ["<OutreachDraftPanel prospect={prospect} onRecorded={refreshData} />", '<ContactCheck channel="WHATSAPP"', '<ContactCheck channel="INSTAGRAM"', "<ContactDetails contact={prospect}", "handleConvertToClient", "handleOwnerChange", "/edit`}"]) {
     assert.ok(page.includes(m), `missing ${m}`);
   }
   // Channels open only when confirmed by hand.

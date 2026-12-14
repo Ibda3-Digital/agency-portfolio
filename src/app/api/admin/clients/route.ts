@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { requireTeam } from "@/lib/authz";
+import { redactClient, stripFields, CLIENT_MONEY_FIELDS } from "@/lib/finance-access";
+import { requireTeam, canSeeFinance } from "@/lib/authz";
 import { z } from "zod";
 import { prisma, hasPrisma } from "@/lib/prisma";
 
@@ -12,6 +13,7 @@ const createSchema = z.object({
   whatsapp: z.string().optional().default(""),
   email: z.string().optional().default(""),
   website: z.string().optional().default(""),
+  instagram: z.string().max(100).optional().default("").transform((v) => v.trim().replace(/^@/, "")),
   industry: z.string().optional().default(""),
   contractValue: z.number().nonnegative().optional().default(0),
   acquisitionSource: z.string().optional().default(""),
@@ -48,10 +50,14 @@ export async function GET(req: Request) {
     include: {
       accountManager: { select: { id: true, fullName: true, avatarInitials: true } },
       _count: { select: { projects: true, proposals: true, notes: true } },
+      // V2 list: open projects by name, and the Instagram handle of the prospect the client came from.
+      projects: { where: { status: { notIn: ["LIVE", "COMPLETED"] } }, select: { id: true, name: true }, orderBy: { updatedAt: "desc" }, take: 5 },
+      prospect: { select: { instagram: true } },
     },
     orderBy: { updatedAt: "desc" },
   });
 
+  if (!(await canSeeFinance(auth.session))) return NextResponse.json(clients.map((c) => redactClient(c)));
   return NextResponse.json(clients);
 }
 
@@ -68,7 +74,7 @@ export async function POST(req: Request) {
     const msgs = Object.entries(flat.fieldErrors).map(([k, v]) => `${k}: ${(v as string[]).join(", ")}`);
     return NextResponse.json({ error: msgs.join("; ") || "Invalid input" }, { status: 400 });
   }
-  const data = parsed.data;
+  const data = (await canSeeFinance(session)) ? parsed.data : stripFields(parsed.data, CLIENT_MONEY_FIELDS);
 
   const client = await prisma.client.create({
     data: {

@@ -112,14 +112,14 @@ test("homepage: four service groups, each linking once to its Services-page sect
 
 test("homepage hero: slogan lockup kept, new headline, and step 1 of the diagnosis form only (FR/EN/AR)", async () => {
   const copy = {
-    fr: ["Votre site web mérite mieux.", "Diagnostic gratuit", "Adresse de votre site"],
-    en: ["Your website deserves better.", "Free diagnosis", "Your website address"],
-    ar: ["موقعك يستحق الأفضل.", "تشخيص مجاني", "رابط موقعك"],
+    fr: ["Un meilleur site. Une meilleure entreprise.", "Diagnostic gratuit", "Adresse de votre site"],
+    en: ["A better website. A better business.", "Free diagnosis", "Your website address"],
+    ar: ["موقع أفضل. أعمال أفضل.", "تشخيص مجاني", "رابط موقعك"],
   } as const;
   for (const locale of ["fr", "en", "ar"] as const) {
     const markup = await renderHome(locale);
     assert.match(markup, /<h1[^>]*lang="en"[\s\S]*We build[\s\S]*You grow[\s\S]*<\/h1>/, `${locale}: English slogan lockup`);
-    for (const text of copy[locale]) assert.ok(markup.includes(text), `${locale}: ${text}`);
+    for (const text of copy[locale]) assert.ok(markup.replace(/<[^>]+>/g, "").includes(text), `${locale}: ${text}`);
     const fields = inputs(markup);
     const url = fields.find((a) => attr(a, "name") === "siteUrl");
     assert.ok(url, `${locale}: the address field is named siteUrl`);
@@ -135,7 +135,7 @@ test("homepage hero: slogan lockup kept, new headline, and step 1 of the diagnos
   }
 });
 
-test("homepage hero: the diagnosis card holds the headline, three trust indicators and the unchanged form (FR/EN/AR)", async () => {
+test("homepage hero: the diagnosis card holds the kicker, headline, three trust indicators and the unchanged form (FR/EN/AR)", async () => {
   const trust = {
     fr: ["Gratuit", "Sans engagement", "Aucun accès à votre site requis"],
     en: ["Free", "No commitment", "No access to your site needed"],
@@ -146,7 +146,8 @@ test("homepage hero: the diagnosis card holds the headline, three trust indicato
     const card = markup.slice(markup.indexOf('class="grid12 heroBody dgCard"'), markup.indexOf('id="offer"'));
     assert.match(markup, /class="grid12 heroBody dgCard" data-assistant-avoid="(true)?"/, `${locale}: the chat launcher avoids the whole card`);
     assert.ok(card.length > 0, `${locale}: the card wraps the hero body`);
-    const items = [...card.matchAll(/<li><svg[^>]*aria-hidden="true"[\s\S]*?<\/svg><span>([^<]+)<\/span><\/li>/g)].map((m) => m[1].replace(/&#x27;/g, "'"));
+    const items = [...card.matchAll(/<li>([^<]+)<\/li>/g)].map((m) => m[1].replace(/&#x27;/g, "'"));
+    assert.ok(card.includes((msgs[locale].HomeV2 as Record<string, string>).dg_label), `${locale}: kicker inside the card`);
     assert.deepEqual(items, [...trust[locale]], `${locale}: trust indicators`);
     for (const needle of ['name="siteUrl"', 'data-wa-placement="home_hero"', 'id="home-v2-value"']) assert.ok(card.includes(needle), `${locale}: ${needle} inside the card`);
   }

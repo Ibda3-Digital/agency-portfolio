@@ -62,7 +62,15 @@ async function signContract(args: {
   let clientId = contract.clientId;
   let client = contract.client;
 
-  // Step 1 — create Client if missing.
+  // Step 1 — reuse the client already made from this contact (V2 "Convert to client"), else create it.
+  if (!client && contract.prospect) {
+    const existing = await prisma.client.findFirst({ where: { prospectId: contract.prospect.id }, orderBy: { createdAt: "asc" } });
+    if (existing) {
+      client = existing;
+      clientId = existing.id;
+      await prisma.contract.update({ where: { id: contract.id }, data: { clientId } });
+    }
+  }
   if (!client && contract.prospect) {
     const p = contract.prospect;
     client = await prisma.client.create({

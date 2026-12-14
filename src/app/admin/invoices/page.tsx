@@ -1,13 +1,15 @@
 "use client";
 
+import { MoneySummary } from "@/components/admin/money-summary";
+import { PaymentsDialog } from "@/components/admin/payments-dialog";
+import { useDialog } from "@/components/admin/dialog";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Receipt, DollarSign, AlertCircle, Clock, Plus, Download,
+  Receipt, AlertCircle, Plus, Download,
   CheckCircle, Trash2, X, Loader2,
 } from "lucide-react";
 import { PageHeader } from "@/components/admin/page-header";
-import { StatCard } from "@/components/admin/stat-card";
 import { FilterTabs } from "@/components/admin/filter-tabs";
 import { EmptyState } from "@/components/admin/empty-state";
 import { Badge } from "@/components/admin/badge";
@@ -33,6 +35,8 @@ type Invoice = {
   paidAt: string | null;
   notes: string | null;
   createdAt: string;
+  /** V2: payments recorded against this invoice (none for invoices paid before payment tracking). */
+  payments?: { id: string; amount: number; method: string; paidAt: string; reference: string }[];
 };
 
 type Proposal = {
@@ -86,8 +90,15 @@ export default function InvoicesPage() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("ALL");
   const [showForm, setShowForm] = useState(false);
+  useEffect(() => {
+    // Opened from "Create invoice" on a client or project, or the Create menu.
+    const id = setTimeout(() => { if (/[?&](new=1|clientId=|projectId=)/.test(window.location.search)) setShowForm(true); }, 0);
+    return () => clearTimeout(id);
+  }, []);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ kind: "error" | "success"; msg: string } | null>(null);
+  const [payFor, setPayFor] = useState<Invoice | null>(null);
+  const [moneyKey, setMoneyKey] = useState(0);
 
   /* fetch data */
   useEffect(() => {
@@ -110,12 +121,6 @@ export default function InvoicesPage() {
   }, [invoices, filter]);
 
   /* stats */
-  const stats = useMemo(() => {
-    const totalRevenue = invoices.filter((i) => i.status === "PAID").reduce((s, i) => s + i.total, 0);
-    const outstanding = invoices.filter((i) => ["SENT", "OVERDUE"].includes(i.status)).reduce((s, i) => s + i.total, 0);
-    const overdueCount = invoices.filter((i) => i.status === "OVERDUE").length;
-    return { total: invoices.length, totalRevenue, outstanding, overdueCount };
-  }, [invoices]);
 
   const tabs = STATUSES.map((s) => ({
     value: s,
@@ -124,16 +129,16 @@ export default function InvoicesPage() {
   }));
 
   /* actions */
-  async function markPaid(id: string) {
-    const res = await fetch(`/api/admin/invoices/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status: "PAID" }),
-    });
-    if (res.ok) {
-      const updated = await res.json();
-      setInvoices((prev) => prev.map((i) => (i.id === id ? updated : i)));
-    }
+  /** V2: payments are recorded one by one (partial, cash…); the invoice becomes PAID when the balance reaches zero. */
+  function markPaid(id: string) {
+    const inv = invoices.find((i) => i.id === id);
+    if (inv) setPayFor(inv);
+  }
+
+  async function reloadInvoices() {
+    const r = await fetch("/api/admin/invoices");
+    if (r.ok) { const d = await r.json(); setInvoices(d.invoices ?? d); }
+    setMoneyKey((k) => k + 1);
   }
 
   async function deleteInvoice(id: string) {
@@ -212,7 +217,7 @@ export default function InvoicesPage() {
         actions={
           <button
             onClick={() => setShowForm(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-medium bg-gradient-to-r from-[#8B00FF] to-[#C026D3] text-white shadow-md shadow-purple-500/20 hover:shadow-lg hover:shadow-purple-500/30 transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-medium os-btn-primary transition-all"
           >
             <Plus className="w-4 h-4" />
             New Invoice
@@ -220,13 +225,8 @@ export default function InvoicesPage() {
         }
       />
 
-      {/* Stats row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
-        <StatCard value={stats.total} label="Total invoices" icon={<Receipt className="w-5 h-5" />} index={0} />
-        <RevenueStatCard value={stats.totalRevenue} />
-        <StatCard value={stats.outstanding} label="Outstanding" icon={<Clock className="w-5 h-5" />} index={2} suffix=" MAD" />
-        <StatCard value={stats.overdueCount} label="Overdue" icon={<AlertCircle className="w-5 h-5" />} index={3} />
-      </div>
+      {/* V2 money figures: received (with cash), outstanding, expenses, profit */}
+      <MoneySummary refreshKey={moneyKey} />
 
       {/* Filters */}
       <div className="mb-4">
@@ -247,7 +247,7 @@ export default function InvoicesPage() {
             invoices.length === 0 ? (
               <button
                 onClick={() => setShowForm(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-medium bg-gradient-to-r from-[#8B00FF] to-[#C026D3] text-white shadow-md shadow-purple-500/20"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-medium os-btn-primary"
               >
                 <Plus className="w-4 h-4" />
                 Create Invoice
@@ -260,33 +260,33 @@ export default function InvoicesPage() {
           {/* Mobile cards */}
           <div className="md:hidden space-y-3">
             {filtered.map((inv) => (
-              <div key={inv.id} className="p-3.5 rounded-xl border border-[var(--os-border)] bg-white/80">
+              <div key={inv.id} className="p-3.5 rounded-xl border border-[var(--os-border)] bg-[var(--os-surface)]/80">
                 <div className="flex items-start justify-between gap-2 mb-1.5">
                   <div>
-                    <span className="text-[13px] font-medium text-[#0F172A]">{inv.invoiceNumber}</span>
-                    <p className="text-[11px] text-[#475569]">{inv.clientName}</p>
+                    <span className="text-[13px] font-medium text-[var(--os-text)]">{inv.invoiceNumber}</span>
+                    <p className="text-[11px] text-[var(--os-text-muted)]">{inv.clientName}</p>
                   </div>
                   <Badge variant={STATUS_BADGE[inv.status] as "blue" | "green" | "red" | "default"} size="sm">{inv.status}</Badge>
                 </div>
                 <div className="flex items-center justify-between mt-2">
-                  <span className="text-[14px] font-semibold text-[#0F172A]">{formatMAD(inv.total)} <span className="text-[10px] text-[#9CA3AF]">{inv.currency}</span></span>
+                  <span className="text-[14px] font-semibold text-[var(--os-text)]">{formatMAD(inv.total)} <span className="text-[10px] text-[#9CA3AF] os-dark:text-[var(--os-text-soft)]">{inv.currency}</span></span>
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => downloadPdf(inv)}
                       disabled={downloadingId === inv.id || !canDownload(inv)}
                       aria-busy={downloadingId === inv.id}
-                      className="p-1.5 rounded-lg text-[#475569] hover:text-[#8B00FF] hover:bg-purple-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[#475569]"
+                      className="p-1.5 rounded-lg text-[var(--os-text-muted)] hover:text-[var(--os-brand)] hover:bg-purple-50 os-dark:hover:bg-purple-500/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--os-text-muted)]"
                       title={canDownload(inv) ? "Download PDF" : "Missing required data"}
                     >
                       {downloadingId === inv.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
                     </button>
                     {inv.status !== "PAID" && inv.status !== "CANCELLED" && (
-                      <button onClick={() => markPaid(inv.id)} className="p-1.5 rounded-lg text-[#475569] hover:text-emerald-600 hover:bg-emerald-50 transition-colors" title="Mark Paid"><CheckCircle className="w-3.5 h-3.5" /></button>
+                      <button onClick={() => markPaid(inv.id)} className="p-1.5 rounded-lg text-[var(--os-text-muted)] hover:text-emerald-600 os-dark:hover:text-emerald-400 hover:bg-emerald-50 os-dark:hover:bg-emerald-500/10 transition-colors" title="Record payment" aria-label="Record payment"><CheckCircle className="w-3.5 h-3.5" /></button>
                     )}
-                    <button onClick={() => deleteInvoice(inv.id)} className="p-1.5 rounded-lg text-[#475569] hover:text-red-600 hover:bg-red-50 transition-colors" title="Delete"><Trash2 className="w-3.5 h-3.5" /></button>
+                    <button onClick={() => deleteInvoice(inv.id)} className="p-1.5 rounded-lg text-[var(--os-text-muted)] hover:text-red-600 os-dark:hover:text-red-400 hover:bg-red-50 os-dark:hover:bg-red-500/10 transition-colors" title="Delete"><Trash2 className="w-3.5 h-3.5" /></button>
                   </div>
                 </div>
-                <p className="text-[10px] text-[#64748B] mt-1">Due: {relativeDate(inv.dueDate)}</p>
+                <p className="text-[10px] text-[var(--os-text-soft)] mt-1">Due: {relativeDate(inv.dueDate)}</p>
               </div>
             ))}
           </div>
@@ -296,40 +296,46 @@ export default function InvoicesPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-[var(--os-border)] bg-gray-50/80">
-                    <th className="text-left px-4 py-3 text-[#475569] font-medium text-xs">Invoice #</th>
-                    <th className="text-left px-4 py-3 text-[#475569] font-medium text-xs">Client</th>
-                    <th className="text-left px-4 py-3 text-[#475569] font-medium text-xs">Amount</th>
-                    <th className="text-left px-4 py-3 text-[#475569] font-medium text-xs">Status</th>
-                    <th className="text-left px-4 py-3 text-[#475569] font-medium text-xs hidden lg:table-cell">Due Date</th>
-                    <th className="text-left px-4 py-3 text-[#475569] font-medium text-xs hidden lg:table-cell">Created</th>
-                    <th className="text-right px-4 py-3 text-[#475569] font-medium text-xs">Actions</th>
+                  <tr className="border-b border-[var(--os-border)] bg-gray-50/80 os-dark:bg-[var(--os-surface-2)]">
+                    <th className="text-left px-4 py-3 text-[var(--os-text-muted)] font-medium text-xs">Invoice #</th>
+                    <th className="text-left px-4 py-3 text-[var(--os-text-muted)] font-medium text-xs">Client</th>
+                    <th className="text-left px-4 py-3 text-[var(--os-text-muted)] font-medium text-xs">Amount</th>
+                    <th className="text-left px-4 py-3 text-[var(--os-text-muted)] font-medium text-xs">Status</th>
+                    <th className="text-left px-4 py-3 text-[var(--os-text-muted)] font-medium text-xs hidden lg:table-cell">Due Date</th>
+                    <th className="text-left px-4 py-3 text-[var(--os-text-muted)] font-medium text-xs hidden lg:table-cell">Created</th>
+                    <th className="text-right px-4 py-3 text-[var(--os-text-muted)] font-medium text-xs">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filtered.map((inv) => (
-                    <tr key={inv.id} className="border-b border-[var(--os-border)] hover:bg-gray-50 transition-colors">
+                    <tr key={inv.id} className="border-b border-[var(--os-border)] hover:bg-gray-50 os-dark:hover:bg-[var(--os-surface-2)] transition-colors">
                       <td className="px-4 py-3">
-                        <span className="text-[#0F172A] font-medium text-[13px]">{inv.invoiceNumber}</span>
+                        <span className="text-[var(--os-text)] font-medium text-[13px]">{inv.invoiceNumber}</span>
                       </td>
-                      <td className="px-4 py-3 text-[#475569] text-xs">{inv.clientName}</td>
+                      <td className="px-4 py-3 text-[var(--os-text-muted)] text-xs">{inv.clientName}</td>
                       <td className="px-4 py-3">
-                        <span className="text-[14px] font-semibold text-[#0F172A]">
-                          {formatMAD(inv.total)} <span className="text-[10px] font-normal text-[#9CA3AF]">{inv.currency}</span>
+                        <span className="text-[14px] font-semibold text-[var(--os-text)]">
+                          {formatMAD(inv.total)} <span className="text-[10px] font-normal text-[#9CA3AF] os-dark:text-[var(--os-text-soft)]">{inv.currency}</span>
                         </span>
+                        {!!inv.payments?.length && (
+                          <span className="block text-[11px] text-[var(--os-text-soft)]">
+                            Paid {formatMAD(inv.payments.reduce((t, p) => t + p.amount, 0))}
+                            {inv.status !== "PAID" && <> · balance {formatMAD(Math.max(0, inv.total - inv.payments.reduce((t, p) => t + p.amount, 0)))}</>}
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-3">
                         <Badge variant={STATUS_BADGE[inv.status] as "blue" | "green" | "red" | "default"} dot size="sm">{inv.status}</Badge>
                       </td>
-                      <td className="px-4 py-3 text-[#64748B] text-xs hidden lg:table-cell">{relativeDate(inv.dueDate)}</td>
-                      <td className="px-4 py-3 text-[#64748B] text-xs hidden lg:table-cell">{relativeDate(inv.createdAt)}</td>
+                      <td className="px-4 py-3 text-[var(--os-text-soft)] text-xs hidden lg:table-cell">{relativeDate(inv.dueDate)}</td>
+                      <td className="px-4 py-3 text-[var(--os-text-soft)] text-xs hidden lg:table-cell">{relativeDate(inv.createdAt)}</td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1">
                           <button
                             onClick={() => downloadPdf(inv)}
                             disabled={downloadingId === inv.id || !canDownload(inv)}
                             aria-busy={downloadingId === inv.id}
-                            className="p-1.5 rounded-lg text-[#475569] hover:text-[#8B00FF] hover:bg-purple-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[#475569]"
+                            className="p-1.5 rounded-lg text-[var(--os-text-muted)] hover:text-[var(--os-brand)] hover:bg-purple-50 os-dark:hover:bg-purple-500/10 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-[var(--os-text-muted)]"
                             title={canDownload(inv) ? "Download PDF" : "Missing required data"}
                           >
                             {downloadingId === inv.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
@@ -337,15 +343,16 @@ export default function InvoicesPage() {
                           {inv.status !== "PAID" && inv.status !== "CANCELLED" && (
                             <button
                               onClick={() => markPaid(inv.id)}
-                              className="p-1.5 rounded-lg text-[#475569] hover:text-emerald-600 hover:bg-emerald-50 transition-colors"
-                              title="Mark as Paid"
+                              className="p-1.5 rounded-lg text-[var(--os-text-muted)] hover:text-emerald-600 os-dark:hover:text-emerald-400 hover:bg-emerald-50 os-dark:hover:bg-emerald-500/10 transition-colors"
+                              title="Record payment"
+                              aria-label="Record payment"
                             >
                               <CheckCircle className="w-4 h-4" />
                             </button>
                           )}
                           <button
                             onClick={() => deleteInvoice(inv.id)}
-                            className="p-1.5 rounded-lg text-[#475569] hover:text-red-600 hover:bg-red-50 transition-colors"
+                            className="p-1.5 rounded-lg text-[var(--os-text-muted)] hover:text-red-600 os-dark:hover:text-red-400 hover:bg-red-50 os-dark:hover:bg-red-500/10 transition-colors"
                             title="Delete"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -378,8 +385,8 @@ export default function InvoicesPage() {
           className={cn(
             "fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl shadow-lg text-[13px] font-medium flex items-center gap-2 border max-w-sm",
             toast.kind === "error"
-              ? "bg-red-50 border-red-200 text-red-800"
-              : "bg-emerald-50 border-emerald-200 text-emerald-800"
+              ? "bg-red-50 os-dark:bg-red-500/10 border-red-200 os-dark:border-red-500/30 text-red-800 os-dark:text-red-300"
+              : "bg-emerald-50 os-dark:bg-emerald-500/10 border-emerald-200 os-dark:border-emerald-500/30 text-emerald-800 os-dark:text-emerald-300"
           )}
         >
           {toast.kind === "error" ? <AlertCircle className="w-4 h-4 shrink-0" /> : <CheckCircle className="w-4 h-4 shrink-0" />}
@@ -389,30 +396,17 @@ export default function InvoicesPage() {
           </button>
         </div>
       )}
+      {payFor && <PaymentsDialog invoice={payFor} onClose={() => setPayFor(null)} onChanged={reloadInvoices} />}
     </div>
   );
 }
 
-/* ---------- Revenue stat (custom for MAD formatting) ---------- */
-function RevenueStatCard({ value }: { value: number }) {
-  return (
-    <div className="rounded-2xl border border-purple-200 bg-gradient-to-br from-purple-50 to-violet-50 p-4 sm:p-5 shadow-sm">
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-[#8B00FF]/10 to-[#C026D3]/10 text-[#8B00FF]">
-          <DollarSign className="w-5 h-5" />
-        </div>
-      </div>
-      <div className="text-2xl sm:text-3xl font-bold tracking-tight text-[#8B00FF]">
-        {formatMAD(value)}<span className="text-[12px] sm:text-[13px] font-medium text-[#9CA3AF] ml-1.5">MAD</span>
-      </div>
-      <div className="text-[12px] sm:text-[13px] text-[#64748B] mt-1 font-medium">Revenue (paid)</div>
-    </div>
-  );
-}
 
 /* ========== Create Invoice Form Modal ========== */
 type CreateInvoiceData = {
   clientName: string;
+  clientId?: string | null;
+  projectId?: string | null;
   clientEmail?: string | null;
   clientPhone?: string | null;
   clientAddress?: string | null;
@@ -433,6 +427,8 @@ function InvoiceFormModal({
   onClose: () => void;
   onSubmit: (data: CreateInvoiceData) => void;
 }) {
+  // Mounted only while shown.
+  const { dialogProps, titleId } = useDialog({ open: true, onClose });
   const [clientName, setClientName] = useState("");
   const [clientEmail, setClientEmail] = useState("");
   const [clientPhone, setClientPhone] = useState("");
@@ -441,6 +437,28 @@ function InvoiceFormModal({
   const [items, setItems] = useState<LineItem[]>([{ description: "", quantity: 1, unitPrice: 0, total: 0 }]);
   const [taxRate, setTaxRate] = useState(20);
   const [currency] = useState("MAD");
+  // V2 links: the invoice belongs to a client and, optionally, one of their projects.
+  // Mounted only after the page loaded, so reading the URL here is safe.
+  const linkParams = new URLSearchParams(window.location.search);
+  const [clientId, setClientId] = useState(linkParams.get("clientId") ?? "");
+  const [projectId, setProjectId] = useState(linkParams.get("projectId") ?? "");
+  const [clientList, setClientList] = useState<{ id: string; companyName: string; email: string; phone: string }[]>([]);
+  const [projectList, setProjectList] = useState<{ id: string; name: string; clientId: string | null }[]>([]);
+  useEffect(() => {
+    fetch("/api/admin/app-settings").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.settings?.money) setTaxRate(d.settings.money.defaultVat); }).catch(() => {});
+    fetch("/api/admin/clients").then((r) => (r.ok ? r.json() : [])).then((d) => {
+      const list = Array.isArray(d) ? d : [];
+      setClientList(list);
+      const c = list.find((x: { id: string }) => x.id === new URLSearchParams(window.location.search).get("clientId"));
+      if (c) { setClientName(c.companyName); setClientEmail(c.email || ""); setClientPhone(c.phone || ""); }
+    }).catch(() => {});
+    fetch("/api/admin/pipeline").then((r) => (r.ok ? r.json() : [])).then((d) => setProjectList(Array.isArray(d) ? d : d.projects ?? [])).catch(() => {});
+  }, []);
+  function pickClient(id: string) {
+    setClientId(id); setProjectId("");
+    const c = clientList.find((x) => x.id === id);
+    if (c) { setClientName(c.companyName); setClientEmail(c.email || ""); setClientPhone(c.phone || ""); }
+  }
   const [dueDate, setDueDate] = useState("");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -493,6 +511,8 @@ function InvoiceFormModal({
     try {
       await onSubmit({
         clientName: clientName.trim(),
+        clientId: clientId || null,
+        projectId: projectId || null,
         clientEmail: clientEmail || null,
         clientPhone: clientPhone || null,
         clientAddress: clientAddress || null,
@@ -508,21 +528,37 @@ function InvoiceFormModal({
     }
   }
 
-  const inputCls = "w-full px-3 py-2 rounded-lg border border-[var(--os-border)] bg-white text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-purple-300 transition-all";
-  const labelCls = "block text-[12px] font-medium text-[#475569] mb-1.5";
+  const inputCls = "w-full px-3 py-2 rounded-lg border border-[var(--os-border)] bg-[var(--os-surface)] text-[13px] text-[var(--os-text)] placeholder:text-[var(--os-text-faint)] focus:outline-none focus:ring-2 focus:ring-purple-300 focus:border-purple-300 os-dark:focus:border-purple-500/30 transition-all";
+  const labelCls = "block text-[12px] font-medium text-[var(--os-text-muted)] mb-1.5";
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center pt-10 sm:pt-20 px-4 bg-black/40 backdrop-blur-sm overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-white rounded-2xl border border-[var(--os-border)] shadow-2xl shadow-purple-900/10 my-8">
+      <div {...dialogProps} className="relative w-full max-w-2xl bg-[var(--os-surface)] rounded-2xl border border-[var(--os-border)] shadow-2xl shadow-slate-900/10 my-8">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--os-border)]">
-          <h2 className="text-lg font-semibold text-[#0F172A]">New Invoice</h2>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F1F5F9]">
+          <h2 id={titleId} className="text-lg font-semibold text-[var(--os-text)]">New Invoice</h2>
+          <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-lg text-[var(--os-text-muted)] hover:text-[var(--os-text)] hover:bg-[var(--os-hover)]">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-5 max-h-[calc(100vh-200px)] overflow-y-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="inv-client" className={labelCls}>Client</label>
+              <select id="inv-client" value={clientId} onChange={(e) => pickClient(e.target.value)} className={inputCls}>
+                <option value="">— Not linked —</option>
+                {clientList.map((c) => <option key={c.id} value={c.id}>{c.companyName}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="inv-project" className={labelCls}>Project (optional)</label>
+              <select id="inv-project" value={projectId} onChange={(e) => setProjectId(e.target.value)} className={inputCls}>
+                <option value="">— None —</option>
+                {projectList.filter((p) => !clientId || p.clientId === clientId).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+            </div>
+          </div>
           {/* From proposal */}
           {proposals.length > 0 && (
             <div>
@@ -567,13 +603,13 @@ function InvoiceFormModal({
             <label className={labelCls}>Line Items *</label>
             <div className="space-y-2">
               {items.map((item, idx) => (
-                <div key={idx} className="flex items-start gap-2 p-3 rounded-lg border border-[var(--os-border)] bg-gray-50/50">
+                <div key={idx} className="flex items-start gap-2 p-3 rounded-lg border border-[var(--os-border)] bg-gray-50/50 os-dark:bg-[var(--os-surface-2)]">
                   <div className="flex-1 min-w-0">
                     <input
                       type="text"
                       value={item.description}
                       onChange={(e) => updateItem(idx, "description", e.target.value)}
-                      className={cn(inputCls, "bg-white")}
+                      className={cn(inputCls, "bg-[var(--os-surface)]")}
                       placeholder="Description"
                       required
                     />
@@ -584,7 +620,7 @@ function InvoiceFormModal({
                       min={1}
                       value={item.quantity}
                       onChange={(e) => updateItem(idx, "quantity", e.target.value)}
-                      className={cn(inputCls, "bg-white text-center")}
+                      className={cn(inputCls, "bg-[var(--os-surface)] text-center")}
                       placeholder="Qty"
                     />
                   </div>
@@ -595,17 +631,17 @@ function InvoiceFormModal({
                       step={0.01}
                       value={item.unitPrice || ""}
                       onChange={(e) => updateItem(idx, "unitPrice", e.target.value)}
-                      className={cn(inputCls, "bg-white text-right")}
+                      className={cn(inputCls, "bg-[var(--os-surface)] text-right")}
                       placeholder="Price"
                     />
                   </div>
-                  <div className="w-24 flex items-center justify-end text-[13px] font-medium text-[#0F172A] pt-2">
+                  <div className="w-24 flex items-center justify-end text-[13px] font-medium text-[var(--os-text)] pt-2">
                     {formatMAD(item.quantity * item.unitPrice)}
                   </div>
                   <button
                     type="button"
                     onClick={() => removeItem(idx)}
-                    className="p-1.5 mt-1 rounded-lg text-[#94A3B8] hover:text-red-500 hover:bg-red-50 transition-colors"
+                    className="p-1.5 mt-1 rounded-lg text-[var(--os-text-faint)] hover:text-red-500 hover:bg-red-50 os-dark:hover:bg-red-500/10 transition-colors"
                     disabled={items.length <= 1}
                   >
                     <Trash2 className="w-4 h-4" />
@@ -613,36 +649,36 @@ function InvoiceFormModal({
                 </div>
               ))}
             </div>
-            <button type="button" onClick={addItem} className="mt-2 inline-flex items-center gap-1.5 text-[12px] font-medium text-[#8B00FF] hover:text-[#7C3AED] transition-colors">
+            <button type="button" onClick={addItem} className="mt-2 inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--os-brand)] hover:text-[#006699] os-dark:hover:text-[var(--os-purple)] transition-colors">
               <Plus className="w-3.5 h-3.5" />
               Add line item
             </button>
           </div>
 
           {/* Totals */}
-          <div className="rounded-xl border border-[var(--os-border)] bg-gray-50/50 p-4">
+          <div className="rounded-xl border border-[var(--os-border)] bg-gray-50/50 os-dark:bg-[var(--os-surface-2)] p-4">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-[12px] text-[#475569]">Subtotal</span>
-              <span className="text-[13px] font-medium text-[#0F172A]">{formatMAD(subtotal)} {currency}</span>
+              <span className="text-[12px] text-[var(--os-text-muted)]">Subtotal</span>
+              <span className="text-[13px] font-medium text-[var(--os-text)]">{formatMAD(subtotal)} {currency}</span>
             </div>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <span className="text-[12px] text-[#475569]">TVA</span>
+                <span className="text-[12px] text-[var(--os-text-muted)]">TVA</span>
                 <input
                   type="number"
                   min={0}
                   max={100}
                   value={taxRate}
                   onChange={(e) => setTaxRate(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-16 px-2 py-1 rounded border border-[var(--os-border)] bg-white text-[12px] text-center focus:outline-none focus:ring-1 focus:ring-purple-300"
+                  className="w-16 px-2 py-1 rounded border border-[var(--os-border)] bg-[var(--os-surface)] text-[12px] text-center focus:outline-none focus:ring-1 focus:ring-purple-300"
                 />
-                <span className="text-[12px] text-[#475569]">%</span>
+                <span className="text-[12px] text-[var(--os-text-muted)]">%</span>
               </div>
-              <span className="text-[13px] text-[#475569]">{formatMAD(taxAmount)} {currency}</span>
+              <span className="text-[13px] text-[var(--os-text-muted)]">{formatMAD(taxAmount)} {currency}</span>
             </div>
             <div className="border-t border-[var(--os-border)] pt-2 flex items-center justify-between">
-              <span className="text-[13px] font-semibold text-[#0F172A]">Total</span>
-              <span className="text-lg font-bold text-[#8B00FF]">{formatMAD(total)} {currency}</span>
+              <span className="text-[13px] font-semibold text-[var(--os-text)]">Total</span>
+              <span className="text-lg font-bold text-[var(--os-brand)]">{formatMAD(total)} {currency}</span>
             </div>
           </div>
 
@@ -659,15 +695,15 @@ function InvoiceFormModal({
 
           {/* Submit */}
           <div className="flex items-center justify-end gap-3 pt-2">
-            <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-[13px] font-medium text-[#475569] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors">
+            <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-[13px] font-medium text-[var(--os-text-muted)] hover:text-[var(--os-text)] hover:bg-[var(--os-hover)] transition-colors">
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || !clientName.trim()}
               className={cn(
-                "inline-flex items-center gap-2 px-5 py-2 rounded-xl text-[13px] font-medium text-white shadow-md shadow-purple-500/20 transition-all",
-                submitting ? "bg-gray-400 cursor-not-allowed" : "bg-gradient-to-r from-[#8B00FF] to-[#C026D3] hover:shadow-lg hover:shadow-purple-500/30"
+                "inline-flex items-center gap-2 px-5 py-2 rounded-xl text-[13px] font-medium text-white transition-all",
+                submitting ? "bg-gray-400 cursor-not-allowed" : "os-btn-primary"
               )}
             >
               {submitting ? "Creating..." : "Create Invoice"}

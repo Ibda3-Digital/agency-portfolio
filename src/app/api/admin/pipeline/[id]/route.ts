@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { isAdmin, requireTeam } from "@/lib/authz";
+import { isAdmin, requireTeam, canSeeFinance } from "@/lib/authz";
+import { redactProject, stripFields, PROJECT_MONEY_FIELDS } from "@/lib/finance-access";
 import { prisma, hasPrisma } from "@/lib/prisma";
 import { clientProjectStatusSchema } from "@/lib/project-status";
 import { z } from "zod";
@@ -16,7 +17,7 @@ export async function GET(
   const project = await prisma.clientProject.findUnique({ where: { id } });
   if (!project) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  return NextResponse.json(project);
+  return NextResponse.json((await canSeeFinance(auth.session)) ? project : redactProject(project));
 }
 
 const patchSchema = z.object({
@@ -56,7 +57,8 @@ export async function PATCH(
     );
   }
 
-  const data: Record<string, unknown> = { ...parsed.data };
+  const fin = await canSeeFinance(auth.session);
+  const data: Record<string, unknown> = fin ? { ...parsed.data } : stripFields({ ...parsed.data }, PROJECT_MONEY_FIELDS);
   if (parsed.data.startDate !== undefined) {
     data.startDate = parsed.data.startDate ? new Date(parsed.data.startDate) : null;
   }
@@ -68,7 +70,7 @@ export async function PATCH(
 
   const project = await prisma.clientProject.update({ where: { id }, data: data as never });
 
-  return NextResponse.json(project);
+  return NextResponse.json(fin ? project : redactProject(project));
 }
 
 export async function DELETE(

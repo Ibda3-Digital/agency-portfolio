@@ -5,6 +5,7 @@
 
 import { prisma, hasPrisma } from "@/lib/prisma";
 import { extractMentions, type MentionableUser } from "@/lib/mentions";
+import { notificationAllowed } from "@/lib/notification-policy";
 
 export type NotifyPayload = {
   type: string;       // MENTION | TASK_ASSIGNED | TASK_DUE | CLIENT_STATUS | PROPOSAL_ACCEPTED | etc.
@@ -16,6 +17,7 @@ export type NotifyPayload = {
 /** Send to a single user. Silent if Prisma is unavailable or ID is empty. */
 export async function notifyUser(userId: string | null | undefined, data: NotifyPayload) {
   if (!userId || !hasPrisma()) return;
+  if (!(await notificationAllowed(data.type, data.title, data.link))) return;
   try {
     await prisma.notification.create({
       data: { userId, type: data.type, title: data.title, body: data.body ?? null, link: data.link ?? null },
@@ -30,6 +32,7 @@ export async function notifyUsers(userIds: string[], data: NotifyPayload) {
   if (!hasPrisma()) return;
   const ids = Array.from(new Set(userIds.filter(Boolean)));
   if (ids.length === 0) return;
+  if (!(await notificationAllowed(data.type, data.title, data.link))) return;
   try {
     await prisma.notification.createMany({
       data: ids.map((id) => ({ userId: id, type: data.type, title: data.title, body: data.body ?? null, link: data.link ?? null })),
@@ -53,6 +56,7 @@ export async function notifyNewLead(lead: {
 }): Promise<number> {
   if (!hasPrisma()) return 0;
   const link = `/admin/leads/${lead.id}`;
+  if (!(await notificationAllowed("NEW_LEAD", "", link))) return 0;
   try {
     const already = await prisma.notification.count({ where: { type: "NEW_LEAD", link } });
     if (already > 0) return 0;

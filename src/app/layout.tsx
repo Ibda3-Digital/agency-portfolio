@@ -3,6 +3,8 @@ import Script from "next/script";
 import { preconnect } from "react-dom";
 import { getLocale } from "next-intl/server";
 import { Inter, Instrument_Serif, JetBrains_Mono, Plus_Jakarta_Sans, Noto_Kufi_Arabic } from "next/font/google";
+import { SpeedInsights } from '@vercel/speed-insights/next';
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
 
@@ -49,6 +51,9 @@ export const metadata: Metadata = {
   title: "Ibda3 Digital — Agence Web Marrakech",
   description:
     "Ibda3 Digital — Agence web à Marrakech. Création de sites web, applications mobiles et solutions e-commerce sur mesure.",
+  verification: {
+    other: { "msvalidate.01": "478989004B8ADF32EFBA0E2DFED15173" },
+  },
 };
 
 export default async function RootLayout({
@@ -75,12 +80,14 @@ export default async function RootLayout({
           {`(function(){try{var t=localStorage.getItem('theme');if(t==='dark')document.documentElement.classList.add('dark')}catch(e){}})();`}
         </Script>
         {children}
+        <Analytics />
         {/* Google Analytics is opt-in: it loads only after the visitor accepts (stored
             "cookie-consent" === "accepted"). Without that choice, leftover GA cookies from
             earlier visits are removed. CookieConsent calls __ibda3Analytics.load() on Accept. */}
         <Script id="ga-consent-gate" strategy="afterInteractive">
           {`(function(){var ID='G-PK5HSDWHYM',loaded=false;function clear(){window['ga-disable-'+ID]=true;try{var h=location.hostname,p=h.split('.'),d=['',h,'.'+h];for(var i=1;i<p.length-1;i++)d.push('.'+p.slice(i).join('.'));document.cookie.split(';').forEach(function(c){var n=c.split('=')[0].trim();if(n==='_ga'||n.indexOf('_ga_')===0||n==='_gid'||n==='_gat'){d.forEach(function(x){document.cookie=n+'=; Max-Age=0; path=/'+(x?'; domain='+x:'')})}})}catch(e){}}function load(){window['ga-disable-'+ID]=false;if(loaded)return;loaded=true;var s=document.createElement('script');s.src='https://www.googletagmanager.com/gtag/js?id='+ID;s.async=true;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};window.gtag('js',new Date());window.gtag('config',ID)}window.__ibda3Analytics={load:load,clear:clear};var c=null;try{c=localStorage.getItem('cookie-consent')}catch(e){}if(c==='accepted')load();else clear()})();`}
         </Script>
+        <SpeedInsights />
       </body>
     </html>
   );

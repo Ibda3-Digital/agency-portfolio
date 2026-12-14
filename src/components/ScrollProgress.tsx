@@ -20,7 +20,7 @@ export default function ScrollProgress() {
   return (
     <div className="fixed top-0 left-0 right-0 z-[51] h-[3px] bg-transparent pointer-events-none">
       <div
-        className="h-full bg-primary transition-[width] duration-100 ease-out"
+        className="h-full bg-primary-strong transition-[width] duration-100 ease-out"
         style={{ width: `${progress}%` }}
       />
     </div>

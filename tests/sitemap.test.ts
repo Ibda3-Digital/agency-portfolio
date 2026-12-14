@@ -1,5 +1,6 @@
 /**
- * Sitemap: same URLs, alternates and exclusions as before, and <lastmod> only from real change dates.
+ * Sitemap: the same pages in each locale (FR, EN, AR), one shared hreflang set per page, the same exclusions,
+ * and <lastmod> only from real change dates.
  * No database here (DATABASE_URL unset): the fallback project list and the MDX posts. The database path, with
  * project and post updatedAt, is in sitemap-db.test.ts.
  */
@@ -16,25 +17,49 @@ const { resolveSitemap } = createRequire(import.meta.url)("next/dist/build/webpa
   resolveSitemap: (data: unknown) => string;
 };
 
-test("the same URLs as before: pages, service pages, projects and posts, on the canonical domain", async () => {
+const LOCALES = ["fr", "en", "ar"] as const;
+/** Splits a sitemap URL into its locale and its path after the locale ("" for the locale home). */
+const split = (url: string, site: string) => {
+  const m = url.slice(site.length).match(/^\/(fr|en|ar)(\/.*)?$/);
+  assert.ok(m, `${url}: on ${site}, with a locale prefix`);
+  return { locale: m[1], path: m[2] ?? "" };
+};
+
+test("the same pages in every locale: pages, service pages, projects and posts, on the canonical domain", async () => {
   const { default: sitemap } = await sitemapModule();
   const { SITE_URL } = await import("../src/lib/site");
   const { DETAIL_PAGE_IDS } = await import("../src/lib/services-catalog");
   const { FALLBACK_SLUGS } = await import("../src/lib/fallback-projects");
   const posts = readdirSync("content/blog/fr").map((f) => matter(readFileSync(`content/blog/fr/${f}`, "utf8")).data.slug as string);
   const entries = await sitemap();
-  const paths = entries.map((e) => e.url.replace(`${SITE_URL}/fr`, ""));
   const expected = ["", "/services", "/portfolio", "/blog", "/about", "/contact",
     ...DETAIL_PAGE_IDS.map((s) => `/services/${s}`), ...FALLBACK_SLUGS.map((s) => `/portfolio/${s}`), ...posts.map((s) => `/blog/${s}`)];
-  assert.deepEqual([...paths].sort(), [...expected].sort());
   assert.equal(SITE_URL, "https://www.ibda3digital.com");
+
+  const urls = entries.map((e) => e.url);
+  assert.equal(new Set(urls).size, urls.length, "every URL is listed once");
+  assert.equal(entries.length, expected.length * LOCALES.length, "each page once per locale");
+  for (const locale of LOCALES) {
+    const paths = entries.map((e) => split(e.url, SITE_URL)).filter((u) => u.locale === locale).map((u) => u.path);
+    assert.deepEqual([...paths].sort(), [...expected].sort(), `${locale}: the same pages`);
+  }
+
+  const byPath = new Map<string, typeof entries>();
   for (const e of entries) {
-    assert.ok(e.url.startsWith(`${SITE_URL}/fr`), e.url);
-    const path = e.url.slice(`${SITE_URL}/fr`.length);
-    assert.deepEqual(e.alternates?.languages, {
+    const { locale, path } = split(e.url, SITE_URL);
+    const languages = {
       "x-default": `${SITE_URL}/fr${path}`, fr: `${SITE_URL}/fr${path}`, en: `${SITE_URL}/en${path}`, ar: `${SITE_URL}/ar${path}`,
-    });
+    };
+    assert.deepEqual(e.alternates?.languages, languages);
+    assert.equal(e.url, languages[locale as keyof typeof languages], `${e.url}: listed among its own alternates`);
     assert.doesNotMatch(e.url, /\/(admin|api|sign|privacy|sectors|uploads)(\/|$)/, "excluded pages stay out");
+    byPath.set(path, [...(byPath.get(path) ?? []), e]);
+  }
+  // The three locale entries of a page differ only by their URL.
+  for (const [path, group] of byPath) {
+    assert.equal(group.length, LOCALES.length, `${path}: one entry per locale`);
+    const shared = group.map((e) => ({ ...e, url: "" }));
+    for (const s of shared) assert.deepEqual(s, shared[0], `${path}: same alternates, priority, frequency and lastmod`);
   }
 });
 
@@ -45,13 +70,17 @@ test("lastmod: only real dates; never the time of the request", async () => {
   const second = await sitemap();
   assert.deepEqual(second, first, "two requests give the same sitemap");
 
-  const byPath = new Map(first.map((e) => [new URL(e.url).pathname.replace(/^\/fr/, "") || "/", e]));
-  for (const [path, e] of byPath) {
-    if (!path.startsWith("/blog/")) assert.equal("lastModified" in e, false, `${path}: no real date, so no lastmod`);
+  const { SITE_URL } = await import("../src/lib/site");
+  for (const e of first) {
+    const { path } = split(e.url, SITE_URL);
+    if (!path.startsWith("/blog/")) assert.equal("lastModified" in e, false, `${e.url}: no real date, so no lastmod`);
   }
   for (const f of readdirSync("content/blog/fr")) {
     const { data } = matter(readFileSync(`content/blog/fr/${f}`, "utf8"));
-    assert.equal(byPath.get(`/blog/${data.slug}`)?.lastModified, data.date, `${data.slug}: the post's own date`);
+    for (const locale of LOCALES) {
+      const e = first.find((x) => x.url === `${SITE_URL}/${locale}/blog/${data.slug}`);
+      assert.equal(e?.lastModified, data.date, `${locale}/${data.slug}: the post's own date`);
+    }
   }
   const xml = resolveSitemap(first);
   assert.equal((xml.match(/<url>/g) ?? []).length, first.length);

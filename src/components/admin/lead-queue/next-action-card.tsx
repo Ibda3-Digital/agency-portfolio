@@ -11,12 +11,12 @@ import { whatsappUrl, type ChannelOption, type QueueItem, type QueueKind, type S
 import { cn } from "@/lib/utils";
 
 export const KIND_STYLE: Record<QueueKind, { label: string; dot: string; chip: string }> = {
-  reply:              { label: "Reply",        dot: "bg-emerald-500", chip: "bg-emerald-500/10 text-emerald-600" },
-  reply_review:       { label: "Possible old reply", dot: "bg-amber-500",   chip: "bg-amber-500/10 text-amber-600" },
+  reply:              { label: "Reply",        dot: "bg-emerald-500", chip: "bg-emerald-500/10 text-emerald-600 os-dark:text-emerald-400" },
+  reply_review:       { label: "Possible old reply", dot: "bg-amber-500",   chip: "bg-amber-500/10 text-amber-600 os-dark:text-amber-400" },
   enquiry:            { label: "New enquiry",  dot: "bg-blue-500",    chip: "bg-blue-500/10 text-blue-500" },
   follow_up_overdue:  { label: "Overdue",      dot: "bg-red-500",     chip: "bg-red-500/10 text-red-500" },
-  follow_up_today:    { label: "Due today",    dot: "bg-amber-500",   chip: "bg-amber-500/10 text-amber-600" },
-  follow_up_decision: { label: "Follow-up",    dot: "bg-[#8B00FF]",   chip: "bg-[var(--os-purple-subtle)] text-[var(--os-purple)]" },
+  follow_up_today:    { label: "Due today",    dot: "bg-amber-500",   chip: "bg-amber-500/10 text-amber-600 os-dark:text-amber-400" },
+  follow_up_decision: { label: "Follow-up",    dot: "bg-[#0077B3]",   chip: "bg-[var(--os-purple-subtle)] text-[var(--os-purple)]" },
   ready:              { label: "Ready",        dot: "bg-[#2f5bff]",   chip: "bg-blue-500/10 text-blue-500" },
 };
 
@@ -48,7 +48,7 @@ function ChannelButton({ option, onOpened }: { option: ChannelOption; onOpened: 
       target="_blank"
       rel="noopener noreferrer"
       onClick={() => onOpened(option.channel)}
-      className={cn(primary, "text-white", wa ? "bg-emerald-600 hover:bg-emerald-700" : "bg-gradient-to-r from-[#8B00FF] to-[#C026D3] hover:opacity-90")}
+      className={cn(primary, "text-white", wa ? "bg-emerald-600 hover:bg-emerald-700" : "os-btn-primary")}
     >
       <Icon className="w-4 h-4" /> Open {wa ? "WhatsApp" : "Instagram"}
     </a>
@@ -95,7 +95,7 @@ function EnquiryActions({ item, busy, onAct }: Pick<Props, "item" | "busy" | "on
   return (
     <>
       <div className="flex flex-wrap gap-2.5">
-        <a href={`mailto:${e.email}?subject=${encodeURIComponent(`Re: ${e.subject}`)}`} className={cn(primary, "text-white bg-gradient-to-r from-[#8B00FF] to-[#2f5bff] hover:opacity-90")}>
+        <a href={`mailto:${e.email}?subject=${encodeURIComponent(`Re: ${e.subject}`)}`} className={cn(primary, "os-btn-primary")}>
           <Mail className="w-4 h-4" /> Reply by email
         </a>
         {wa && (
@@ -167,7 +167,7 @@ export function NextActionCard({ item, position, total, busy, onAct, onOpened, c
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-      className="relative overflow-hidden rounded-2xl border border-[var(--os-border)] bg-[var(--os-surface)] shadow-lg shadow-purple-900/[0.05]"
+      className="relative overflow-hidden rounded-2xl border border-[var(--os-border)] bg-[var(--os-surface)] shadow-lg shadow-slate-900/[0.05]"
     >
       <div className="h-1 bg-gradient-to-r from-[#a259ff] via-[#6d3cf5] to-[#2f5bff]" />
       <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[var(--os-purple-glow)] blur-3xl pointer-events-none" />
@@ -186,7 +186,7 @@ export function NextActionCard({ item, position, total, busy, onAct, onOpened, c
             <span className={cn("w-1.5 h-1.5 rounded-full", style.dot)} /> {style.label}
           </span>
           <span className="text-[13px] text-[var(--os-text-muted)]">{item.detail}</span>
-          {item.meta && <span className="text-[13px] text-[var(--os-text-dim)] truncate max-w-full">· {item.meta}</span>}
+          {item.meta && <span className="text-[13px] text-[var(--os-text-dim)] os-dark:text-[var(--os-text-soft)] truncate max-w-full">· {item.meta}</span>}
         </div>
 
         <p className="flex items-start gap-2 mt-4 text-[14px] leading-relaxed text-[var(--os-text-muted)]">

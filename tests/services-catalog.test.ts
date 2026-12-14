@@ -117,7 +117,7 @@ test("homepage copy: four groups, new hero, no process or old hero keys left", (
     assert.ok(h.offer_title && h.offer_intro && h.offer_link && h.hero_title && h.hero_sub && h.tst_kicker && h.tst_title);
     assert.doesNotMatch(h.offer_title, /trois|three|ثلاثة/i, `${l}: offer title counts four groups`);
   }
-  assert.equal(msgs.fr.HomeV2.hero_title, "Votre site web mérite mieux.");
+  assert.equal(msgs.fr.HomeV2.hero_title, "Un meilleur site. Une meilleure entreprise.");
   // The hero says both: we build, and we repair / improve.
   assert.match(msgs.fr.HomeV2.hero_sub, /Création, réparation et amélioration/);
   assert.match(msgs.en.HomeV2.hero_sub, /build, repair and improve/);

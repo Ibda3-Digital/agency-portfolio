@@ -77,7 +77,7 @@ export default function AssistantWidget() {
         aria-expanded={open}
         aria-controls={open ? PANEL_ID : undefined}
         aria-label={open ? t("aria_close") : t("aria_open")}
-        className="w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center shadow-lg hover:bg-primary-dark hover:scale-105 active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="w-14 h-14 rounded-full bg-primary-strong text-[#0a0a0a] flex items-center justify-center shadow-lg hover:bg-[#0099E6] hover:scale-105 active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         {open ? (
           <HiXMark size={24} aria-hidden="true" />

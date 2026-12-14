@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { requireTeam } from "@/lib/authz";
+import { resolveInvoiceLinks } from "@/lib/invoice-links";
+import { requireFinance } from "@/lib/authz";
 import { z } from "zod";
 import { prisma, hasPrisma } from "@/lib/prisma";
 
@@ -23,13 +24,15 @@ const patchSchema = z.object({
   status: z.enum(STATUSES).optional(),
   dueDate: z.string().nullable().optional(),
   notes: z.string().nullable().optional(),
+  clientId: z.string().min(1).nullable().optional(),
+  projectId: z.string().min(1).nullable().optional(),
 });
 
 export async function GET(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireTeam();
+  const auth = await requireFinance();
   if (auth.response) return auth.response;
   if (!hasPrisma()) return NextResponse.json({ error: "DB unavailable" }, { status: 503 });
 
@@ -44,7 +47,7 @@ export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireTeam();
+  const auth = await requireFinance();
   if (auth.response) return auth.response;
   if (!hasPrisma()) return NextResponse.json({ error: "DB unavailable" }, { status: 503 });
 
@@ -57,6 +60,16 @@ export async function PATCH(
 
   const existing = await prisma.invoice.findUnique({ where: { id } });
   if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+  let links: Record<string, string | null> = {};
+  if (data.clientId !== undefined || data.projectId !== undefined) {
+    const res = await resolveInvoiceLinks(
+      data.clientId !== undefined ? data.clientId : existing.clientId,
+      data.projectId !== undefined ? data.projectId : existing.projectId,
+    );
+    if ("error" in res) return NextResponse.json({ error: res.error }, { status: 400 });
+    links = res;
+  }
 
   // Recalculate totals if items or taxRate changed
   let subtotal = existing.subtotal;
@@ -76,6 +89,7 @@ export async function PATCH(
   const updated = await prisma.invoice.update({
     where: { id },
     data: {
+      ...links,
       ...(data.clientName !== undefined ? { clientName: data.clientName } : {}),
       ...(data.clientEmail !== undefined ? { clientEmail: data.clientEmail } : {}),
       ...(data.clientPhone !== undefined ? { clientPhone: data.clientPhone } : {}),
@@ -101,14 +115,16 @@ export async function DELETE(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const auth = await requireTeam();
+  const auth = await requireFinance();
   if (auth.response) return auth.response;
   if (!hasPrisma()) return NextResponse.json({ error: "DB unavailable" }, { status: 503 });
 
   const { id } = await params;
 
-  const existing = await prisma.invoice.findUnique({ where: { id } });
+  const existing = await prisma.invoice.findUnique({ where: { id }, include: { _count: { select: { payments: true } } } });
   if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  // An invoice with recorded payments is part of the books: remove its payments first, on purpose.
+  if (existing._count.payments > 0) return NextResponse.json({ error: "This invoice has payments recorded. Remove them first." }, { status: 409 });
 
   await prisma.invoice.delete({ where: { id } });
   return NextResponse.json({ success: true });

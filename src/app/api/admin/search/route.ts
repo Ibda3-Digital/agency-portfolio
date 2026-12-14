@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireTeam } from "@/lib/authz";
+import { requireTeam, canSeeFinance } from "@/lib/authz";
 import { prisma, hasPrisma } from "@/lib/prisma";
 
 export type SearchResultItem = {
@@ -7,7 +7,7 @@ export type SearchResultItem = {
   label: string;
   sublabel: string;
   href: string;
-  type: "prospect" | "lead" | "client" | "project" | "task" | "meeting" | "message";
+  type: "prospect" | "lead" | "client" | "project" | "task" | "meeting" | "message" | "work" | "offer" | "invoice";
 };
 
 export type SearchResponse = {
@@ -18,6 +18,9 @@ export type SearchResponse = {
   tasks: SearchResultItem[];
   meetings: SearchResultItem[];
   messages: SearchResultItem[];
+  work: SearchResultItem[];
+  offers: SearchResultItem[];
+  invoices: SearchResultItem[];
 };
 
 const LIMIT = 5;
@@ -30,6 +33,9 @@ const empty: SearchResponse = {
   tasks: [],
   meetings: [],
   messages: [],
+  work: [],
+  offers: [],
+  invoices: [],
 };
 
 export async function GET(req: Request) {
@@ -151,12 +157,25 @@ export async function GET(req: Request) {
     }),
   ]);
 
+  // V2: client projects, offers and — owner/admin only — invoices. Archived contacts are left out (Prisma scope).
+  const finance = await canSeeFinance(auth.session);
+  const [work, offers, invoices] = await Promise.all([
+    prisma.clientProject.findMany({ where: { OR: [{ name: { contains: q, mode: "insensitive" } }, { clientName: { contains: q, mode: "insensitive" } }] }, select: { id: true, name: true, clientName: true }, take: LIMIT, orderBy: { updatedAt: "desc" } }),
+    prisma.proposal.findMany({ where: { prospect: { archivedAt: null }, OR: [{ packageName: { contains: q, mode: "insensitive" } }, { services: { contains: q, mode: "insensitive" } }, { prospect: { name: { contains: q, mode: "insensitive" } } }] }, select: { id: true, status: true, packageName: true, prospect: { select: { id: true, name: true } } }, take: LIMIT, orderBy: { updatedAt: "desc" } }),
+    finance
+      ? prisma.invoice.findMany({ where: { OR: [{ invoiceNumber: { contains: q, mode: "insensitive" } }, { clientName: { contains: q, mode: "insensitive" } }] }, select: { id: true, invoiceNumber: true, clientName: true, status: true }, take: LIMIT, orderBy: { createdAt: "desc" } })
+      : Promise.resolve([] as { id: string; invoiceNumber: string; clientName: string; status: string }[]),
+  ]);
+
   const result: SearchResponse = {
+    work: work.map((w) => ({ id: w.id, label: w.name, sublabel: w.clientName, href: "/admin/pipeline", type: "work" as const })),
+    offers: offers.map((o) => ({ id: o.id, label: o.prospect.name, sublabel: [o.packageName, o.status].filter(Boolean).join(" · "), href: `/admin/prospecting/${o.prospect.id}`, type: "offer" as const })),
+    invoices: invoices.map((i) => ({ id: i.id, label: i.invoiceNumber, sublabel: [i.clientName, i.status].join(" · "), href: "/admin/invoices", type: "invoice" as const })),
     prospects: prospects.map((p) => ({
       id: p.id,
       label: p.name,
       sublabel: [p.sector, p.status].filter(Boolean).join(" · "),
-      href: `/admin/prospecting?highlight=${p.id}`,
+      href: `/admin/prospecting/${p.id}`,
       type: "prospect" as const,
     })),
     leads: leads.map((l) => ({

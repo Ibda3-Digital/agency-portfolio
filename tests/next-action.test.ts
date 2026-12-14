@@ -246,8 +246,9 @@ test("a reset status is shown as a possible reply, never as a reply waiting for 
   assert.equal(item.detail, "Possible old reply, not confirmed");
   assert.equal(item.group, "verify", "never counted among replies");
   assert.match(item.why, /No reply text is saved/);
+  // V2 Today no longer lists replies from the queue: it shows follow-ups that are due, never a possible reply.
   const today = read("src/app/admin/page.tsx");
-  assert.match(today, /const replyItems = queue\?\.items\.filter\(\(i\) => i\.kind === "reply"\)/, "Replies waiting for you counts recorded replies only");
+  assert.doesNotMatch(today, /reply_review|Possible old reply/);
 });
 
 test("a possible old reply waits behind a new enquiry", () => {

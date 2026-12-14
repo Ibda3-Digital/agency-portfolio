@@ -13,6 +13,9 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(req: Request) {
   if (!cronAuthorized(req.headers.get("authorization"))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  // V2: automatic lead generation is paused. Nothing is added to Sales unless someone turns it back on
+  // on purpose (DAILY_LEADS_AUTO=on) — manual business search in Tools still works.
+  if (process.env.DAILY_LEADS_AUTO !== "on") return NextResponse.json({ paused: true });
   if (!hasPrisma()) return NextResponse.json({ error: "Database not available" }, { status: 503 });
   try {
     const r = await runDailyLeadsNow({ retry: false });

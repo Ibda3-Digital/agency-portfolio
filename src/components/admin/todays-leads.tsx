@@ -7,7 +7,7 @@ import { SECTORS } from "@/lib/discovery-providers";
 import { cn } from "@/lib/utils";
 import { groupIssues, issueCopy } from "@/lib/lead-issue-copy";
 import { dayLabel, nextDay } from "@/lib/daily-leads-day";
-import type { TodayLead, TodayLeadsView } from "@/lib/daily-leads-store";
+import type { TodayLead, TodayLeadsView, TodayRun } from "@/lib/daily-leads-store";
 
 type View = TodayLeadsView & { canRun: boolean };
 type ImportState = { busy?: boolean; prospectId?: string; skipped?: string; error?: string };
@@ -21,7 +21,7 @@ const host = (url: string) => { try { return new URL(url).hostname.replace(/^www
 
 /** Sites that present themselves as a different business: nothing is attached to them, a person decides. */
 function IdentityReviewList({ view }: { view: View }) {
-  const items = view.run?.stats?.identityReview ?? [];
+  const items = view.rounds.flatMap((r) => r.stats?.identityReview ?? []);
   if (items.length === 0) return null;
   return (
     <div className="mt-3 rounded-2xl border border-[var(--os-border)] bg-[var(--os-surface)] p-4">
@@ -41,37 +41,62 @@ function IdentityReviewList({ view }: { view: View }) {
   );
 }
 
-/** A completed day: when it finished, what it found, and that the next run is tomorrow (Casablanca day). */
+/** Why no further round today, in plain words (the next list is tomorrow, Casablanca day). */
+function stopText(view: View): string {
+  const tomorrow = `The next list can be prepared tomorrow, ${dayLabel(nextDay(view.day))}.`;
+  const c = view.continuation;
+  if (c.stopReason === "TARGET_REACHED") return `Today's target of 5 is reached. ${tomorrow}`;
+  if (c.stopReason === "EXHAUSTED") return `No more businesses to check today in the Marrakech list. ${tomorrow}`;
+  if (c.stopReason === "NO_ROUNDS_LEFT") return `All ${c.maxRounds} rounds used today. ${tomorrow}`;
+  return `One run per day: the next one can be prepared tomorrow, ${dayLabel(nextDay(view.day))}.`;
+}
+
+/** The day's latest round completed: when, what the day has so far, and whether another round can run. */
 function CompletedStatus({ view }: { view: View }) {
   const n = view.leads.length;
   const done = view.run?.completedAt;
+  const c = view.continuation;
+  const rounds = c.roundsUsed > 1 || c.canContinue;
   return (
     <p role="status" className="mb-3 text-[12.5px] text-[var(--os-text)]">
       <span className="font-semibold text-emerald-700 dark:text-emerald-400">✓ Completed{done ? ` at ${time(done)}` : ""}</span>
       {done && <span className="text-[var(--os-text-muted)]"> Casablanca time</span>}
-      {" · "}{n} qualified lead{n === 1 ? "" : "s"} found
-      <span className="text-[var(--os-text-muted)]"> · One run per day: the next one can be prepared tomorrow, {dayLabel(nextDay(view.day))}.</span>
+      {" · "}{n} qualified lead{n === 1 ? "" : "s"} found{rounds && ` · round ${c.roundsUsed} of ${c.maxRounds}`}
+      <span className="text-[var(--os-text-muted)]">
+        {" · "}{c.canContinue
+          ? `Fewer than 5: ${view.canRun ? "you can check" : "an owner or admin can check"} up to 12 more websites (round ${c.roundsUsed + 1} of ${c.maxRounds}), with the same rules.`
+          : stopText(view)}
+      </span>
     </p>
   );
 }
 
-const rejectedWeak = (s: NonNullable<View["run"]>["stats"]) => (s?.rejected ? s.rejected.seoOnly + s.rejected.uncertainOnly : 0);
+const rejectedWeak = (s: TodayRun["stats"]) => (s?.rejected ? s.rejected.seoOnly + s.rejected.uncertainOnly : 0);
 
-function StatsLine({ view }: { view: View }) {
-  const s = view.run?.stats;
+/** One line per round that saved its counts; "Round n:" only once the day has more than one. */
+function StatsLines({ view }: { view: View }) {
+  const withStats = view.rounds.filter((r) => r.stats);
+  return <>{withStats.map((r) => <StatsLine key={r.round} run={r} label={view.rounds.length > 1 ? `Round ${r.round}: ` : ""} />)}</>;
+}
+
+function StatsLine({ run, label }: { run: TodayRun; label: string }) {
+  const s = run.stats;
   if (!s) return null;
   const read = s.outcomes.COMPLETE ?? 0;
   const notRead = s.checked - read;
   return (
     <p className="text-[12px] text-[var(--os-text-muted)] mt-3">
-      {s.sectors.map(sectorLabel).join(", ")} · {s.checked} website{s.checked === 1 ? "" : "s"} checked, {read} read fully
+      {label}{s.sectors.map(sectorLabel).join(", ")} · {s.checked} website{s.checked === 1 ? "" : "s"} checked, {read} read fully
       {notRead > 0 && <>, {notRead} couldn&apos;t be read completely (never counted as problems)</>}
       {s.skipped.inCrm + s.skipped.possibleDuplicate > 0 && <> · {s.skipped.inCrm + s.skipped.possibleDuplicate} already in the CRM or possible duplicates</>}
       {s.skipped.shownBefore > 0 && <> · {s.skipped.shownBefore} shown on an earlier day</>}
+      {(s.skipped.checkedToday ?? 0) > 0 && <> · {s.skipped.checkedToday} already checked in an earlier round today</>}
+      {(s.skipped.duplicateInRound ?? 0) > 0 && <> · {s.skipped.duplicateInRound} listed in more than one sector, checked once</>}
       {rejectedWeak(s) > 0 && <> · {rejectedWeak(s)} left out as weak (SEO-only or unconfirmed problems)</>}
       {(s.rejected?.competitor ?? 0) > 0 && <> · {s.rejected!.competitor} agenc{s.rejected!.competitor === 1 ? "y" : "ies"} like ours skipped</>}
       {s.stoppedEarly && <> · stopped early at the time limit</>}
       {s.sectorErrors.length > 0 && <> · {s.sectorErrors.length} sector{s.sectorErrors.length === 1 ? "" : "s"} couldn&apos;t be searched</>}
+      {s.exhausted && <> · every sector searched to the end</>}
     </p>
   );
 }
@@ -122,7 +147,8 @@ function IssueList({ findings, open }: { findings: TodayLead["findings"]; open: 
   );
 }
 
-function LeadCard({ lead, state, onImport }: { lead: TodayLead; state: ImportState; onImport: () => void }) {
+/** canDraft: an owner or admin, the only people the draft itself accepts (the same flag that starts a run). */
+function LeadCard({ lead, state, onImport, canDraft = false }: { lead: TodayLead; state: ImportState; onImport: () => void; canDraft?: boolean }) {
   const [open, setOpen] = useState(false);
   const prospectId = lead.importedProspectId ?? state.prospectId;
   const site = lead.finalUrl || lead.website;
@@ -135,7 +161,7 @@ function LeadCard({ lead, state, onImport }: { lead: TodayLead; state: ImportSta
         </div>
         <span className={cn(
           "text-[11px] font-medium rounded-full px-2.5 py-1 border shrink-0",
-          lead.kind === "WEBSITE" ? "border-amber-300/60 text-amber-700 dark:text-amber-300" : "border-sky-300/60 text-sky-700 dark:text-sky-300",
+          lead.kind === "WEBSITE" ? "border-amber-300/60 os-dark:border-amber-500/30 text-amber-700 dark:text-amber-300" : "border-sky-300/60 os-dark:border-sky-500/30 text-sky-700 dark:text-sky-300",
         )}>
           {lead.kind === "WEBSITE" ? `${lead.findings.length} website problem${lead.findings.length === 1 ? "" : "s"} found` : "No website listed in OpenStreetMap"}
         </span>
@@ -165,7 +191,7 @@ function LeadCard({ lead, state, onImport }: { lead: TodayLead; state: ImportSta
             </span>
           </span>
         ))}
-        {lead.whatsappConfidence === "CONFLICT" && <span className="text-red-600">Different WhatsApp numbers found: check which is current</span>}
+        {lead.whatsappConfidence === "CONFLICT" && <span className="text-red-600 os-dark:text-red-400">Different WhatsApp numbers found: check which is current</span>}
         {lead.contacts.length === 0 && <span className="text-[var(--os-text-muted)]">No WhatsApp, Instagram or email link found on the site</span>}
       </div>
 
@@ -190,18 +216,35 @@ function LeadCard({ lead, state, onImport }: { lead: TodayLead; state: ImportSta
           </button>
         )}
         {prospectId ? (
-          <Link href={`/admin/prospecting/${prospectId}`} className="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-[13px] font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-300/60 hover:bg-[var(--os-hover)]">
+          <Link href={`/admin/prospecting/${prospectId}`} className="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-[13px] font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-300/60 os-dark:border-emerald-500/30 hover:bg-[var(--os-hover)]">
             Imported · open prospect <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         ) : (
           <button type="button" onClick={onImport} disabled={state.busy}
-            className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold text-white bg-gradient-to-r from-[#8B00FF] to-[#2f5bff] disabled:opacity-60">
+            className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold os-btn-primary disabled:opacity-60">
             {state.busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Import to prospects
           </button>
         )}
         {state.skipped && <span role="status" className="text-[12px] text-amber-700 dark:text-amber-300">Not imported: {state.skipped}</span>}
-        {state.error && <span role="alert" className="text-[12px] text-red-600">{state.error}</span>}
+        {state.error && <span role="alert" className="text-[12px] text-red-600 os-dark:text-red-400">{state.error}</span>}
       </div>
+      {prospectId && typeof lead.contactsToCheck === "number" && (
+        <p role="status" data-contacts-to-check={lead.contactsToCheck}
+          className={cn("mt-2 text-[12px] font-medium", lead.contactsToCheck > 0 ? "text-amber-700 dark:text-amber-300" : "text-[var(--os-text-muted)]")}>
+          {lead.contactsToCheck > 0
+            ? `${lead.contactsToCheck} contact${lead.contactsToCheck === 1 ? "" : "s"} still to check by hand (WhatsApp or Instagram)`
+            : "No WhatsApp or Instagram contact waiting for a check"}
+        </p>
+      )}
+      {prospectId && (
+        // Links only: the contact checks and the draft (with all its gates) stay on the prospect page.
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px]" data-next-steps>
+          <Link href={`/admin/prospecting/${prospectId}#contact`} className="font-medium text-[var(--os-purple)] hover:underline">Check contacts</Link>
+          {canDraft && lead.hasVerifiedChannel === true && (
+            <Link href={`/admin/prospecting/${prospectId}#draft`} className="font-medium text-[var(--os-purple)] hover:underline">Draft first message</Link>
+          )}
+        </div>
+      )}
       {prospectId && <p className="mt-2 text-[12px] text-[var(--os-text-muted)]">On the prospect page: check the contact, then draft the first message. Nothing is sent for you.</p>}
     </li>
   );
@@ -240,13 +283,16 @@ export function TodaysLeads() {
     return () => window.clearInterval(t);
   }, [inProgress, load]);
 
-  async function run() {
+  // run: round 1, or a retry/takeover of the day's latest round. continue: the next round of the day on screen.
+  async function run(action: "run" | "continue" = "run") {
     setRunning(true); setRunError(null);
     try {
-      const res = await fetch("/api/admin/daily-leads", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "run" }) });
+      const payload = action === "continue" ? { action, day: view?.day } : { action };
+      const res = await fetch("/api/admin/daily-leads", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
       const body = await res.json().catch(() => null);
       if (!res.ok) setRunError(body?.error ?? "The run failed.");
       else if (body?.result === "ALREADY_RUNNING") setRunError("It's already being prepared. Check again in a few minutes.");
+      else if (body?.result === "DAY_CHANGED") setRunError("Midnight has passed in Casablanca: this is a new day, so nothing more was checked for yesterday.");
     } catch {
       setRunError("The run failed.");
     }
@@ -265,10 +311,20 @@ export function TodaysLeads() {
       next = { error: "Import failed" };
     }
     setImports((m) => ({ ...m, [lead.resultId]: next }));
+    // Read the list again so the new prospect's contacts-to-check count shows.
+    if (next.prospectId) await load();
   }
 
+  const continueButton = () => view?.canRun && view.continuation.canContinue && (
+    <button type="button" onClick={() => void run("continue")} disabled={running}
+      className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold border border-[var(--os-border)] text-[var(--os-text)] hover:bg-[var(--os-hover)] disabled:opacity-60">
+      {running ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}{" "}
+      {running ? "Checking… (up to 5 minutes)" : `Continue: check up to 12 more websites (round ${view.continuation.roundsUsed + 1} of ${view.continuation.maxRounds})`}
+    </button>
+  );
+
   const runButton = (label: string) => view?.canRun && (
-    <button type="button" onClick={run} disabled={running}
+    <button type="button" onClick={() => void run()} disabled={running}
       className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[13px] font-semibold border border-[var(--os-border)] text-[var(--os-text)] hover:bg-[var(--os-hover)] disabled:opacity-60">
       {running ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />} {running ? "Preparing… (up to 5 minutes)" : label}
     </button>
@@ -289,6 +345,37 @@ export function TodaysLeads() {
         <div className="mt-3">{runButton("Prepare today's leads now")}</div>
         {ownerOnly}
       </div>
+    );
+  } else if (view.run.round > 1) {
+    // A later round: today's leads so far stay on screen whatever the round is doing.
+    const r = view.run;
+    const status = r.status === "COMPLETED" ? <CompletedStatus view={view} />
+      : r.status === "RUNNING" ? (
+        <div role="status" className="mb-3 text-[12.5px] text-[var(--os-text)]">
+          <p className="inline-flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" /> Round {r.round} of {view.continuation.maxRounds} being prepared since {time(r.startedAt)} Casablanca time…</p>
+          {r.stale
+            ? <><p className="text-[12px] text-[var(--os-text-muted)] mt-1">This is taking longer than it should; the round probably stopped.</p><div className="mt-2">{runButton("Start this round again")}</div>{ownerOnly}</>
+            : <p className="text-[12px] text-[var(--os-text-muted)] mt-1">Usually done within 5 minutes. This updates by itself.</p>}
+        </div>
+      ) : (
+        <div role="alert" className="mb-3 text-[12.5px] text-[var(--os-text)]">
+          <p>Round {r.round} couldn&apos;t be completed: {r.error ?? "Unknown error."}{r.completedAt ? ` (stopped at ${time(r.completedAt)} Casablanca time)` : ""} The leads below are kept.</p>
+          <div className="mt-2">{runButton(`Try round ${r.round} again`)}</div>
+          {ownerOnly}
+        </div>
+      );
+    body = (
+      <>
+        {status}
+        {view.leads.length > 0 ? (
+          <ul className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            {view.leads.map((l) => <LeadCard key={l.resultId} lead={l} state={imports[l.resultId] ?? {}} onImport={() => void importLead(l)} canDraft={view.canRun} />)}
+          </ul>
+        ) : r.status === "COMPLETED" && <p className="text-[14px] text-[var(--os-text)]">No business met the bar today.</p>}
+        {r.status === "COMPLETED" && <div className="mt-3">{continueButton()}</div>}
+        <StatsLines view={view} />
+        <IdentityReviewList view={view} />
+      </>
     );
   } else if (view.run.status === "RUNNING") {
     body = (
@@ -314,7 +401,8 @@ export function TodaysLeads() {
         <CompletedStatus view={view} />
         <p className="text-[14px] text-[var(--os-text)]">No business met the bar today.</p>
         <p className="text-[12px] text-[var(--os-text-muted)] mt-1">A lead needs a website read completely with a problem a customer would notice, or no website in OpenStreetMap but an explicit WhatsApp or Instagram tag. Nothing was padded.</p>
-        <StatsLine view={view} />
+        <div className="mt-3">{continueButton()}</div>
+        <StatsLines view={view} />
         <IdentityReviewList view={view} />
       </div>
     );
@@ -323,9 +411,10 @@ export function TodaysLeads() {
       <>
         <CompletedStatus view={view} />
         <ul className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          {view.leads.map((l) => <LeadCard key={l.resultId} lead={l} state={imports[l.resultId] ?? {}} onImport={() => void importLead(l)} />)}
+          {view.leads.map((l) => <LeadCard key={l.resultId} lead={l} state={imports[l.resultId] ?? {}} onImport={() => void importLead(l)} canDraft={view.canRun} />)}
         </ul>
-        <StatsLine view={view} />
+        <div className="mt-3">{continueButton()}</div>
+        <StatsLines view={view} />
         <IdentityReviewList view={view} />
       </>
     );
@@ -334,13 +423,13 @@ export function TodaysLeads() {
   return (
     <section aria-labelledby="todays-leads" className="mt-8">
       <div className="flex flex-wrap items-end justify-between gap-2 mb-3">
-        <h2 id="todays-leads" className="text-[11px] font-bold text-[#94A3B8] uppercase tracking-[0.14em] inline-flex items-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5" /> Today&apos;s leads{view?.run?.status === "COMPLETED" ? ` · ${view.leads.length}` : ""}
+        <h2 id="todays-leads" className="text-[11px] font-bold text-[var(--os-text-faint)] uppercase tracking-[0.14em] inline-flex items-center gap-1.5">
+          <Sparkles className="w-3.5 h-3.5" /> Today&apos;s leads{view?.run && (view.run.status === "COMPLETED" || view.leads.length > 0) ? ` · ${view.leads.length}` : ""}
         </h2>
         <p className="text-[11px] text-[var(--os-text-muted)]">Rule-based, no AI · contacts unverified · nothing is sent automatically</p>
       </div>
       {body}
-      {runError && <p role="alert" className="mt-2 text-[12px] text-red-600">{runError}</p>}
+      {runError && <p role="alert" className="mt-2 text-[12px] text-red-600 os-dark:text-red-400">{runError}</p>}
       <p className="mt-2 text-[11px] text-[var(--os-text-muted)]">Business data © OpenStreetMap contributors (ODbL).</p>
     </section>
   );

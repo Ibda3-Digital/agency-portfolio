@@ -34,6 +34,7 @@ import { ScheduleMeetingModal } from "@/components/admin/schedule-meeting-modal"
 import { Calendar as CalendarIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ContactCheck } from "@/components/admin/contact-check";
+import { useDialog } from "@/components/admin/dialog";
 import { CONTACT_CHECK_LABELS, lastContactCheck, type ContactCheckStatus } from "@/lib/contact-check";
 import { PROSPECT_SEGMENTS, SEGMENT_LABELS, SEGMENT_HINTS, SEGMENT_TOKENS, calcRelationshipStrength, type ProspectSegment } from "@/lib/prospect-segments";
 
@@ -246,7 +247,7 @@ function SectionHeader({
       onClick={onToggle}
       className="flex items-center gap-2 w-full py-2.5 text-left group"
     >
-      <div className="flex items-center justify-center w-6 h-6 rounded-lg bg-gradient-to-br from-[#8B00FF]/10 to-[#C026D3]/10 text-[#8B00FF]">
+      <div className="flex items-center justify-center w-6 h-6 rounded-lg bg-[var(--os-hover)] border border-[var(--os-border)] text-[var(--os-text-muted)] os-dark:text-[var(--os-text-soft)]">
         {icon}
       </div>
       <span className="text-[13px] font-semibold text-[#0F172A] flex-1">{title}</span>
@@ -302,15 +303,8 @@ export function ProspectDrawer({ prospectId, onClose, onUpdate }: ProspectDrawer
     }
   }, [prospectId, fetchProspect]);
 
-  useEffect(() => {
-    function handleEscape(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-    }
-    if (prospectId) {
-      document.addEventListener("keydown", handleEscape);
-      return () => document.removeEventListener("keydown", handleEscape);
-    }
-  }, [prospectId, onClose]);
+  // Escape, focus entry/return and Tab containment (top-most dialog only).
+  const { dialogProps } = useDialog({ open: !!prospectId, onClose, label: prospect?.name ? `Prospect: ${prospect.name}` : "Prospect details" });
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -479,12 +473,13 @@ export function ProspectDrawer({ prospectId, onClose, onUpdate }: ProspectDrawer
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
-            className="fixed top-0 right-0 h-full w-full sm:w-[420px] bg-white border-l border-[#E5E7EB] shadow-2xl z-50 flex flex-col"
+            {...dialogProps}
+            className="os-light fixed top-0 right-0 h-full w-full sm:w-[420px] bg-white border-l border-[#E5E7EB] shadow-2xl z-50 flex flex-col"
           >
             {loading || !prospect ? (
               <div className="flex-1 flex items-center justify-center">
                 <div className="flex flex-col items-center gap-3">
-                  <Loader2 className="w-7 h-7 text-[#8B00FF] animate-spin" />
+                  <Loader2 className="w-7 h-7 text-[#0077B3] animate-spin" />
                   <p className="text-[13px] text-[#64748B] font-medium">Loading prospect...</p>
                 </div>
               </div>
@@ -520,16 +515,27 @@ export function ProspectDrawer({ prospectId, onClose, onUpdate }: ProspectDrawer
                             {prospect.neighborhood && <span className="text-[#CBD5E1]"> · </span>}
                             {prospect.neighborhood}
                           </p>
+                          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                            {/* Contacts are checked and the first message is drafted there. */}
+                            <Link
+                              href={`/admin/prospecting/${prospect.id}`}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[12px] font-semibold text-[#475569] bg-white border border-[#E5E7EB] hover:border-purple-300 hover:text-purple-700 hover:bg-purple-50 transition-colors"
+                              title="Contact checks and the first message"
+                            >
+                              <FileText className="w-3.5 h-3.5" />
+                              Prospect page
+                            </Link>
+                            <Link
+                              href={`/admin/workspace/prospect/${prospect.id}`}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[12px] font-semibold text-[#475569] bg-white border border-[#E5E7EB] hover:border-purple-300 hover:text-purple-700 hover:bg-purple-50 transition-colors"
+                              title="Open full workspace"
+                            >
+                              <Maximize2 className="w-3.5 h-3.5" />
+                              Open Workspace
+                            </Link>
+                          </div>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
-                          <Link
-                            href={`/admin/workspace/prospect/${prospect.id}`}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[12px] font-semibold text-[#475569] bg-white border border-[#E5E7EB] hover:border-purple-300 hover:text-purple-700 hover:bg-purple-50 transition-colors"
-                            title="Open full workspace"
-                          >
-                            <Maximize2 className="w-3.5 h-3.5" />
-                            Open Workspace
-                          </Link>
                           <button
                             onClick={onClose}
                             className="p-1.5 rounded-lg text-[#94A3B8] hover:text-[#0F172A] hover:bg-[#F1F5F9] transition-colors"
@@ -669,7 +675,7 @@ export function ProspectDrawer({ prospectId, onClose, onUpdate }: ProspectDrawer
                       className={cn(
                         "flex items-center justify-center w-9 h-9 rounded-xl transition-colors",
                         showNoteInput
-                          ? "bg-gradient-to-r from-[#8B00FF]/15 to-[#C026D3]/15 text-[#8B00FF]"
+                          ? "bg-[var(--os-surface)] text-[var(--os-text)] border border-[var(--os-border-hover)] shadow-sm shadow-slate-900/[0.04]"
                           : "bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0]"
                       )}
                       title="Add note"
@@ -699,7 +705,7 @@ export function ProspectDrawer({ prospectId, onClose, onUpdate }: ProspectDrawer
                         className={cn(
                           "flex items-center justify-center w-9 h-9 rounded-xl transition-colors",
                           showStatusDropdown
-                            ? "bg-gradient-to-r from-[#8B00FF]/15 to-[#C026D3]/15 text-[#8B00FF]"
+                            ? "bg-[var(--os-surface)] text-[var(--os-text)] border border-[var(--os-border-hover)] shadow-sm shadow-slate-900/[0.04]"
                             : "bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0]"
                         )}
                         title="Change status"
@@ -715,12 +721,12 @@ export function ProspectDrawer({ prospectId, onClose, onUpdate }: ProspectDrawer
                               className={cn(
                                 "w-full px-3 py-2 text-left text-[13px] transition-colors flex items-center gap-2",
                                 prospect.status === s
-                                  ? "bg-[#F8FAFC] text-[#8B00FF] font-medium"
+                                  ? "bg-[#F8FAFC] text-[#0077B3] font-medium"
                                   : "text-[#475569] hover:bg-[#F8FAFC]"
                               )}
                             >
                               {prospect.status === s && (
-                                <CheckCircle className="w-3.5 h-3.5 text-[#8B00FF]" />
+                                <CheckCircle className="w-3.5 h-3.5 text-[#0077B3]" />
                               )}
                               {STATUS_LABELS[s]}
                             </button>
@@ -796,7 +802,7 @@ export function ProspectDrawer({ prospectId, onClose, onUpdate }: ProspectDrawer
                           <p className="text-[12px] text-[#64748B]">Owner</p>
                           {prospect.owner ? (
                             <div className="flex items-center gap-2">
-                              <span className="flex items-center justify-center w-6 h-6 rounded-full bg-gradient-to-br from-[#8B00FF] to-[#C026D3] text-white text-[10px] font-bold">
+                              <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[var(--os-hover)] border border-[var(--os-border)] text-[var(--os-text)] text-[10px] font-bold">
                                 {prospect.owner.avatarInitials}
                               </span>
                               <span className="text-[13px] font-medium text-[#0F172A]">{prospect.owner.fullName}</span>
@@ -809,7 +815,7 @@ export function ProspectDrawer({ prospectId, onClose, onUpdate }: ProspectDrawer
                           <p className="text-[12px] text-[#64748B]">Sent By</p>
                           {prospect.sentByUser ? (
                             <div className="flex items-center gap-2">
-                              <span className="flex items-center justify-center w-6 h-6 rounded-full bg-gradient-to-br from-[#8B00FF] to-[#C026D3] text-white text-[10px] font-bold">
+                              <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[var(--os-hover)] border border-[var(--os-border)] text-[var(--os-text)] text-[10px] font-bold">
                                 {prospect.sentByUser.avatarInitials}
                               </span>
                               <span className="text-[13px] font-medium text-[#0F172A]">{prospect.sentByUser.fullName}</span>
@@ -959,7 +965,7 @@ export function ProspectDrawer({ prospectId, onClose, onUpdate }: ProspectDrawer
                         {!showNoteInput && (
                           <button
                             onClick={() => setShowNoteInput(true)}
-                            className="flex items-center gap-1.5 text-[12px] text-[#8B00FF] hover:text-[#7600D6] font-medium transition-colors"
+                            className="flex items-center gap-1.5 text-[12px] text-[#0077B3] hover:text-[#006699] font-medium transition-colors"
                           >
                             <Plus className="w-3.5 h-3.5" /> Add note
                           </button>

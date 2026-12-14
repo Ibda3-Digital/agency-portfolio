@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireTeam } from "@/lib/authz";
+import { requireTeam, canSeeFinance } from "@/lib/authz";
 import { prisma, hasPrisma } from "@/lib/prisma";
 
 export async function GET() {
@@ -150,10 +150,11 @@ export async function GET() {
     })
   );
 
+  const fin = await canSeeFinance(auth.session);
   return NextResponse.json({
     leadFunnel,
     prospectPipeline,
-    revenue,
+    revenue: fin ? revenue : [],
     sectorDistribution,
     weeklyActivity,
     teamPerformance,

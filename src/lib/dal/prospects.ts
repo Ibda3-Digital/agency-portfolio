@@ -1,6 +1,7 @@
 import { bulkUpdateStatusWith, updateProspectStatusWith } from "../prospect-first-contact";
 import { statusWhere, channelWhere, evidenceWhere, sendRecordInclude, latestSendAt, SEND_ACTION_TYPES } from "../prospect-stages";
 import { db } from "./db";
+import { ANY_ARCHIVE_STATE } from "../prisma";
 import { DISPLAY_GROUPS, describeProspect, getDisplayGroupByKey, getVisibleSendEvidence, visibleEvidenceWhere, withGroup, type DisplayGroupKey } from "../prospect-groups";
 import { LEAD_QUEUE_CLOCK_SQL, PROSPECT_ROWS_BY_IDS_SQL } from "../lead-queue-sql";
 import type { ProspectRow } from "../next-action";
@@ -154,14 +155,16 @@ export async function findDuplicateProspect(phone: string, instagram?: string) {
   // Match on Instagram handle (case-insensitive, strip leading @)
   if (instagram && instagram.trim().length >= 2) {
     const handle = instagram.replace(/^@/, "").trim();
-    conditions.push({ instagram: { equals: handle, mode: "insensitive" } });
+    // Handles are stored as typed, with or without "@": match both.
+    conditions.push({ instagram: { equals: handle, mode: "insensitive" } }, { instagram: { equals: `@${handle}`, mode: "insensitive" } });
   }
 
   if (conditions.length === 0) return null;
 
+  // Archived contacts count too: adding one again would recreate a duplicate instead of restoring it.
   return db().prospect.findFirst({
-    where: { OR: conditions },
-    select: { id: true, name: true, phone: true, instagram: true, status: true },
+    where: { AND: [{ OR: conditions }, ANY_ARCHIVE_STATE] },
+    select: { id: true, name: true, phone: true, instagram: true, status: true, archivedAt: true },
   });
 }
 
@@ -177,6 +180,14 @@ export async function createProspect(data: {
   status?: string;
   sentAt?: Date | null;
   ownerUserId?: string;
+  website?: string;
+  email?: string;
+  source?: string;
+  businessNeed?: string;
+  nextStep?: string;
+  proposalAmount?: number | null;
+  followUpDate?: Date | null;
+  adCampaignId?: string | null;
 }) {
   // Never derive WhatsApp from the phone. Only an explicitly supplied link is
   // stored, and it stays UNVERIFIED (schema default) until manually confirmed.
@@ -189,11 +200,19 @@ export async function createProspect(data: {
       sector: data.sector,
       neighborhood: data.neighborhood ?? "",
       instagram: data.instagram ?? "",
-      hasWebsite: data.hasWebsite ?? false,
+      hasWebsite: (data.hasWebsite ?? false) || !!data.website?.trim(),
       priority: data.priority ?? 2,
       status: data.status ?? "A_ENVOYER",
       sentAt: data.sentAt ?? null,
       ownerUserId: data.ownerUserId ?? null,
+      website: data.website ?? "",
+      email: data.email ?? "",
+      ...(data.source ? { source: data.source } : {}),
+      businessNeed: data.businessNeed ?? "",
+      nextStep: data.nextStep ?? "",
+      proposalAmount: data.proposalAmount ?? null,
+      followUpDate: data.followUpDate ?? null,
+      adCampaignId: data.adCampaignId ?? null,
     },
   });
 }
