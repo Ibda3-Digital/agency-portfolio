@@ -335,3 +335,10 @@
   z-index: auto;
   overflow: visible;
 }
+/* continuity: the overscan artwork (its studio floor matches the page background) continues below
+   the hero instead of stopping at the stage edge; the sections that follow paint above it */
+.root[data-embedded="1"] .stage,
+.root[data-embedded="1"] .art {
+  overflow-x: clip;
+  overflow-y: visible;
+}

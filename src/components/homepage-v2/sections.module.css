@@ -1942,3 +1942,28 @@
     text-shadow: 0 2px 18px rgba(3, 8, 26, 0.75);
   }
 }
+/* ===== continuity between sections: artwork crosses section boundaries ===== */
+/* 03: glow only, so the hero's ribbon and floor show through above the Solutions artwork */
+.sol {
+  background: radial-gradient(60% 55% at 62% 58%, #e9efff 0%, rgba(245, 246, 250, 0) 70%);
+}
+/* 05: the approach ribbon enters from above (behind 04's stats) and leaves under section 06 */
+.ap {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+/* 05: the render frame ends inside the ribbon's two tips; taper only those outer rows (outside the stage) */
+.apStage .solArt {
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.35) 6%, #000 24%, #000 80%, rgba(0, 0, 0, 0.45) 96%),
+    linear-gradient(180deg, transparent 0%, #000 7%, #000 92%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.35) 6%, #000 24%, #000 80%, rgba(0, 0, 0, 0.45) 96%),
+    linear-gradient(180deg, transparent 0%, #000 7%, #000 92%, transparent 100%);
+  mask-composite: intersect;
+}
+/* 03: the hero's ribbon now passes behind this heading; a soft halo in the page colour keeps it legible */
+.solHead .eyebrow,
+.solH2,
+.solLead {
+  text-shadow: 0 0 2px rgba(245, 246, 250, 0.9), 0 0 14px rgba(245, 246, 250, 0.95), 0 0 30px rgba(245, 246, 250, 0.8);
+}
