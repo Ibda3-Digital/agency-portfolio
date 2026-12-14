@@ -40,5 +40,9 @@
   Verified: tsc clean, npm test 862: 771 pass / 0 fail / 91 skipped, touched files lint clean, Turbopack + webpack 157/157, prod audit 0; prod screenshots identical to previous integration build except assistant bubble colour.
   Note: this worktree has no .env, so DB-backed project detail pages 404 locally (V2 worktree has its own .env; do not copy secrets).
   Brand decision settled: #0066FF public, admin keeps its own tokens. Footer/structured-data logo still /brand/logo-ibda3.00aaff.png (logo assets untouched by request).
+- Preview (2026-12-14): http://localhost:3210 = `next dev` from THIS worktree (integrate/v2-main), TEMP/TMP=E:\tmp\ibda3-preview. Old V2 preview stopped.
+  Local DB: git-ignored `.env` -> throwaway Docker Postgres `ibda3-preview-db` 127.0.0.1:25433, database `preview_v2` (0_init migrate + `prisma db push` + prisma/seed.ts; 6 projects, no admin user).
+  Container's older `preview` DB left untouched. Remove with `docker exec ibda3-preview-db dropdb -U postgres preview_v2` (or `docker rm -f ibda3-preview-db` after asking).
+  Project details 200 in FR/EN/AR except dandana-cabaret (not in seed -> 404 locally only). WARNING: the old hv2 worktree .env points at a Neon cloud DB — never use it for previews.
 - Next: await next V2 page brief + approved references; run dev server from the integration worktree. No push/PR/deploy/DB changes without approval.
 - Rules: no Blender renders, no changes to approved pages, no CRM/API/DB changes.
