@@ -10,8 +10,8 @@ import s from "./cinematic.module.css";
 // Portfolio V2 — cinematic sections from design-references/portfolio-v2 (desktop.png, mobile.png).
 // Hero artwork: qa/portfolio-v2/blender/build_pf.py (services laptop + real project screenshots).
 const ART = "/portfolio-v2";
-// Dandana Cabaret has no public URL yet: its button leads to the contact page until one is provided.
-const DANDANA_URL: string | null = null;
+// Dandana Cabaret: the existing case-study page (its live site is linked from there and from the gallery card).
+const DANDANA_HREF = "/portfolio/dandana-cabaret";
 const SF_IDS: ServiceId[] = ["web", "ecommerce", "mobile", "automation"];
 
 const Arrow = () => (
@@ -41,7 +41,6 @@ function copy(locale: string) {
 /** Hero, featured case study and image-led gallery. */
 export function PortfolioCinematicTop({ locale, items, labels }: Props) {
   const { c, rtl } = copy(locale);
-  const featHref = DANDANA_URL ?? "/contact";
   return (
     <div className={`${s.wrap} ${alexandria.variable} ${tajawal.variable}`} dir={rtl ? "rtl" : "ltr"} lang={locale} data-pf-cine="">
       <Reveal />
@@ -79,15 +78,9 @@ export function PortfolioCinematicTop({ locale, items, labels }: Props) {
               <h2 className={s.featTitle} id="pf-feat-title" lang="fr" dir="ltr">Dandana Cabaret</h2>
               <p className={s.featMeta}>{c.featMeta}</p>
               <p className={s.featText}>{c.featText}</p>
-              {DANDANA_URL ? (
-                <a href={featHref} className={s.btnWhite} target="_blank" rel="noopener noreferrer">
-                  {c.view} <Arrow /> <span className={s.sr}>{c.newTab}</span>
-                </a>
-              ) : (
-                <Link href={featHref} className={s.btnWhite}>
-                  {c.similar} <Arrow />
-                </Link>
-              )}
+              <Link href={DANDANA_HREF} className={s.btnWhite}>
+                {c.view} <Arrow />
+              </Link>
             </div>
           </article>
         </div>
