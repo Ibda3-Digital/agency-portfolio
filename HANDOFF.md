@@ -8,5 +8,10 @@
 - À propos V2: APPROVED + committed 76c734d (2026-12-14); EN desktop + 900px tablet verified.
   Files: src/components/about-v2/* (new), src/app/[locale]/about/page.tsx (metadata unchanged). Hero art reuses public/blog-v2/hero-*;
   Refined to desktop-v2.png (2026-12-14): brand panel removed; editorial 3-col story (heading | narrative | figures: live project count, "Sur mesure", Marrakech); open values with dividers + angled navy heading; angled CTA. tsc + eslint clean. Review shots: qa/about-v2/*-v2.png
-- Next: Contact V2 — wait for user-approved visual references before implementing.
+- Contact V2: APPROVED + committed 77c3953 (2026-12-14). EN/AR mobile+tablet checked; one footer in DOM (duplicate not reproducible); EmailJS sendForm FormData = website,subject,message,fullName,email,phone (unchanged contract); no real email/lead sent.
+  3-step configurator (type → goals + optional budget → details) in src/components/contact-v2/{ContactForm,ContactV2,contact-copy}.tsx + contact.module.css; tests/rendering.test.ts contact tests updated.
+  Same submitInquiry/EmailJS path + honeypot + Validation msgs; named fields unchanged (fullName,email,phone,subject,message); choices appended to message; ?service= preselects type, subject keeps service title.
+  Verified via CDP script (scratchpad, requests intercepted, nothing sent): step validation, Back/Continue state, payload, ?service=mobile.
+- Open: "non-commercial session" watermark is NOT from the site (absent from src, public, node_modules, served HTML, .next bundles) — source is outside the app (viewer/capture tool); user to identify.
+- Next: await next page brief + approved references.
 - Rules: no Blender renders, no changes to approved pages, no CRM/API/DB changes.
