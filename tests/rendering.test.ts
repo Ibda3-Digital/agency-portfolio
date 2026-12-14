@@ -312,16 +312,17 @@ async function renderForm(locale: "fr" | "en" | "ar", initialService: string | n
     ),
   );
 }
-const radios = (markup: string) => [...markup.matchAll(/<input\b([^>]*type="radio"[^>]*)>/g)].map((m) => m[1]);
+const typeButtons = (markup: string) => [...markup.matchAll(/<button\b([^>]*data-type="[^"]*"[^>]*)>/g)].map((m) => m[1]);
+const hidden = (markup: string, name: string) => attr(inputs(markup).find((a) => attr(a, "name") === name) ?? "", "value");
 
-test("contact form: every catalog service is selectable, grouped, plus Other (FR/EN/AR)", async () => {
-  const { SERVICES } = await import("../src/lib/services-catalog");
+test("contact configurator: six project types, four goals, four budgets (FR/EN/AR)", async () => {
+  const { CONTACT, TYPE_IDS } = await import("../src/components/contact-v2/contact-copy");
   for (const locale of ["fr", "en", "ar"] as const) {
-    const r = radios(await renderForm(locale, null));
-    const ids = r.map((a) => attr(a, "data-service-id"));
-    assert.deepEqual(ids, [...SERVICES.map((s) => s.id), "other"], locale);
-    const sv = msgs[locale].Services as Record<string, string>;
-    for (const s of SERVICES) assert.ok(r.some((a) => attr(a, "value") === sv[`${s.msg}_title`]), `${locale}: ${s.id}`);
+    const markup = await renderForm(locale, null);
+    assert.deepEqual(typeButtons(markup).map((a) => attr(a, "data-type")), [...TYPE_IDS], locale);
+    for (const id of TYPE_IDS) assert.ok(markup.includes(CONTACT[locale].types[id].title), `${locale}: ${id}`);
+    assert.equal((markup.match(/data-goal="/g) ?? []).length, 4);
+    assert.equal((markup.match(/data-budget="/g) ?? []).length, 4);
   }
 });
 
@@ -332,12 +333,17 @@ test("contact form: field names are the EmailJS params the diagnosis form sends 
   assert.deepEqual([...names].sort(), [...diag].sort());
 });
 
-test("contact form: ?service= preselects exactly that service; unknown preselects nothing", async () => {
-  const pre = radios(await renderForm("fr", "video-editing"));
-  const checked = pre.filter((a) => /\bchecked=""/.test(a));
-  assert.equal(checked.length, 1);
-  assert.equal(attr(checked[0], "data-service-id"), "video-editing");
+test("contact form: ?service= preselects its project type and keeps the service as subject; unknown preselects nothing", async () => {
+  const sv = msgs.fr.Services as Record<string, string>;
+  const checkedTypes = (m: string) => typeButtons(m).filter((a) => /aria-checked="true"/.test(a)).map((a) => attr(a, "data-type"));
+  const video = await renderForm("fr", "video-editing");
+  assert.deepEqual(checkedTypes(video), ["other"]);
+  assert.equal(hidden(video, "subject"), sv.video_title);
+  const mobile = await renderForm("fr", "mobile");
+  assert.deepEqual(checkedTypes(mobile), ["app"]);
+  assert.equal(hidden(mobile, "subject"), sv.mobile_title);
   const { parseServiceParam } = await import("../src/lib/services-catalog");
-  const none = radios(await renderForm("ar", parseServiceParam("not-a-service")));
-  assert.equal(none.filter((a) => /\bchecked=""/.test(a)).length, 0);
+  const none = await renderForm("ar", parseServiceParam("not-a-service"));
+  assert.deepEqual(checkedTypes(none), []);
+  assert.equal(hidden(none, "subject"), "");
 });
