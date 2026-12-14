@@ -14,24 +14,22 @@
   --txt-muted: #666666;
   --ln: rgba(10, 10, 10, 0.1);
   --ln-soft: rgba(0, 0, 0, 0.06);
-  /* Brand blue #00AAFF. Text/icons on light surfaces use the darker #006699 (5.7:1 on #f6f5f1, 5.2:1 on #ecebe5);
-     fills use #00AAFF itself with near-black text (7.7:1). */
-  --prim: #006699;
-  --prim-dark: #005F8F;
-  --prim-strong: #00AAFF;
-  --acc: #d4c420;
-  --acc-dark: #b8a900;
+  --prim: #0066ff;
+  --prim-dark: #0057e6;
+  --prim-strong: #0066ff;
+  --acc: #0066ff;
+  --acc-dark: #0052d6;
   --grid-line: rgba(10, 10, 10, 0.04);
   --glow-opacity: 0.06;
-  --pill-bg: rgba(0, 170, 255, 0.06);
-  --card-from: rgba(0, 170, 255, 0.04);
+  --pill-bg: rgba(0, 102, 255, 0.06);
+  --card-from: rgba(0, 102, 255, 0.04);
   --card-border: rgba(10, 10, 10, 0.1);
   --nav-bg: rgba(250, 250, 250, 0.85);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --duration: 0.6s;
-  /* Brand accent, flat (a and b are equal, so "gradients" render solid) */
-  --grad-a: #00AAFF;
-  --grad-b: #00AAFF;
+  /* Brand accent: Ibda3 blue #0066FF (public site); admin uses the --os-* tokens */
+  --grad-a: #0066ff;
+  --grad-b: #0066ff;
 }
 
 .dark {
@@ -43,20 +41,19 @@
   --txt-muted: #888888;
   --ln: rgba(255, 255, 255, 0.12);
   --ln-soft: rgba(255, 255, 255, 0.06);
-  /* Dark mode: #00AAFF for text, icons and fills (7.7:1 on #0a0a0a) */
-  --prim: #00AAFF;
-  --prim-dark: #0099E6;
-  --prim-strong: #00AAFF;
-  --acc: #f5e642;
-  --acc-dark: #d4c420;
+  --prim: #4d94ff;
+  --prim-dark: #0057e6;
+  --prim-strong: #0066ff;
+  --acc: #4d94ff;
+  --acc-dark: #0066ff;
   --grid-line: rgba(255, 255, 255, 0.04);
   --glow-opacity: 0.15;
-  --pill-bg: rgba(0, 170, 255, 0.06);
-  --card-from: rgba(0, 170, 255, 0.04);
+  --pill-bg: rgba(77, 148, 255, 0.06);
+  --card-from: rgba(77, 148, 255, 0.04);
   --card-border: rgba(255, 255, 255, 0.1);
   --nav-bg: rgba(10, 10, 10, 0.85);
-  --grad-a: #00AAFF;
-  --grad-b: #00AAFF;
+  --grad-a: #4d94ff;
+  --grad-b: #4d94ff;
 }
 
 @theme inline {
