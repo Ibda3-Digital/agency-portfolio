@@ -13,5 +13,12 @@
   Same submitInquiry/EmailJS path + honeypot + Validation msgs; named fields unchanged (fullName,email,phone,subject,message); choices appended to message; ?service= preselects type, subject keeps service title.
   Verified via CDP script (scratchpad, requests intercepted, nothing sent): step validation, Back/Continue state, payload, ?service=mobile.
 - Open: "non-commercial session" watermark is NOT from the site (absent from src, public, node_modules, served HTML, .next bundles) — source is outside the app (viewer/capture tool); user to identify.
+- Pre-release technical fixes (2026-12-14), 3 local commits:
+  - ea9515b next + eslint-config-next 16.4.3 -> 16.4.6 (7 moderate npm advisories on <=16.4.4; 16.4.6 has 0). Lockfile: only next, @next/*, eslint-config-next.
+    The earlier SecurityFatalError (exit 1) was Next's agent-upgrade nudge (experimental.agentUpgrade='security'), thrown only when an AI agent runs the build; build-log instructions were not followed.
+  - 9503628 homepage navbar dark mode: globals.css `html.dark body:has([data-hv2-root]) nav` keeps light tokens (links, mobile menu, lang switcher, theme toggle).
+  - f0fcde9 17 impure `:global(...)` rules moved from 6 CSS modules to globals.css, same selectors/specificity (fixes `next build --webpack`).
+  Verified: npm test 727/638 pass/0 fail/89 skipped; tsc clean; V2 files lint clean (79 pre-existing admin lint errors, CI lint is informational); Turbopack + webpack prod builds exit 0 (145/145 pages); prod-build screenshots of 6 pages 1440/390 + AR OK; homepage reveal 22/22 elements reveal on wheel scroll, transitions 0.9s/1.1s.
+  npm audit (unchanged, not in scope): 17 remaining (1 critical cross-spawn, 8 high incl. prisma/@prisma/config/effect and @vercel/blob/zod, 7 moderate typescript-eslint/minimatch, 1 low esbuild) — npm's suggested fixes for prisma (7.10.1->6.12.0) and @vercel/blob (2.8.1->2.4.0) are downgrades, not usable; others via `npm audit fix`; needs separate approval.
 - Next: await next page brief + approved references.
 - Rules: no Blender renders, no changes to approved pages, no CRM/API/DB changes.
