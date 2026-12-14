@@ -16,15 +16,6 @@
 .wrap[dir="rtl"] {
   font-family: var(--font-arabic), var(--font-tajawal), var(--font-jakarta), system-ui, sans-serif;
 }
-:global(html[data-rv-on]) [data-rv] {
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.9s var(--ease), transform 1.1s var(--ease);
-}
-:global(html[data-rv-on]) [data-rv][data-in] {
-  opacity: 1;
-  transform: none;
-}
 
 .sec {
   position: relative;

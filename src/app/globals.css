@@ -467,3 +467,97 @@ html.dark body:has([data-hv2-root]) nav {
   --acc: #0066ff;
   --nav-bg: rgba(250, 250, 250, 0.85);
 }
+
+/* ===== Global selectors moved out of CSS modules (webpack requires module selectors to be pure).
+   Same selectors and specificity; each is keyed to a page-only data attribute. ===== */
+
+/* Homepage V2 scroll reveal (Reveal.tsx marks <html data-rv-on>) */
+html[data-rv-on] [data-rv] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s var(--ease), transform 1.1s var(--ease);
+}
+html[data-rv-on] [data-rv][data-in] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Services V2: navbar + breadcrumb over the navy hero */
+body:has([data-svc-cine]) nav {
+  --nav-bg: rgba(6, 12, 34, 0.86);
+  --fg: #ffffff;
+  --bg: #070e26;
+}
+body:has([data-svc-cine]) nav[aria-label="Breadcrumb"] {
+  background: #060c22;
+  box-shadow: 0 0 0 100vmax #060c22;
+  clip-path: inset(0 -100vmax);
+  color: rgba(220, 230, 255, 0.7);
+}
+body:has([data-svc-cine]) nav[aria-label="Breadcrumb"] ol {
+  color: rgba(220, 230, 255, 0.62);
+}
+
+/* Portfolio V2: navbar + breadcrumb over the navy hero */
+body:has([data-pf-cine]) nav {
+  --nav-bg: rgba(6, 12, 34, 0.86);
+  --fg: #ffffff;
+  --bg: #070e26;
+}
+body:has([data-pf-cine]) nav[aria-label="Breadcrumb"] {
+  background: #060c22;
+  box-shadow: 0 0 0 100vmax #060c22;
+  clip-path: inset(0 -100vmax);
+  color: rgba(220, 230, 255, 0.7);
+}
+body:has([data-pf-cine]) nav[aria-label="Breadcrumb"] ol {
+  color: rgba(220, 230, 255, 0.62);
+}
+
+/* Blog V2: navbar + breadcrumb over the navy hero */
+body:has([data-blog-cine]) nav {
+  --nav-bg: rgba(6, 12, 34, 0.86);
+  --fg: #ffffff;
+  --bg: #070e26;
+}
+body:has([data-blog-cine]) nav[aria-label="Breadcrumb"] {
+  background: #050a1d;
+  box-shadow: 0 0 0 100vmax #050a1d;
+  clip-path: inset(0 -100vmax);
+  color: rgba(220, 230, 255, 0.7);
+}
+body:has([data-blog-cine]) nav[aria-label="Breadcrumb"] ol {
+  color: rgba(220, 230, 255, 0.62);
+}
+
+/* About V2: navbar + breadcrumb over the navy hero */
+body:has([data-about-cine]) nav {
+  --nav-bg: rgba(6, 12, 34, 0.86);
+  --fg: #ffffff;
+  --bg: #070e26;
+}
+body:has([data-about-cine]) nav[aria-label="Breadcrumb"] {
+  background: #050a1d;
+  box-shadow: 0 0 0 100vmax #050a1d;
+  clip-path: inset(0 -100vmax);
+  color: rgba(220, 230, 255, 0.7);
+}
+body:has([data-about-cine]) nav[aria-label="Breadcrumb"] ol {
+  color: rgba(220, 230, 255, 0.62);
+}
+
+/* Contact V2: navbar + breadcrumb over the navy hero */
+body:has([data-contact-cine]) nav {
+  --nav-bg: rgba(6, 12, 34, 0.86);
+  --fg: #ffffff;
+  --bg: #070e26;
+}
+body:has([data-contact-cine]) nav[aria-label="Breadcrumb"] {
+  background: #050a1d;
+  box-shadow: 0 0 0 100vmax #050a1d;
+  clip-path: inset(0 -100vmax);
+  color: rgba(220, 230, 255, 0.7);
+}
+body:has([data-contact-cine]) nav[aria-label="Breadcrumb"] ol {
+  color: rgba(220, 230, 255, 0.62);
+}

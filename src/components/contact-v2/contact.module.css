@@ -888,19 +888,3 @@
     transition: none !important;
   }
 }
-
-/* Navbar over the navy hero (scoped to this page only; Navbar.tsx untouched) */
-:global(body:has([data-contact-cine])) nav {
-  --nav-bg: rgba(6, 12, 34, 0.86);
-  --fg: #ffffff;
-  --bg: #070e26;
-}
-:global(body:has([data-contact-cine])) nav[aria-label="Breadcrumb"] {
-  background: #050a1d;
-  box-shadow: 0 0 0 100vmax #050a1d;
-  clip-path: inset(0 -100vmax);
-  color: rgba(220, 230, 255, 0.7);
-}
-:global(body:has([data-contact-cine])) nav[aria-label="Breadcrumb"] ol {
-  color: rgba(220, 230, 255, 0.62);
-}
