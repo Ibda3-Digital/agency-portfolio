@@ -24,5 +24,15 @@
   Missing from branch: #78 7be9bf4 (cross-spawn 7.1.2, dompurify 3.5.1, overrides effect 3.22.6 + zod $zod -> main prod audit = 0), #79 f36082f server-side finance permissions (requireFinance: main 16 files, branch 0), #74 SEO 308. #77 Next 16.4.6 duplicated here by ea9515b.
   Branch audit: 9 prod (1 critical, 8 high) = exactly what #78 fixes; 8 dev-only moderate/low (typescript-eslint/minimatch, esbuild) also open on main, no fix applied there.
   Recommended: rebase/merge origin/main into the branch (conflict in package.json/lock: keep main's + next 16.4.6) rather than re-applying fixes by hand. Needs approval.
-- Next: await next page brief + approved references.
+- INTEGRATION (2026-12-14): branch `integrate/v2-main` in worktree E:\Development\worktrees\ibda3-v2-integration (local only, awaiting user approval).
+  Backup tag `backup/v2-phase1-pre-integration-20261214` = 5683e0e (V2 branch untouched). Merge of origin/main 9775d7f = fd04858; fix a39bc4f.
+  Resolution rule: approved V2 pages + navbar/footer/lang switcher/V2 module CSS = V2 side (whole files, incl. main's auto-merged restyle hunks
+  in services/portfolio/home.module.css, ServicesV2.tsx, DiagnosisForm.tsx); CRM/admin/API/authz/prisma/SEO/security overrides = main (identical to main);
+  globals.css = main brand+admin tokens + V2 global rules; CookieConsent/not-found/privacy/project-detail = main.
+  Verified: tsc clean; npm test 862: 770 pass, 1 fail (lead-creation source regex vs CRLF checkout, autocrlf=true; file is LF in git, passes on Linux CI), 91 skipped;
+  Turbopack + webpack builds 157/157; prod audit 0 (full: 8 dev-only moderate/low, same as main); finance routes 401 unauthenticated, authz/api/prisma identical to main;
+  36 screenshots (6 pages x FR/EN/AR x 1440/390) vs V2 branch: same h1/footer/dir, layouts match; contact + diagnosis flows identical (requests intercepted).
+  Open decisions: brand colour (V2 pages #0066FF vs main/live #00AAFF in shared widgets: assistant bubble, back-to-top, cookie bar, 404, privacy, project details);
+  dev server renders Plus Jakarta 400 as synthesized bold (only 700/800 loaded per route) while prod loads 400-600 -> production body text is lighter than approved dev screenshots (pre-existing).
+- Next: user reviews integration; on approval decide how to land it (PR from integrate/v2-main). No push/merge/deploy without approval.
 - Rules: no Blender renders, no changes to approved pages, no CRM/API/DB changes.
