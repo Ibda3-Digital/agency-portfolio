@@ -450,3 +450,20 @@ html[dir="rtl"] main h1,
 html[dir="rtl"] main h2 {
   letter-spacing: 0;
 }
+
+/* Homepage V2 always renders on its light canvas (HomepageV2 BG), so in dark mode the navbar
+   (links, mobile menu, language switcher, theme toggle) keeps the light tokens there. Same values
+   as :root; footer navs already render identically with them in light mode. */
+html.dark body:has([data-hv2-root]) nav {
+  --bg: #f5f6fa;
+  --fg: #0a0a0a;
+  --surf: #f0f0f0;
+  --surf-2: #e8e8e8;
+  --surf-3: #e0e0e0;
+  --txt-muted: #666666;
+  --ln: rgba(10, 10, 10, 0.1);
+  --ln-soft: rgba(0, 0, 0, 0.06);
+  --prim: #0066ff;
+  --acc: #0066ff;
+  --nav-bg: rgba(250, 250, 250, 0.85);
+}
