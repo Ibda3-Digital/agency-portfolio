@@ -36,7 +36,7 @@
     "jspdf": "^4.2.1",
     "lucide-react": "^1.14.0",
     "motion": "^12.38.0",
-    "next": "^16.4.3",
+    "next": "^16.4.6",
     "next-intl": "^4.14.9",
     "next-mdx-remote": "^6.0.0",
     "pg": "^8.21.0",
@@ -58,7 +58,7 @@
     "@types/react-dom": "^19",
     "@types/three": "^0.187.0",
     "eslint": "^9",
-    "eslint-config-next": "^16.4.3",
+    "eslint-config-next": "^16.4.6",
     "tailwindcss": "^4",
     "tsx": "^4.21.0",
     "typescript": "^5"
