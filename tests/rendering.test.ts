@@ -25,7 +25,7 @@ const classes: Record<string, string> = new Proxy({} as Record<string, string>, 
   get: (_t, k) => (k === "__esModule" ? undefined : k === "default" ? classes : String(k)),
 });
 const cssModule = { defaultExport: classes };
-for (const p of ["home-v2/home.module.css", "project-detail-v2/detail.module.css", "contact-v2/contact.module.css", "services-v2/process.module.css"]) {
+for (const p of ["home-v2/home.module.css", "project-detail-v2/detail.module.css", "contact-v2/contact.module.css", "services-v2/process.module.css", "service-detail-v2/service-detail.module.css"]) {
   mock.module(`../src/components/${p}`, cssModule);
 }
 mock.module("../src/components/home-v2/fonts", { namedExports: { alexandria: { variable: "alexandria" }, tajawal: { variable: "tajawal" } } });
@@ -299,6 +299,29 @@ test("web service page: the original rising-bar process, four steps, FR/EN/AR", 
   }
   const fr = html(await ProcessBars({ locale: "fr" }));
   for (const t of ["Découverte", "Design", "Développement", "Lancement", "à Marrakech ou à distance"]) assert.ok(fr.includes(t), t);
+});
+
+// ─── Service detail V2 template ─────────────────────────────────
+
+test("service detail V2: both CTA blocks keep contact preselection and WhatsApp service tracking", async () => {
+  const { default: ServiceDetailV2 } = await import("../src/components/service-detail-v2/ServiceDetailV2");
+  for (const locale of ["fr", "en", "ar"] as const) {
+    const markup = html(
+      ServiceDetailV2({
+        locale, slug: "seo", title: "SEO & Visibilité", tagline: "t", intro: "i", featuresLabel: "f", featuresTitle: "ft",
+        features: ["a", "b"], processLabel: "p", processTitle: "pt", steps: [1, 2, 3].map((n) => ({ title: `s${n}`, desc: "d" })),
+        toolsLabel: "tl", tools: ["Lighthouse"], ctaTitle: "c", ctaDesc: "cd", ctaButton: "go", contactHref: "/contact?service=seo",
+        waUrl: "https://wa.me/212625461645", waLabel: "wa", home: "h", services: "sv",
+      }),
+    );
+    for (const placement of ["service_hero", "service_cta"]) {
+      assert.match(markup, new RegExp(`data-wa-placement="${placement}" data-wa-service="seo"`), `${locale}: ${placement}`);
+    }
+    assert.equal((markup.match(/href="https:\/\/wa\.me\/212625461645"/g) ?? []).length, 2, `${locale}: two WhatsApp links`);
+    assert.equal((markup.match(/href="[^"]*contact\?service=seo"/g) ?? []).length, 2, `${locale}: two preselected contact links`);
+    assert.deepEqual([...markup.matchAll(/dir="ltr">(\d{2})</g)].map((m) => m[1]), ["01", "02", "03"], `${locale}: numbered timeline`);
+    assert.ok(markup.includes(`dir="${locale === "ar" ? "rtl" : "ltr"}"`));
+  }
 });
 
 // ─── Contact form ────────────────────────────────────────────────
