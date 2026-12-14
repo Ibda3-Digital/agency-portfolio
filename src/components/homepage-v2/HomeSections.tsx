@@ -194,7 +194,7 @@ export default async function HomeSections({ locale }: { locale: HV2Locale }) {
           </div>
           <div className={`${s.dgHost} ${s.dxForm}`} data-rv>
             <DiagnosisForm waUrl={waUrl} />
-            <a href={waUrl} target="_blank" rel="noopener noreferrer" className={s.waLink}>{c.diag.or} <Arrow /></a>
+            <a href={waUrl} target="_blank" rel="noopener noreferrer" className={s.waLink} data-wa-placement="home_hero">{c.diag.or} <Arrow /></a>
           </div>
         </div>
       </section>
