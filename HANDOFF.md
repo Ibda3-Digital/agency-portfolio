@@ -20,5 +20,9 @@
   - f0fcde9 17 impure `:global(...)` rules moved from 6 CSS modules to globals.css, same selectors/specificity (fixes `next build --webpack`).
   Verified: npm test 727/638 pass/0 fail/89 skipped; tsc clean; V2 files lint clean (79 pre-existing admin lint errors, CI lint is informational); Turbopack + webpack prod builds exit 0 (145/145 pages); prod-build screenshots of 6 pages 1440/390 + AR OK; homepage reveal 22/22 elements reveal on wheel scroll, transitions 0.9s/1.1s.
   npm audit (unchanged, not in scope): 17 remaining (1 critical cross-spawn, 8 high incl. prisma/@prisma/config/effect and @vercel/blob/zod, 7 moderate typescript-eslint/minimatch, 1 low esbuild) — npm's suggested fixes for prisma (7.10.1->6.12.0) and @vercel/blob (2.8.1->2.4.0) are downgrades, not usable; others via `npm audit fix`; needs separate approval.
+- Dependency audit (2026-12-14, read-only): branch forked from main at e5574ca (#21, 2026-11-17) and is 85 commits behind origin/main 9775d7f.
+  Missing from branch: #78 7be9bf4 (cross-spawn 7.1.2, dompurify 3.5.1, overrides effect 3.22.6 + zod $zod -> main prod audit = 0), #79 f36082f server-side finance permissions (requireFinance: main 16 files, branch 0), #74 SEO 308. #77 Next 16.4.6 duplicated here by ea9515b.
+  Branch audit: 9 prod (1 critical, 8 high) = exactly what #78 fixes; 8 dev-only moderate/low (typescript-eslint/minimatch, esbuild) also open on main, no fix applied there.
+  Recommended: rebase/merge origin/main into the branch (conflict in package.json/lock: keep main's + next 16.4.6) rather than re-applying fixes by hand. Needs approval.
 - Next: await next page brief + approved references.
 - Rules: no Blender renders, no changes to approved pages, no CRM/API/DB changes.
