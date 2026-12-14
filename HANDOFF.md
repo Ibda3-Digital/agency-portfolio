@@ -34,5 +34,11 @@
   36 screenshots (6 pages x FR/EN/AR x 1440/390) vs V2 branch: same h1/footer/dir, layouts match; contact + diagnosis flows identical (requests intercepted).
   Open decisions: brand colour (V2 pages #0066FF vs main/live #00AAFF in shared widgets: assistant bubble, back-to-top, cookie bar, 404, privacy, project details);
   dev server renders Plus Jakarta 400 as synthesized bold (only 700/800 loaded per route) while prod loads 400-600 -> production body text is lighter than approved dev screenshots (pre-existing).
-- Next: user reviews integration; on approval decide how to land it (PR from integrate/v2-main). No push/merge/deploy without approval.
+- 2026-12-14: integration APPROVED locally by user. ACTIVE BRANCH for future V2 work = `integrate/v2-main` (worktree E:\Development\worktrees\ibda3-v2-integration). V2 backup tag untouched.
+  Post-approval commits: 5f1e56f public accent = #0066FF everywhere public (tokens, widgets with white text, loading screen, 404, privacy, project-detail, blog articles; admin --os-*/admin scales/invoice PDFs/logo files unchanged);
+  b844118 WhatsApp labels (homepage diagnosis link = home_hero, Services finale = services_cta); 5ccb94c CRLF-tolerant regex in tests/sales-v2.test.ts; 7d7db29 Plus Jakarta 400-600 in root layout (prod pixels unchanged).
+  Verified: tsc clean, npm test 862: 771 pass / 0 fail / 91 skipped, touched files lint clean, Turbopack + webpack 157/157, prod audit 0; prod screenshots identical to previous integration build except assistant bubble colour.
+  Note: this worktree has no .env, so DB-backed project detail pages 404 locally (V2 worktree has its own .env; do not copy secrets).
+  Brand decision settled: #0066FF public, admin keeps its own tokens. Footer/structured-data logo still /brand/logo-ibda3.00aaff.png (logo assets untouched by request).
+- Next: await next V2 page brief + approved references; run dev server from the integration worktree. No push/PR/deploy/DB changes without approval.
 - Rules: no Blender renders, no changes to approved pages, no CRM/API/DB changes.
