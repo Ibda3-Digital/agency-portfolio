@@ -147,7 +147,7 @@ function JsonLd({ locale }: { locale: string }) {
       closes: "18:00",
     },
     sameAs: [
-      "https://www.instagram.com/ibda3.digital0",
+      "https://www.instagram.com/ibda3digital/",
       "https://wa.me/212625461645",
     ],
     inLanguage: [locale],
