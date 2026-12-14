@@ -25,7 +25,8 @@ const instrumentSerif = Instrument_Serif({
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin"],
-  weight: ["700", "800"],
+  // 400–600 are the body/UI weights production renders; declared here so they never depend on another route's font chunk.
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
