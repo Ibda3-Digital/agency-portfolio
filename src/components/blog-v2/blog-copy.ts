@@ -1,4 +1,6 @@
 // Blog V2 — page copy (design-references/blog-v2). Article content, categories and dates come from the blog data.
+import type { BlogPost } from "@/lib/blog";
+
 export type BlogLocale = "fr" | "en" | "ar";
 export type BlogCopy = {
   eyebrow: string;
@@ -59,3 +61,27 @@ export const BLOG: Record<BlogLocale, BlogCopy> = {
     reset: "إعادة الضبط",
   },
 };
+
+// Covers: crops of existing renders, used only when an article has no image of its own (listing + article).
+const COVER_BY_SLUG: Record<string, string> = {
+  "pourquoi-site-web-2026": "site-web",
+  "seo-visible-google-marrakech": "seo",
+  "ecommerce-maroc-opportunites": "ecommerce",
+};
+const FALLBACK = ["site-web", "ecommerce", "seo"];
+export type PostCover = { src: string; avif?: [string, string]; webp?: [string, string] };
+
+export function postCover(post: Pick<BlogPost, "slug" | "image">, i = 0): PostCover {
+  if (post.image) return { src: post.image };
+  const k = COVER_BY_SLUG[post.slug] ?? FALLBACK[i % FALLBACK.length];
+  const base = `/blog-v2/cover-${k}`;
+  return { src: `${base}-1200.webp`, avif: [`${base}-640.avif`, `${base}-1200.avif`], webp: [`${base}-640.webp`, `${base}-1200.webp`] };
+}
+
+const DATE_LOCALE: Record<string, string> = { fr: "fr-FR", en: "en-GB", ar: "ar-MA" };
+/** "12 oct. 2026" style date with Latin digits; the raw value when it isn't a date. */
+export function dateLabel(date: string, locale: string) {
+  const d = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return date;
+  return new Intl.DateTimeFormat(DATE_LOCALE[locale] ?? "fr-FR", { day: "numeric", month: "short", year: "numeric", numberingSystem: "latn", timeZone: "UTC" }).format(d);
+}

@@ -1,16 +1,9 @@
-import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
-import { HiArrowLeft, HiOutlineClock, HiOutlineUser } from "react-icons/hi2";
-import { alexandria, tajawal } from "@/components/home-v2/fonts";
 import { getPostBySlug, getAllPostSlugs } from "@/lib/blog";
-import { MDXRemote } from "next-mdx-remote/rsc";
 import { SITE_URL, pageMetadata } from "@/lib/site";
 import { serializeJsonLd } from "@/lib/json-ld";
-import { SAFE_MARKDOWN_OPTIONS, SAFE_MARKDOWN_COMPONENTS } from "@/lib/safe-markdown";
-import s from "../blog.module.css";
+import BlogArticleV2 from "@/components/blog-article-v2/BlogArticleV2";
 
 const BASE_URL = SITE_URL;
 
@@ -88,10 +81,6 @@ export default async function BlogPostPage({
   const post = await getPostBySlug(slug, locale);
   if (!post) notFound();
 
-  const t = await getTranslations({ locale, namespace: "Blog" });
-  const nav = await getTranslations({ locale, namespace: "Nav" });
-  const rtl = locale === "ar";
-
   return (
     <>
       <BlogPostJsonLd
@@ -102,65 +91,7 @@ export default async function BlogPostPage({
         date={post.date}
         author={post.author}
       />
-
-      <div dir={rtl ? "rtl" : "ltr"} className={`${s.root} ${alexandria.variable} ${tajawal.variable}`}>
-        {/* Hero: blog index / Services scaffolding (label row with hairline, serif page title) */}
-        <section className={s.hero}>
-          <div className={s.wrap}>
-            <div className={`${s.heroTop} ${s.articleTop} ${s.label} hero-enter`}>
-              <Link href="/blog" className={s.back}>
-                <HiArrowLeft className={s.backArr} aria-hidden="true" />
-                {t("back_to_blog")}
-              </Link>
-              <span>{post.category}</span>
-            </div>
-
-            <h1 className={`${s.pageTitle} ${s.articleTitle} hero-enter`} style={{ "--enter-delay": "0.15s" } as CSSProperties}>
-              {post.title}
-            </h1>
-
-            <div className={`${s.meta} hero-enter`} style={{ "--enter-delay": "0.3s" } as CSSProperties}>
-              <span>
-                <HiOutlineUser aria-hidden="true" />
-                {post.author}
-              </span>
-              <span>{post.date}</span>
-              <span>
-                <HiOutlineClock aria-hidden="true" />
-                {post.readTime} {t("min_read")}
-              </span>
-            </div>
-          </div>
-        </section>
-
-        {/* Content: neutral plate, reading measure on the header's start edge */}
-        <section className={s.article}>
-          <div className={s.wrap}>
-            <article className={`prose-blog ${s.measure}`}>
-              <MDXRemote source={post.content} options={SAFE_MARKDOWN_OPTIONS} components={SAFE_MARKDOWN_COMPONENTS} />
-            </article>
-          </div>
-        </section>
-
-        {/* CTA: Services purple-to-blue CTA (same markup and values) */}
-        <section className={s.cta}>
-          <div className={s.wrap}>
-            <span className={s.label}>
-              <span>{nav("contact")}</span>
-            </span>
-            <h2 className={`${s.ctaTitle} ${s.disp}`}>{t("cta_title")}</h2>
-            <div className={`${s.grid12} ${s.ctaRow}`}>
-              <p>{t("cta_desc")}</p>
-              <div className={s.act}>
-                <Link href="/contact" className={s.pillWhite}>
-                  <span>{t("cta_button")}</span>
-                  <span className={s.flip} aria-hidden="true">→</span>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
+      <BlogArticleV2 post={post} locale={locale} />
     </>
   );
 }

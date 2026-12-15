@@ -3,46 +3,27 @@ import { Link } from "@/i18n/navigation";
 import { alexandria, tajawal } from "@/components/home-v2/fonts";
 import type { BlogPost } from "@/lib/blog";
 import BlogBrowser, { type BlogCard } from "./BlogBrowser";
-import { BLOG, type BlogLocale } from "./blog-copy";
+import { BLOG, postCover, dateLabel, type BlogLocale } from "./blog-copy";
 import s from "./blog.module.css";
 
 // Blog V2 — design-references/blog-v2. Hero art: the homepage glass iD sculpture render
-// (qa/homepage-v2/blender/hero_os_render_main_rgba.png) on navy. Covers: crops of existing renders,
-// used only when an article has no image of its own.
+// (qa/homepage-v2/blender/hero_os_render_main_rgba.png) on navy. Covers: see postCover in blog-copy.ts.
 const ART = "/blog-v2";
-const COVER_BY_SLUG: Record<string, string> = {
-  "pourquoi-site-web-2026": "site-web",
-  "seo-visible-google-marrakech": "seo",
-  "ecommerce-maroc-opportunites": "ecommerce",
-};
-const FALLBACK = ["site-web", "ecommerce", "seo"];
-const DATE_LOCALE: Record<string, string> = { fr: "fr-FR", en: "en-GB", ar: "ar-MA" };
-
-function cover(post: BlogPost, i: number): BlogCard["image"] {
-  if (post.image) return { src: post.image };
-  const k = COVER_BY_SLUG[post.slug] ?? FALLBACK[i % FALLBACK.length];
-  const base = `${ART}/cover-${k}`;
-  return { src: `${base}-1200.webp`, avif: [`${base}-640.avif`, `${base}-1200.avif`], webp: [`${base}-640.webp`, `${base}-1200.webp`] };
-}
 
 export default async function BlogV2({ locale, posts, categories }: { locale: string; posts: BlogPost[]; categories: string[] }) {
   const t = await getTranslations({ locale, namespace: "Blog" });
   const c = BLOG[locale as BlogLocale] ?? BLOG.fr;
   const rtl = locale === "ar";
-  const fmt = new Intl.DateTimeFormat(DATE_LOCALE[locale] ?? "fr-FR", { day: "numeric", month: "short", year: "numeric", numberingSystem: "latn" });
-  const cards: BlogCard[] = posts.map((p, i) => {
-    const d = new Date(`${p.date}T00:00:00Z`);
-    return {
-      slug: p.slug,
-      title: p.title,
-      excerpt: p.excerpt,
-      category: p.category,
-      dateIso: p.date,
-      dateLabel: Number.isNaN(d.getTime()) ? p.date : fmt.format(d),
-      readTime: p.readTime,
-      image: cover(p, i),
-    };
-  });
+  const cards: BlogCard[] = posts.map((p, i) => ({
+    slug: p.slug,
+    title: p.title,
+    excerpt: p.excerpt,
+    category: p.category,
+    dateIso: p.date,
+    dateLabel: dateLabel(p.date, locale),
+    readTime: p.readTime,
+    image: postCover(p, i),
+  }));
 
   return (
     <div className={`${s.wrap} ${alexandria.variable} ${tajawal.variable}`} dir={rtl ? "rtl" : "ltr"} lang={locale} data-blog-cine="">
