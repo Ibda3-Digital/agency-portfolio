@@ -1,0 +1,344 @@
+/* Homepage V2 prototype — phase 1. All geometry is in reference pixels × var(--k). */
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--hv2-bg);
+  color: #0a0a0b;
+  font-family: var(--font-hv2), var(--font-jakarta), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: contain;
+}
+.root[dir="rtl"] {
+  font-family: var(--font-arabic), var(--font-hv2), system-ui, sans-serif;
+}
+.track {
+  position: relative;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+}
+.veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 78% 40%, rgba(255, 255, 255, 0) 40%, rgba(232, 237, 250, 0.35) 100%);
+}
+.frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--k) * var(--rw));
+  height: calc(var(--k) * var(--rh));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.frame a,
+.frame button {
+  pointer-events: auto;
+}
+.abs {
+  position: absolute;
+}
+/* ----------------------------------------------------------------- nav */
+.logoTab {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  background: #0a0a0b;
+  border-radius: calc(var(--k) * 14);
+}
+.logoTab img {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+.navLink {
+  position: absolute;
+  transform: translateX(-50%);
+  font-weight: 500;
+  color: #0a0a0b;
+  text-decoration: none;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--k) * 6);
+}
+[dir="rtl"] .navLink {
+  transform: translateX(50%);
+}
+.activeDot {
+  position: absolute;
+  border-radius: 50%;
+  background: #0066ff;
+}
+.pill {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--k) * 10);
+  background: #0a0a0b;
+  color: #fff;
+  border-radius: 999px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  will-change: transform;
+}
+.pill span {
+  display: inline-block;
+}
+.menuBtn {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(10, 10, 11, 0.16);
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(6px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--k) * 4.5);
+  cursor: pointer;
+}
+.menuBtn i {
+  display: block;
+  width: 38%;
+  height: max(1.5px, calc(var(--k) * 2));
+  background: #0a0a0b;
+  border-radius: 2px;
+}
+.menuBtn i:nth-child(2) {
+  width: 38%;
+}
+.menuBtn i:nth-child(3) {
+  width: 26%;
+  margin-inline-end: 12%;
+}
+/* ---------------------------------------------------------------- hero */
+.hero {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.eyebrow {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  white-space: nowrap;
+  color: #0a0a0b;
+}
+[dir="rtl"] .eyebrow {
+  letter-spacing: 0;
+}
+.sq {
+  position: absolute;
+  background: #0066ff;
+}
+.h1 {
+  position: absolute;
+  margin: 0;
+  font-family: var(--font-jakarta), var(--font-hv2), sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  color: #0a0a0b;
+  white-space: nowrap;
+}
+[dir="rtl"] .h1 {
+  font-family: var(--font-arabic), sans-serif;
+  letter-spacing: 0;
+  font-weight: 700;
+}
+.line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.line > span {
+  display: block;
+}
+.blue {
+  color: #0066ff;
+}
+.lead {
+  position: absolute;
+  margin: 0;
+  font-weight: 400;
+  color: #1c1c22;
+}
+.secondary {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  color: #0a0a0b;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.circle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1.5px solid rgba(10, 10, 11, 0.85);
+  flex: none;
+  will-change: transform;
+}
+.scrollHint {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  color: #0a0a0b;
+}
+.mouse {
+  position: absolute;
+  border: 1.5px solid #0a0a0b;
+  border-radius: 999px;
+}
+.mouse::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  width: 1.5px;
+  height: 18%;
+  background: #0a0a0b;
+  transform: translateX(-50%);
+  animation: wheel 1.8s var(--ease, ease) infinite;
+}
+@keyframes wheel {
+  0% { opacity: 0; transform: translate(-50%, -30%); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, 90%); }
+}
+.rule {
+  position: absolute;
+  height: 1px;
+  background: #0a0a0b;
+  transform-origin: left center;
+}
+[dir="rtl"] .rule {
+  transform-origin: right center;
+}
+/* ------------------------------------------------------------ solutions */
+.sol {
+  position: absolute;
+  inset-inline-start: 0;
+  width: 100%;
+  will-change: transform, opacity;
+}
+.solTitle {
+  position: absolute;
+  margin: 0;
+  font-family: var(--font-jakarta), var(--font-hv2), sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  color: #0a0a0b;
+}
+[dir="rtl"] .solTitle {
+  font-family: var(--font-arabic), sans-serif;
+  letter-spacing: 0;
+}
+.svc {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-weight: 500;
+  color: #0a0a0b;
+  transform: translateX(-50%);
+}
+[dir="rtl"] .svc {
+  transform: translateX(50%);
+}
+.svc svg {
+  display: block;
+}
+.divider {
+  position: absolute;
+  width: 1px;
+  background: rgba(10, 10, 11, 0.14);
+}
+.staticSol {
+  position: relative;
+  height: calc(var(--k) * 230);
+  max-width: 100%;
+  margin: 0 auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mouse::after {
+    animation: none;
+  }
+}
+/* The locale template fades + translates every page in; a transformed, transparent ancestor would
+   hide this fixed overlay for the first frames. Neutralised for this prototype route only. */
+:global(.page-enter):has(.root) {
+  animation: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+}
+/* ---------------------------------------------- pre-rendered artwork (Blender V2) */
+/* Overscan canvas: extends well past every viewport edge, so no image boundary is ever visible. */
+.art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.artZoom,
+.artPar {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.artSlot {
+  position: absolute;
+  display: block;
+  will-change: transform, opacity;
+}
+.artImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .artZoom,
+  .artPar,
+  .artSlot {
+    will-change: auto;
+  }
+}
+/* ---------------------------------------------- embedded in the live site (normal document flow) */
+.root[data-embedded="1"] {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  overflow: visible;
+}
+/* continuity: the overscan artwork (its studio floor matches the page background) continues below
+   the hero instead of stopping at the stage edge; the sections that follow paint above it */
+.root[data-embedded="1"] .stage,
+.root[data-embedded="1"] .art {
+  overflow-x: clip;
+  overflow-y: visible;
+}

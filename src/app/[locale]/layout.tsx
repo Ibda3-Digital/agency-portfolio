@@ -24,6 +24,9 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  // Not a locale (e.g. an unknown /admin/... path caught by [locale]/[...rest]): root metadata only,
+  // as before; the layout itself then renders the root 404.
+  if (!routing.locales.includes(locale as "fr" | "en" | "ar")) return {};
   const titles: Record<string, string> = {
     en: "Ibda3 Digital — Web Agency Marrakech | Websites, Apps & E-Commerce",
     fr: "Ibda3 Digital — Agence Web Marrakech | Sites Web, Apps & E-Commerce",
@@ -192,7 +195,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       <SetLang locale={locale} />
       <JsonLd locale={locale} />
       <LoadingScreen />
-      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-primary-strong focus:text-[#0a0a0a] focus:rounded-lg focus:text-sm focus:font-semibold">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-primary-strong focus:text-white focus:rounded-lg focus:text-sm focus:font-semibold">
         Skip to content
       </a>
       <ScrollProgress />

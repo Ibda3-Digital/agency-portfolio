@@ -6,7 +6,7 @@
 @custom-variant os-dark (&:where(.os-dark *):not(.os-light, .os-light *));
 
 :root {
-  --bg: #fafafa;
+  --bg: #f5f6fa;
   --fg: #0a0a0a;
   --surf: #f0f0f0;
   --surf-2: #e8e8e8;
@@ -14,24 +14,22 @@
   --txt-muted: #666666;
   --ln: rgba(10, 10, 10, 0.1);
   --ln-soft: rgba(0, 0, 0, 0.06);
-  /* Brand blue #00AAFF. Text/icons on light surfaces use the darker #006699 (5.7:1 on #f6f5f1, 5.2:1 on #ecebe5);
-     fills use #00AAFF itself with near-black text (7.7:1). */
-  --prim: #006699;
-  --prim-dark: #005F8F;
-  --prim-strong: #00AAFF;
-  --acc: #d4c420;
-  --acc-dark: #b8a900;
+  --prim: #0066ff;
+  --prim-dark: #0057e6;
+  --prim-strong: #0066ff;
+  --acc: #0066ff;
+  --acc-dark: #0052d6;
   --grid-line: rgba(10, 10, 10, 0.04);
   --glow-opacity: 0.06;
-  --pill-bg: rgba(0, 170, 255, 0.06);
-  --card-from: rgba(0, 170, 255, 0.04);
+  --pill-bg: rgba(0, 102, 255, 0.06);
+  --card-from: rgba(0, 102, 255, 0.04);
   --card-border: rgba(10, 10, 10, 0.1);
   --nav-bg: rgba(250, 250, 250, 0.85);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --duration: 0.6s;
-  /* Brand accent, flat (a and b are equal, so "gradients" render solid) */
-  --grad-a: #00AAFF;
-  --grad-b: #00AAFF;
+  /* Brand accent: Ibda3 blue #0066FF (public site); admin uses the --os-* tokens */
+  --grad-a: #0066ff;
+  --grad-b: #0066ff;
 }
 
 .dark {
@@ -43,20 +41,19 @@
   --txt-muted: #888888;
   --ln: rgba(255, 255, 255, 0.12);
   --ln-soft: rgba(255, 255, 255, 0.06);
-  /* Dark mode: #00AAFF for text, icons and fills (7.7:1 on #0a0a0a) */
-  --prim: #00AAFF;
-  --prim-dark: #0099E6;
-  --prim-strong: #00AAFF;
-  --acc: #f5e642;
-  --acc-dark: #d4c420;
+  --prim: #4d94ff;
+  --prim-dark: #0057e6;
+  --prim-strong: #0066ff;
+  --acc: #4d94ff;
+  --acc-dark: #0066ff;
   --grid-line: rgba(255, 255, 255, 0.04);
   --glow-opacity: 0.15;
-  --pill-bg: rgba(0, 170, 255, 0.06);
-  --card-from: rgba(0, 170, 255, 0.04);
+  --pill-bg: rgba(77, 148, 255, 0.06);
+  --card-from: rgba(77, 148, 255, 0.04);
   --card-border: rgba(255, 255, 255, 0.1);
   --nav-bg: rgba(10, 10, 10, 0.85);
-  --grad-a: #00AAFF;
-  --grad-b: #00AAFF;
+  --grad-a: #4d94ff;
+  --grad-b: #4d94ff;
 }
 
 @theme inline {
@@ -73,15 +70,15 @@
   --color-text-muted: var(--txt-muted);
   --color-line: var(--ln);
   --color-line-soft: var(--ln-soft);
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-instrument);
+  --font-sans: var(--font-jakarta), var(--font-inter);
+  --font-serif: var(--font-jakarta);
   --font-display: var(--font-jakarta);
   --font-mono: var(--font-jetbrains);
 }
 
 html[dir="rtl"] {
   --font-sans: var(--font-arabic), var(--font-inter);
-  --font-serif: var(--font-arabic), var(--font-instrument);
+  --font-serif: var(--font-arabic), var(--font-jakarta);
 }
 
 html {
@@ -525,6 +522,188 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Redesign V2 — shared display typography: semibold, tight tracking; emphasis set in brand blue, upright. */
+main h1,
+main h2 {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+main h1 em,
+main h2 em,
+main h1 i,
+main h2 i {
+  font-style: normal;
+}
+html[dir="rtl"] main h1,
+html[dir="rtl"] main h2 {
+  letter-spacing: 0;
+}
+
+/* Homepage V2 always renders on its light canvas (HomepageV2 BG), so in dark mode the navbar
+   (links, mobile menu, language switcher, theme toggle) keeps the light tokens there. Same values
+   as :root; footer navs already render identically with them in light mode. */
+html.dark body:has([data-hv2-root]) nav {
+  --bg: #f5f6fa;
+  --fg: #0a0a0a;
+  --surf: #f0f0f0;
+  --surf-2: #e8e8e8;
+  --surf-3: #e0e0e0;
+  --txt-muted: #666666;
+  --ln: rgba(10, 10, 10, 0.1);
+  --ln-soft: rgba(0, 0, 0, 0.06);
+  --prim: #0066ff;
+  --acc: #0066ff;
+  --nav-bg: rgba(250, 250, 250, 0.85);
+}
+
+/* ===== Global selectors moved out of CSS modules (webpack requires module selectors to be pure).
+   Same selectors and specificity; each is keyed to a page-only data attribute. ===== */
+
+/* Homepage V2 scroll reveal (Reveal.tsx marks <html data-rv-on>) */
+html[data-rv-on] [data-rv] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s var(--ease), transform 1.1s var(--ease);
+}
+html[data-rv-on] [data-rv][data-in] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Services V2: navbar + breadcrumb over the navy hero */
+body:has([data-svc-cine]) nav {
+  --nav-bg: rgba(6, 12, 34, 0.86);
+  --fg: #ffffff;
+  --bg: #070e26;
+}
+body:has([data-svc-cine]) nav[aria-label="Breadcrumb"] {
+  background: #060c22;
+  box-shadow: 0 0 0 100vmax #060c22;
+  clip-path: inset(0 -100vmax);
+  color: rgba(220, 230, 255, 0.7);
+}
+body:has([data-svc-cine]) nav[aria-label="Breadcrumb"] ol {
+  color: rgba(220, 230, 255, 0.62);
+}
+
+/* Portfolio V2: navbar + breadcrumb over the navy hero */
+body:has([data-pf-cine]) nav {
+  --nav-bg: rgba(6, 12, 34, 0.86);
+  --fg: #ffffff;
+  --bg: #070e26;
+}
+body:has([data-pf-cine]) nav[aria-label="Breadcrumb"] {
+  background: #060c22;
+  box-shadow: 0 0 0 100vmax #060c22;
+  clip-path: inset(0 -100vmax);
+  color: rgba(220, 230, 255, 0.7);
+}
+body:has([data-pf-cine]) nav[aria-label="Breadcrumb"] ol {
+  color: rgba(220, 230, 255, 0.62);
+}
+
+/* Blog V2: navbar + breadcrumb over the navy hero */
+body:has([data-blog-cine]) nav {
+  --nav-bg: rgba(6, 12, 34, 0.86);
+  --fg: #ffffff;
+  --bg: #070e26;
+}
+body:has([data-blog-cine]) nav[aria-label="Breadcrumb"] {
+  background: #050a1d;
+  box-shadow: 0 0 0 100vmax #050a1d;
+  clip-path: inset(0 -100vmax);
+  color: rgba(220, 230, 255, 0.7);
+}
+body:has([data-blog-cine]) nav[aria-label="Breadcrumb"] ol {
+  color: rgba(220, 230, 255, 0.62);
+}
+
+/* About V2: navbar + breadcrumb over the navy hero */
+body:has([data-about-cine]) nav {
+  --nav-bg: rgba(6, 12, 34, 0.86);
+  --fg: #ffffff;
+  --bg: #070e26;
+}
+body:has([data-about-cine]) nav[aria-label="Breadcrumb"] {
+  background: #050a1d;
+  box-shadow: 0 0 0 100vmax #050a1d;
+  clip-path: inset(0 -100vmax);
+  color: rgba(220, 230, 255, 0.7);
+}
+body:has([data-about-cine]) nav[aria-label="Breadcrumb"] ol {
+  color: rgba(220, 230, 255, 0.62);
+}
+
+/* Contact V2: navbar + breadcrumb over the navy hero */
+body:has([data-contact-cine]) nav {
+  --nav-bg: rgba(6, 12, 34, 0.86);
+  --fg: #ffffff;
+  --bg: #070e26;
+}
+body:has([data-contact-cine]) nav[aria-label="Breadcrumb"] {
+  background: #050a1d;
+  box-shadow: 0 0 0 100vmax #050a1d;
+  clip-path: inset(0 -100vmax);
+  color: rgba(220, 230, 255, 0.7);
+}
+body:has([data-contact-cine]) nav[aria-label="Breadcrumb"] ol {
+  color: rgba(220, 230, 255, 0.62);
+}
+
+/* Service Detail V2: navbar over the navy hero; the hero carries its own 3-level breadcrumb
+   (the global one's BreadcrumbList JSON-LD stays in the page). */
+body:has([data-sd-cine]) nav {
+  --nav-bg: rgba(6, 12, 34, 0.86);
+  --fg: #ffffff;
+  --bg: #070e26;
+}
+body:has([data-sd-cine]) nav[aria-label="Breadcrumb"]:not([data-sd-crumbs]) {
+  display: none;
+}
+
+/* Project Detail V2: navbar over the navy hero; the hero carries its own breadcrumb
+   (the page's BreadcrumbList JSON-LD stays). */
+body:has([data-pd-cine]) nav {
+  --nav-bg: rgba(6, 12, 34, 0.86);
+  --fg: #ffffff;
+  --bg: #070e26;
+}
+body:has([data-pd-cine]) nav[aria-label="Breadcrumb"]:not([data-pd-crumbs]) {
+  display: none;
+}
+
+/* Blog Article V2: navbar over the navy hero; the hero carries its own breadcrumb
+   (the global one's BreadcrumbList JSON-LD stays in the page). */
+body:has([data-ba-cine]) nav {
+  --nav-bg: rgba(6, 12, 34, 0.86);
+  --fg: #ffffff;
+  --bg: #070e26;
+}
+body:has([data-ba-cine]) nav[aria-label="Breadcrumb"]:not([data-ba-crumbs]) {
+  display: none;
+}
+
+/* Privacy V2: navbar over the navy hero; the hero carries its own breadcrumb
+   (the global one's BreadcrumbList JSON-LD stays in the page). */
+body:has([data-pv-cine]) nav {
+  --nav-bg: rgba(6, 12, 34, 0.86);
+  --fg: #ffffff;
+  --bg: #070e26;
+}
+body:has([data-pv-cine]) nav[aria-label="Breadcrumb"]:not([data-pv-crumbs]) {
+  display: none;
+}
+
+/* 404 V2: navy navbar above the off-white page; no breadcrumb on an error page. */
+body:has([data-nf-cine]) nav {
+  --nav-bg: rgba(6, 12, 34, 0.86);
+  --fg: #ffffff;
+  --bg: #070e26;
+}
+body:has([data-nf-cine]) nav[aria-label="Breadcrumb"] {
+  display: none;
 }
 
 /* V2: no purple in the admin. Tailwind colour utilities read --color-*; inside .admin-os the purple,

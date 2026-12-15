@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import ServicesV2 from "@/components/services-v2/ServicesV2";
+import { ServicesCinematicFinale, ServicesCinematicTop } from "@/components/services-v2/ServicesCinematic";
 import { pageMetadata } from "@/lib/site";
 import { serializeJsonLd } from "@/lib/json-ld";
 
@@ -43,8 +44,9 @@ export default function ServicesPage() {
 
   return (
     <>
-      {/* The hero (label row + serif h1, HomeV2 scaffolding) is rendered inside ServicesV2's .root. */}
-      <ServicesV2 faqItems={faqItems} />
+      <ServicesCinematicTop />
+      <ServicesV2 faqItems={faqItems} showCta={false} />
+      <ServicesCinematicFinale />
       <FaqJsonLd items={faqItems} />
     </>
   );

@@ -232,7 +232,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const sector = SECTOR_PAGES_ENABLED ? SECTORS[slug] : undefined;
-  if (!sector) return {};
+  if (!sector) notFound(); // 404 metadata (noindex), not the layout's
   return {
     title: `${sector.title} — Ibda3 Digital`,
     description: sector.intro,
@@ -270,7 +270,7 @@ export default async function SectorPage({ params }: { params: Promise<{ slug: s
           </FadeIn>
           <FadeIn delay={0.25}>
             <div className="mt-10 flex flex-wrap gap-4">
-              <Link href="/contact" className="px-8 py-4 bg-primary-strong text-[#0a0a0a] rounded-xl font-semibold hover:brightness-90 transition-colors">
+              <Link href="/contact" className="px-8 py-4 bg-primary-strong text-white rounded-xl font-semibold hover:brightness-90 transition-colors">
                 Demander un devis gratuit
               </Link>
               <a href="https://wa.me/212625461645" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-8 py-4 border border-line rounded-xl text-foreground hover:border-primary/30 transition-colors">

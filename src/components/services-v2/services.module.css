@@ -3,20 +3,20 @@
    the homepage (home-v2), so nothing leaks to the hero, the shared chrome or other pages. */
 
 .root {
-  --bg: #f6f5f1;
+  --bg: #f5f6fa;
   --ink: #0b0b0f;
   --muted: #5d5d66;
   --line: rgba(11, 11, 15, 0.12);
   --line-2: rgba(11, 11, 15, 0.22);
-  --plate: #ecebe5;
-  --card: #fbfaf7;
-  --grad: #00aaff;
-  --cta-grad: #00aaff;
-  --display: "Cabinet Grotesk", var(--font-alexandria), system-ui, sans-serif;
+  --plate: #e4e8f1;
+  --card: #fafbfd;
+  --grad: linear-gradient(100deg, #0066ff 0%, #0066ff 100%);
+  --cta-grad: linear-gradient(100deg, #0052d6 0%, #0066ff 100%);
+  --display: var(--font-jakarta), var(--font-alexandria), system-ui, sans-serif;
   /* Same stack as the prototype. Uses the next/font family names directly: var(--font-inter)
      also carries "Inter Fallback" (local Arial), which would render Arabic before Tajawal. */
   --body: "Inter", "Tajawal", system-ui, sans-serif;
-  --serif: "Instrument Serif", var(--font-alexandria), Georgia, serif;
+  --serif: var(--font-jakarta), var(--font-alexandria), system-ui, sans-serif;
   --gut: clamp(16px, 3.6vw, 56px);
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
 
@@ -33,14 +33,14 @@
 .root[dir="rtl"] { font-size: 17px; }
 :global(.dark) .root {
   --bg: #09090b;
-  --ink: #f2f1ee;
+  --ink: #eef1f7;
   --muted: #9d9da8;
   --line: rgba(255, 255, 255, 0.11);
   --line-2: rgba(255, 255, 255, 0.2);
   --plate: #121216;
   --card: #0e0e11;
-  --grad: #00aaff;
-  --cta-grad: #00aaff;
+  --grad: linear-gradient(100deg, #4d94ff 0%, #4d94ff 100%);
+  --cta-grad: linear-gradient(100deg, #0047bb 0%, #0052d6 100%);
 }
 
 .root *, .root *::before, .root *::after { box-sizing: border-box; }
@@ -65,28 +65,7 @@
 .sec { padding-block: clamp(84px, 9vw, 144px); background: var(--bg); }
 .secHead { align-items: start; margin-bottom: clamp(40px, 5vw, 72px); }
 .secHead .label { grid-column: 1 / span 3; padding-top: 0.9em; }
-/* Section h2s on this page are capped at 4rem (inner-page scale; HomeV2's own scale is larger). */
-.secHead h2 { grid-column: 4 / -1; margin: 0; font-size: clamp(2.25rem, 4.4vw, 4rem); max-width: 15ch; }
-
-/* ── Hero: HomeV2 hero scaffolding (.hero / .heroTop / .slogan spacing), inner-page h1 scale ── */
-.hero { padding-block: clamp(20px, 2.6vw, 34px) clamp(56px, 6vw, 96px); background: var(--bg); }
-.heroTop { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-.pageTitle { margin: clamp(22px, 3vw, 44px) 0 0; font: 400 clamp(2.75rem, 6vw, 5.5rem)/0.98 var(--font-instrument), Georgia, serif; letter-spacing: -0.025em; max-width: 26ch; text-wrap: balance; }
-.root[dir="rtl"] .pageTitle { font-family: var(--font-arabic), var(--font-instrument), serif; letter-spacing: 0; line-height: 1.35; }
-/* Phones keep the Phase 2A hero size so the first group stays near the fold. */
-@media (max-width: 767px) {
-  .hero { padding-bottom: 32px; }
-  .pageTitle { font-size: clamp(2.4rem, 10vw, 3rem); line-height: 1.02; }
-}
-
-/* Shared chrome on this route only (same values HomeV2 uses for its own route):
-   page tint, nav content and breadcrumb on the 1520px column with HomeV2's gutter,
-   and a quiet sentence-case breadcrumb instead of mono caps. Keyed on .root. */
-:global(html):has(.root) { --bg: #f6f5f1; --nav-bg: color-mix(in srgb, #f6f5f1 84%, transparent); }
-:global(html.dark):has(.root) { --bg: #09090b; --nav-bg: color-mix(in srgb, #09090b 84%, transparent); }
-:global(body):has(.root) > nav > div,
-:global(body):has(.root) > nav[aria-label="Breadcrumb"] { max-width: 1520px; padding-inline: clamp(16px, 3.6vw, 56px); }
-:global(body):has(.root) > nav[aria-label="Breadcrumb"] ol { font: 500 13px/1.45 var(--font-inter), var(--font-arabic), system-ui, sans-serif; letter-spacing: 0.01em; text-transform: none; }
+.secHead h2 { grid-column: 4 / -1; margin: 0; font-size: clamp(2.5rem, 5.4vw, 5.6rem); max-width: 15ch; }
 
 /* ── Service cards ── */
 .svc { background: var(--plate); }
@@ -98,17 +77,17 @@
 .root[dir="rtl"] .card::before { transform-origin: right; }
 .cardTop { display: flex; justify-content: space-between; align-items: center; }
 .go { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-2); display: grid; place-items: center; transition: background 0.4s, border-color 0.4s, color 0.4s, transform 0.5s var(--ease); }
-.card h2 { margin: 6px 0 0; font-size: clamp(1.75rem, 2.4vw, 2.25rem); }
+.card h2 { margin: 6px 0 0; font-size: clamp(2.1rem, 3.1vw, 3.2rem); }
 .cardSub { margin: -6px 0 0; font: italic 400 clamp(1.25rem, 1.5vw, 1.5rem)/1.2 var(--serif); color: var(--muted); }
 .root[dir="rtl"] .cardSub { font: 500 1.1rem/1.5 var(--font-alexandria), sans-serif; }
 .cardDesc { margin: 0; color: var(--muted); font-size: 15.5px; max-width: 46ch; }
 .feats { list-style: none; margin: auto 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); display: grid; gap: 9px; }
 .feats li { display: flex; align-items: center; gap: 10px; font-size: 14.5px; }
 .tick { flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--grad); display: grid; place-items: center; }
-.tick svg { width: 11px; height: 11px; color: #0a0a0a; }
+.tick svg { width: 11px; height: 11px; color: #fff; }
 .more { display: inline-flex; gap: 8px; align-self: flex-start; font-weight: 600; font-size: 14.5px; border-bottom: 2px solid var(--line-2); padding-bottom: 2px; transition: border-color 0.3s; }
 @media (hover: hover) {
-  .card:hover { border-color: var(--line-2); transform: translateY(-3px); box-shadow: 0 24px 50px -32px rgba(0, 0, 0, 0.35); }
+  .card:hover { border-color: var(--line-2); transform: translateY(-3px); box-shadow: 0 24px 50px -32px rgba(40, 30, 120, 0.35); }
   .card:hover::before { transform: scaleX(1); }
   .card:hover .go { background: var(--ink); color: var(--bg); border-color: var(--ink); transform: rotate(-45deg); }
   .root[dir="rtl"] .card:hover .go { transform: rotate(45deg); }
@@ -125,9 +104,9 @@
 .cmp th[scope="row"], .cmp thead th:first-child { text-align: start; padding-inline-start: clamp(16px, 2vw, 28px); width: 30%; }
 .cmp tbody th { font: 500 15px/1.35 var(--body); }
 .cmp tbody tr + tr > * { border-top: 1px solid var(--line); }
-.cmp tbody tr:hover > * { background: color-mix(in srgb, #00aaff 6%, transparent); }
+.cmp tbody tr:hover > * { background: color-mix(in srgb, #0057e6 6%, transparent); }
 .yes { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--grad); }
-.yes svg { width: 14px; height: 14px; color: #0a0a0a; }
+.yes svg { width: 14px; height: 14px; color: #fff; }
 .no { display: inline-block; width: 14px; height: 2px; border-radius: 2px; background: var(--line-2); vertical-align: middle; }
 .cmpMobile { display: none; }
 .pickLabel { margin: 0 0 12px; }
@@ -143,7 +122,7 @@
 /* ── FAQ ── */
 .faq { background: var(--plate); }
 .faqHead { grid-column: 1 / span 4; align-self: start; position: sticky; top: 110px; }
-.faqHead h2 { margin: 14px 0 0; font-size: clamp(2.25rem, 4vw, 4rem); }
+.faqHead h2 { margin: 14px 0 0; font-size: clamp(2.4rem, 4vw, 4.2rem); }
 .faqList { grid-column: 6 / -1; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-2); }
 .faqList li { border-bottom: 1px solid var(--line-2); }
 .q { width: 100%; display: grid; grid-template-columns: 44px 1fr 40px; align-items: center; gap: 8px; padding: 24px 0; text-align: start; }
@@ -163,12 +142,12 @@
 .q[aria-expanded="false"] + .a > div { visibility: hidden; transition: visibility 0s 0.45s; }
 
 /* ── CTA (homepage gradient; deeper stops keep white text ≥ 4.5:1) ── */
-.cta { background: var(--cta-grad); color: #0a0a0a; padding-block: clamp(72px, 8vw, 128px); }
-.cta .label { color: rgba(10, 10, 10, 0.88); }
-.cta .secNum { color: #0a0a0a; }
+.cta { background: var(--cta-grad); color: #fff; padding-block: clamp(72px, 8vw, 128px); }
+.cta .label { color: rgba(255, 255, 255, 0.88); }
+.cta .secNum { color: #fff; }
 .ctaTitle { margin: 18px 0 0; font-size: clamp(3rem, 8vw, 8rem); max-width: 14ch; }
 .ctaRow { margin-top: clamp(28px, 4vw, 48px); align-items: end; row-gap: 28px; }
-.ctaRow p { grid-column: 1 / span 6; margin: 0; font-size: 1.15rem; color: rgba(10, 10, 10, 0.92); max-width: 44ch; }
+.ctaRow p { grid-column: 1 / span 6; margin: 0; font-size: 1.15rem; color: rgba(255, 255, 255, 0.92); max-width: 44ch; }
 .ctaRow .act { grid-column: 8 / -1; display: flex; justify-content: flex-end; }
 .pillWhite { display: inline-flex; align-items: center; gap: 10px; padding: 20px 30px; border-radius: 999px; background: #fff; color: #0b0b0f !important; font-weight: 600; font-size: 17px; transition: transform 0.3s var(--ease); }
 .pillWhite:hover { transform: translateY(-2px); }
@@ -208,7 +187,7 @@
 .groupHead { margin-bottom: clamp(28px, 3vw, 44px); }
 .groupHead h2 { font-size: clamp(2.2rem, 4vw, 4rem); max-width: 20ch; }
 .groupHead p { grid-column: 4 / -1; margin: 14px 0 0; color: var(--muted); font-size: 16px; max-width: 60ch; }
-.card h3 { margin: 6px 0 0; font-size: clamp(1.75rem, 2.4vw, 2.25rem); }
+.card h3 { margin: 6px 0 0; font-size: clamp(2.1rem, 3.1vw, 3.2rem); }
 .cards[data-count] > li, .cards[data-count] > li:nth-child(n + 4) { grid-column: span 2; }
 .cards[data-count="2"] > li { grid-column: span 3; }
 .svcGroup, .cards > li { scroll-margin-top: 96px; } /* #group-* and #svc-* anchors clear the sticky header */
@@ -220,13 +199,27 @@
 @media (max-width: 760px) {
   .cards[data-count] > li:last-child:nth-child(odd) { grid-column: auto; }
 }
-/* Phones: the first group follows the (shortened) Services hero closely. */
-@media (max-width: 767px) {
-  .svcGroup:first-child { padding-top: 56px; }
-}
 
 /* A group with a single service (Growth & SEO): one wider card instead of a lone third. */
 .cards[data-count="1"] > li { grid-column: span 4; }
 @media (max-width: 1100px) {
   .cards[data-count="1"] > li { grid-column: 1 / -1; }
+}
+
+/* Narrow phones (mobile only): readable sizes, comfortable touch targets, no clipped service picker. */
+@media (max-width: 760px) {
+  .label { font-size: 14px; }
+  .idx { font-size: 13.5px; }
+  .groupHead p { font-size: 16px; }
+  .cardDesc { font-size: 16px; line-height: 1.55; }
+  .feats li { font-size: 15.5px; align-items: flex-start; }
+  .more { min-height: 44px; align-items: center; font-size: 15.5px; }
+  /* service picker: chips wrap onto several lines instead of running off-screen */
+  .chips { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding: 2px 0 16px; gap: 10px; }
+  .chips button { min-height: 44px; padding: 10px 16px; font-size: 15px; }
+  .checklist li { min-height: 52px; padding: 12px 16px; font-size: 15.5px; }
+  .q { grid-template-columns: 30px 1fr 44px; gap: 10px; min-height: 64px; padding: 18px 0; }
+  .qText { font-size: 1.08rem; line-height: 1.4; }
+  .pm { width: 44px; height: 44px; }
+  .a p { padding-inline-start: 40px; font-size: 16px; line-height: 1.6; }
 }

@@ -1,0 +1,261 @@
+import type { ComponentType, SVGProps } from "react";
+import { Link } from "@/i18n/navigation";
+import { FaWhatsapp } from "react-icons/fa";
+import {
+  BedDouble, UtensilsCrossed, Flower2, ShoppingBag, Gem, Hammer, CarFront, Building2, Ellipsis,
+  Smartphone, Search, LayoutTemplate, CreditCard, Package, Bell, WifiOff, Gauge, ChartColumn,
+  RefreshCw, ShieldCheck, DatabaseBackup, Stethoscope, Wrench,
+} from "lucide-react";
+import type { DetailPageId } from "@/lib/services-catalog";
+import { alexandria, tajawal } from "@/components/home-v2/fonts";
+import Reveal from "@/components/homepage-v2/Reveal";
+import { SD, SCREENS, HIGHLIGHT_ICONS, IDEAL, type SdLocale, type SectorId, type HighlightIcon } from "./service-detail-copy";
+import { PhoneVisual, SeoVisual, MonitorVisual, DiagVisual } from "./HeroVisuals";
+import s from "./service-detail.module.css";
+
+// Service Detail V2 — one template for the six service pages (design-references/service-detail-v2).
+// All existing service content (messages ServiceDetail/Services) is resolved by the route and passed in.
+
+type Icon = ComponentType<SVGProps<SVGSVGElement> & { strokeWidth?: number }>;
+const SECTOR_ICONS: Record<SectorId, Icon> = {
+  hotels: BedDouble, restaurants: UtensilsCrossed, spas: Flower2, shops: ShoppingBag, brands: Gem,
+  artisans: Hammer, rental: CarFront, companies: Building2, more: Ellipsis,
+};
+const HL_ICONS: Record<HighlightIcon, Icon> = {
+  responsive: Smartphone, search: Search, content: LayoutTemplate, payment: CreditCard, stock: Package,
+  mobile: Smartphone, apps: Smartphone, bell: Bell, offline: WifiOff, audit: ChartColumn, speed: Gauge,
+  console: Search, update: RefreshCw, shield: ShieldCheck, backup: DatabaseBackup, diagnosis: Stethoscope, fix: Wrench,
+};
+
+export type ServiceDetailProps = {
+  locale: string;
+  slug: DetailPageId;
+  title: string;
+  tagline: string;
+  intro: string;
+  featuresLabel: string;
+  featuresTitle: string;
+  features: string[];
+  processLabel: string;
+  processTitle: string;
+  steps: { title: string; desc: string }[];
+  toolsLabel: string;
+  tools: string[];
+  ctaTitle: string;
+  ctaDesc: string;
+  ctaButton: string;
+  contactHref: string;
+  waUrl: string;
+  waLabel: string;
+  home: string;
+  services: string;
+};
+
+const Arrow = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden className={s.arrow}>
+    <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+const Check = () => (
+  <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden className={s.check}>
+    <circle cx="11" cy="11" r="11" fill="#0066ff" />
+    <path d="m6.5 11.2 3 3 6-6.4" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+const Chevron = () => (
+  <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden className={s.chev}>
+    <path d="m4.5 2.5 3.5 3.5-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+const Eyebrow = ({ children }: { children: string }) => (
+  <p className={s.eyebrow}>
+    <span className={s.sq} aria-hidden />
+    {children}
+  </p>
+);
+
+/** Last word in brand blue (the reference's accent). */
+function Accent({ text }: { text: string }) {
+  const i = text.trimEnd().lastIndexOf(" ");
+  if (i < 0) return <span className={s.blue}>{text}</span>;
+  return (
+    <>
+      {text.slice(0, i + 1)}
+      <span className={s.blue}>{text.slice(i + 1)}</span>
+    </>
+  );
+}
+
+export default function ServiceDetailV2(p: ServiceDetailProps) {
+  const locale = (["fr", "en", "ar"].includes(p.locale) ? p.locale : "fr") as SdLocale;
+  const rtl = locale === "ar";
+  const c = SD[locale];
+  const svc = c.services[p.slug];
+  const screen = SCREENS[p.slug];
+  const num = (i: number) => String(i + 1).padStart(2, "0");
+
+  return (
+    <div className={`${s.wrap} ${alexandria.variable} ${tajawal.variable}`} dir={rtl ? "rtl" : "ltr"} lang={locale} data-sd-cine="">
+      <Reveal />
+
+      {/* Hero: navy, copy on the start side, on the end side a real project screenshot in a laptop (web, e-commerce) or an illustrative interface */}
+      <section className={s.hero} aria-labelledby="sd-title">
+        <div className={`${s.container} ${s.heroGrid}`}>
+          <div className={s.heroCopy}>
+            <nav aria-label={c.breadcrumb} className={s.crumbs} data-sd-crumbs="">
+              <ol>
+                <li><Link href="/">{p.home}</Link></li>
+                <li aria-hidden><Chevron /></li>
+                <li><Link href="/services">{p.services}</Link></li>
+                <li aria-hidden><Chevron /></li>
+                <li><span aria-current="page">{p.title}</span></li>
+              </ol>
+            </nav>
+            <Eyebrow>{c.eyebrow}</Eyebrow>
+            <h1 id="sd-title" className={s.h1}><Accent text={p.title} /></h1>
+            <p className={s.lead}>{p.tagline}</p>
+            <div className={s.ctas} data-wa-placement="service_hero" data-wa-service={p.slug}>
+              <Link href={p.contactHref} className={s.btnBlue}>
+                {p.ctaButton}
+                <Arrow />
+              </Link>
+              <a href={p.waUrl} target="_blank" rel="noopener noreferrer" className={s.btnLine}>
+                <FaWhatsapp aria-hidden className={s.waIcon} />
+                {p.waLabel}
+              </a>
+            </div>
+            <ul className={s.highlights}>
+              {svc.highlights.map((h, i) => {
+                const I = HL_ICONS[HIGHLIGHT_ICONS[p.slug][i]];
+                return (
+                  <li key={h}>
+                    <I aria-hidden strokeWidth={1.8} />
+                    {h}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          <div className={s.heroArt} aria-hidden>
+            {screen ? (
+              <div className={s.laptop}>
+                <div className={s.lid}>
+                  <div className={s.screen}>
+                    <picture>
+                      {screen.avif && <source srcSet={screen.avif} type="image/avif" />}
+                      <img src={screen.src} alt="" width={screen.w} height={screen.h} fetchPriority="high" decoding="async" />
+                    </picture>
+                  </div>
+                </div>
+                <div className={s.base} />
+              </div>
+            ) : p.slug === "mobile" ? (
+              <PhoneVisual v={c.visuals} />
+            ) : p.slug === "seo" ? (
+              <SeoVisual v={c.visuals} />
+            ) : p.slug === "maintenance" ? (
+              <MonitorVisual v={c.visuals} />
+            ) : (
+              <DiagVisual v={c.visuals} />
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Benefits: light editorial */}
+      <section className={s.benefits} aria-labelledby="sd-benefits">
+        <div className={`${s.container} ${s.split}`}>
+          <div data-rv="">
+            <Eyebrow>{p.featuresLabel}</Eyebrow>
+            <h2 id="sd-benefits" className={s.h2}><Accent text={p.featuresTitle} /></h2>
+          </div>
+          <div data-rv="">
+            <p className={s.intro}>{p.intro}</p>
+            <ul className={s.checks}>
+              {p.features.map((f) => (
+                <li key={f}><Check />{f}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Process: dark, vertical numbered timeline */}
+      <section className={s.process} aria-labelledby="sd-process">
+        <div className={`${s.container} ${s.split}`}>
+          <div className={s.processHead} data-rv="">
+            <Eyebrow>{p.processLabel}</Eyebrow>
+            <h2 id="sd-process" className={s.h2}>{p.processTitle}</h2>
+            <svg className={s.swoosh} viewBox="0 0 200 14" aria-hidden><path d="M3 11C60 2 140 2 197 6" fill="none" stroke="#0066ff" strokeWidth="3.5" strokeLinecap="round" /></svg>
+          </div>
+          <ol className={s.timeline}>
+            {p.steps.map((st, i) => (
+              <li key={st.title} data-rv="">
+                <span className={s.node} aria-hidden />
+                <span className={s.stepNum} dir="ltr">{num(i)}</span>
+                <div>
+                  <h3 className={s.stepTitle}>{st.title}</h3>
+                  <p className={s.stepDesc}>{st.desc}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Deliverables + target businesses */}
+      <section className={s.deliver}>
+        <div className={`${s.container} ${s.deliverGrid}`}>
+          <div data-rv="">
+            <h2 className={s.h3}>{c.deliverablesTitle}</h2>
+            <ul className={s.checks}>
+              {svc.deliverables.map((d) => (
+                <li key={d}><Check />{d}</li>
+              ))}
+            </ul>
+            <p className={s.tools}>
+              <span>{p.toolsLabel}</span>
+              <span dir="ltr">{p.tools.join(" · ")}</span>
+            </p>
+          </div>
+          <div data-rv="">
+            <h2 className={s.h3}>{c.idealTitle}</h2>
+            <ul className={s.sectors}>
+              {IDEAL[p.slug].map((id) => {
+                const I = SECTOR_ICONS[id];
+                return (
+                  <li key={id}>
+                    <span className={s.sectorIcon}><I aria-hidden strokeWidth={1.6} /></span>
+                    {c.sectors[id]}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Closing CTA (same placement and service tracking as before) */}
+      <section className={s.final}>
+        <div className={s.container}>
+          <div className={s.finalCard} data-rv="">
+            <div>
+              <h2 className={s.finalTitle}>{p.ctaTitle}</h2>
+              <p className={s.finalDesc}>{p.ctaDesc}</p>
+            </div>
+            <div className={s.finalCtas} data-wa-placement="service_cta" data-wa-service={p.slug}>
+              <Link href={p.contactHref} className={s.btnBlue}>
+                {p.ctaButton}
+                <Arrow />
+              </Link>
+              <a href={p.waUrl} target="_blank" rel="noopener noreferrer" className={s.btnLine}>
+                <FaWhatsapp aria-hidden className={s.waIcon} />
+                {p.waLabel}
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

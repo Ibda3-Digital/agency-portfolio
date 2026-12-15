@@ -25,7 +25,7 @@ const classes: Record<string, string> = new Proxy({} as Record<string, string>, 
   get: (_t, k) => (k === "__esModule" ? undefined : k === "default" ? classes : String(k)),
 });
 const cssModule = { defaultExport: classes };
-for (const p of ["home-v2/home.module.css", "project-detail-v2/detail.module.css", "contact-v2/contact.module.css", "services-v2/process.module.css"]) {
+for (const p of ["home-v2/home.module.css", "project-detail-v2/detail.module.css", "contact-v2/contact.module.css", "services-v2/process.module.css", "service-detail-v2/service-detail.module.css"]) {
   mock.module(`../src/components/${p}`, cssModule);
 }
 mock.module("../src/components/home-v2/fonts", { namedExports: { alexandria: { variable: "alexandria" }, tajawal: { variable: "tajawal" } } });
@@ -270,10 +270,26 @@ test("case study: Key Features (section and its number) is hidden when there are
   const heading = (msgs.fr.CaseStudy as Record<string, string>).features_label;
   const without = html(await ProjectDetailV2({ project: project("") as never, locale: "fr" }));
   assert.ok(!without.includes(heading), "no empty Key Features section");
-  assert.ok(without.includes("Next.js, React"), "the stack is still shown in the facts row");
+  for (const x of ["Next.js", "React"]) assert.ok(without.includes(`>${x}</span>`), `the stack is still shown in the information card: ${x}`);
   const withFeatures = html(await ProjectDetailV2({ project: project("Réservation en ligne, Menu digital") as never, locale: "fr" }));
   assert.ok(withFeatures.includes(heading));
   assert.ok(withFeatures.includes("Réservation en ligne"));
+});
+
+test("case study: optional parts disappear without data; concepts never show a client", async () => {
+  const { default: ProjectDetailV2 } = await import("../src/components/project-detail-v2/ProjectDetailV2");
+  const cs = msgs.fr.CaseStudy as Record<string, string>;
+  const full = html(await ProjectDetailV2({ project: project("A, B") as never, locale: "fr" }));
+  assert.ok(full.includes('href="#pd-gallery"') && full.includes('id="pd-gallery"'), "gallery + its CTA with an image");
+  assert.ok(full.includes(cs.visit_site), "live-site CTA with a URL");
+  assert.ok(full.includes(`>${cs.client_label}</dt>`), "client row for client work");
+  assert.ok(full.includes("Terrene Studio"), "next project in portfolio order");
+  const bare = { ...project(""), url: "", image: "", kind: "CONCEPT" };
+  const none = html(await ProjectDetailV2({ project: bare as never, locale: "fr" }));
+  assert.ok(!none.includes("pd-gallery"), "no image: no gallery, no screenshot CTA");
+  assert.ok(!none.includes(cs.visit_site) && !none.includes(cs.live_label), "no URL: no live-site CTA or row");
+  assert.ok(!none.includes(`>${cs.client_label}</dt>`), "a concept never names a client");
+  assert.ok(none.includes((msgs.fr.HomeV2 as Record<string, string>).lab_note.slice(0, 30).replace(/'/g, "&#x27;")), "concept note shown");
 });
 
 test("case study: contextual WhatsApp CTA names the project", async () => {
@@ -301,6 +317,29 @@ test("web service page: the original rising-bar process, four steps, FR/EN/AR", 
   for (const t of ["Découverte", "Design", "Développement", "Lancement", "à Marrakech ou à distance"]) assert.ok(fr.includes(t), t);
 });
 
+// ─── Service detail V2 template ─────────────────────────────────
+
+test("service detail V2: both CTA blocks keep contact preselection and WhatsApp service tracking", async () => {
+  const { default: ServiceDetailV2 } = await import("../src/components/service-detail-v2/ServiceDetailV2");
+  for (const locale of ["fr", "en", "ar"] as const) {
+    const markup = html(
+      ServiceDetailV2({
+        locale, slug: "seo", title: "SEO & Visibilité", tagline: "t", intro: "i", featuresLabel: "f", featuresTitle: "ft",
+        features: ["a", "b"], processLabel: "p", processTitle: "pt", steps: [1, 2, 3].map((n) => ({ title: `s${n}`, desc: "d" })),
+        toolsLabel: "tl", tools: ["Lighthouse"], ctaTitle: "c", ctaDesc: "cd", ctaButton: "go", contactHref: "/contact?service=seo",
+        waUrl: "https://wa.me/212625461645", waLabel: "wa", home: "h", services: "sv",
+      }),
+    );
+    for (const placement of ["service_hero", "service_cta"]) {
+      assert.match(markup, new RegExp(`data-wa-placement="${placement}" data-wa-service="seo"`), `${locale}: ${placement}`);
+    }
+    assert.equal((markup.match(/href="https:\/\/wa\.me\/212625461645"/g) ?? []).length, 2, `${locale}: two WhatsApp links`);
+    assert.equal((markup.match(/href="[^"]*contact\?service=seo"/g) ?? []).length, 2, `${locale}: two preselected contact links`);
+    assert.deepEqual([...markup.matchAll(/dir="ltr">(\d{2})</g)].map((m) => m[1]), ["01", "02", "03"], `${locale}: numbered timeline`);
+    assert.ok(markup.includes(`dir="${locale === "ar" ? "rtl" : "ltr"}"`));
+  }
+});
+
 // ─── Contact form ────────────────────────────────────────────────
 
 async function renderForm(locale: "fr" | "en" | "ar", initialService: string | null) {
@@ -313,16 +352,17 @@ async function renderForm(locale: "fr" | "en" | "ar", initialService: string | n
     ),
   );
 }
-const radios = (markup: string) => [...markup.matchAll(/<input\b([^>]*type="radio"[^>]*)>/g)].map((m) => m[1]);
+const typeButtons = (markup: string) => [...markup.matchAll(/<button\b([^>]*data-type="[^"]*"[^>]*)>/g)].map((m) => m[1]);
+const hidden = (markup: string, name: string) => attr(inputs(markup).find((a) => attr(a, "name") === name) ?? "", "value");
 
-test("contact form: every catalog service is selectable, grouped, plus Other (FR/EN/AR)", async () => {
-  const { SERVICES } = await import("../src/lib/services-catalog");
+test("contact configurator: six project types, four goals, four budgets (FR/EN/AR)", async () => {
+  const { CONTACT, TYPE_IDS } = await import("../src/components/contact-v2/contact-copy");
   for (const locale of ["fr", "en", "ar"] as const) {
-    const r = radios(await renderForm(locale, null));
-    const ids = r.map((a) => attr(a, "data-service-id"));
-    assert.deepEqual(ids, [...SERVICES.map((s) => s.id), "other"], locale);
-    const sv = msgs[locale].Services as Record<string, string>;
-    for (const s of SERVICES) assert.ok(r.some((a) => attr(a, "value") === sv[`${s.msg}_title`]), `${locale}: ${s.id}`);
+    const markup = await renderForm(locale, null);
+    assert.deepEqual(typeButtons(markup).map((a) => attr(a, "data-type")), [...TYPE_IDS], locale);
+    for (const id of TYPE_IDS) assert.ok(markup.includes(CONTACT[locale].types[id].title), `${locale}: ${id}`);
+    assert.equal((markup.match(/data-goal="/g) ?? []).length, 4);
+    assert.equal((markup.match(/data-budget="/g) ?? []).length, 4);
   }
 });
 
@@ -333,12 +373,17 @@ test("contact form: field names are the EmailJS params the diagnosis form sends 
   assert.deepEqual([...names].sort(), [...diag].sort());
 });
 
-test("contact form: ?service= preselects exactly that service; unknown preselects nothing", async () => {
-  const pre = radios(await renderForm("fr", "video-editing"));
-  const checked = pre.filter((a) => /\bchecked=""/.test(a));
-  assert.equal(checked.length, 1);
-  assert.equal(attr(checked[0], "data-service-id"), "video-editing");
+test("contact form: ?service= preselects its project type and keeps the service as subject; unknown preselects nothing", async () => {
+  const sv = msgs.fr.Services as Record<string, string>;
+  const checkedTypes = (m: string) => typeButtons(m).filter((a) => /aria-checked="true"/.test(a)).map((a) => attr(a, "data-type"));
+  const video = await renderForm("fr", "video-editing");
+  assert.deepEqual(checkedTypes(video), ["other"]);
+  assert.equal(hidden(video, "subject"), sv.video_title);
+  const mobile = await renderForm("fr", "mobile");
+  assert.deepEqual(checkedTypes(mobile), ["app"]);
+  assert.equal(hidden(mobile, "subject"), sv.mobile_title);
   const { parseServiceParam } = await import("../src/lib/services-catalog");
-  const none = radios(await renderForm("ar", parseServiceParam("not-a-service")));
-  assert.equal(none.filter((a) => /\bchecked=""/.test(a)).length, 0);
+  const none = await renderForm("ar", parseServiceParam("not-a-service"));
+  assert.deepEqual(checkedTypes(none), []);
+  assert.equal(hidden(none, "subject"), "");
 });

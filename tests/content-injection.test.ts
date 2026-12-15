@@ -116,7 +116,8 @@ test("safeUrl allows only web, mail, phone, in-page and site-relative addresses"
 });
 
 test("the blog page renders posts with the safe Markdown options and components", () => {
-  const page = readFileSync(new URL("../src/app/[locale]/blog/[slug]/page.tsx", import.meta.url), "utf8");
-  assert.match(page, /<MDXRemote source=\{post\.content\} options=\{SAFE_MARKDOWN_OPTIONS\} components=\{SAFE_MARKDOWN_COMPONENTS\} \/>/);
+  // Blog Article V2 renders the article; its h2 override only adds the table-of-contents ids.
+  const page = readFileSync(new URL("../src/components/blog-article-v2/BlogArticleV2.tsx", import.meta.url), "utf8");
+  assert.match(page, /<MDXRemote source=\{post\.content\} options=\{SAFE_MARKDOWN_OPTIONS\} components=\{\{ \.\.\.SAFE_MARKDOWN_COMPONENTS, h2: Heading \}\} \/>/);
   assert.doesNotMatch(page, /<MDXRemote source=\{post\.content\} \/>/);
 });

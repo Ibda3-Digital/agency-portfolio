@@ -37,7 +37,7 @@ test("lead creation: phone or Instagram is enough, source is a fixed list, notes
   assert.match(api, /source: z\.enum\(SALES_SOURCES\)\.optional\(\)/);
   assert.match(api, /findDuplicateProspect\(parsed\.data\.phone, parsed\.data\.instagram\)/, "server duplicate check kept");
   const dal = readFileSync(new URL("../src/lib/dal/prospects.ts", import.meta.url), "utf8");
-  assert.match(dal, /website: data\.website \?\? "",\n\s+email: data\.email \?\? "",/);
+  assert.match(dal, /website: data\.website \?\? "",\r?\n\s+email: data\.email \?\? "",/); // \r? : Windows checkouts (core.autocrlf) use CRLF
   const form = readFileSync(new URL("../src/app/admin/prospecting/ProspectForm.tsx", import.meta.url), "utf8");
   assert.match(form, /`Observed problem: \$\{problem\.trim\(\)\}`/);
   assert.match(form, /fetch\(`\/api\/admin\/prospecting\/\$\{created\.id\}\/notes`/);

@@ -140,7 +140,7 @@ test("the four-step process lives on the Web service page only, without promises
   }
   assert.equal(msgs.fr.ServiceDetail.web_process_title, "De l'idée au lancement.");
   const detail = fs.readFileSync("src/app/[locale]/services/[slug]/page.tsx", "utf8");
-  assert.match(detail, /key === "web" \? \(\s*<ProcessBars locale=\{locale\} \/>/, "on the Web detail page, in place of its 3-step block");
+  assert.match(detail, /isWeb\s*\?\s*\[1, 2, 3, 4\]\.map\(\(n\) => \(\{ title: t\(`web_process_s\$\{n\}`\)/, "on the Web detail page, in place of its 3-step block");
   for (const f of ["src/components/services-v2/ServicesV2.tsx", "src/components/home-v2/HomeV2.tsx"]) {
     assert.doesNotMatch(fs.readFileSync(f, "utf8"), /ProcessBars|<Process\b|proc_|process_s|STEPS/, `${f}: no process section`);
   }

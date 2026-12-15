@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { preconnect } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -15,7 +15,7 @@ const ROOT_ID = "services-v2";
 
 // Everything below the Services hero: cards, comparison, FAQ and CTA
 // (design-exploration/services-v2). Content comes from the Services and Comparison messages.
-export default function ServicesV2({ faqItems }: { faqItems: { question: string; answer: string }[] }) {
+export default function ServicesV2({ faqItems, showCta = true }: { faqItems: { question: string; answer: string }[]; showCta?: boolean }) {
   preconnect("https://cdn.fontshare.com", { crossOrigin: "anonymous" });
   const t = useTranslations("Services");
   const c = useTranslations("Comparison");
@@ -37,18 +37,6 @@ export default function ServicesV2({ faqItems }: { faqItems: { question: string;
   return (
     <div id={ROOT_ID} dir={rtl ? "rtl" : "ltr"} className={`${s.root} ${alexandria.variable} ${tajawal.variable}`}>
       <RevealController rootId={ROOT_ID} hiddenClass={s.jsReveal} />
-
-      {/* Hero: HomeV2's hero scaffolding (label row, then the serif headline), same gutters as home. */}
-      <section className={s.hero}>
-        <div className={s.wrap}>
-          <div className={`${s.heroTop} ${s.label} hero-enter`}>
-            <span>{t("title")}</span>
-          </div>
-          <h1 className={`${s.pageTitle} hero-enter`} style={{ "--enter-delay": "0.15s" } as CSSProperties}>
-            {t("hero_headline")}
-          </h1>
-        </div>
-      </section>
 
       {/* Service cards, by group (shared catalog). Services with a detail page link to it;
           the others link to the contact form with the service preselected. */}
@@ -158,7 +146,8 @@ export default function ServicesV2({ faqItems }: { faqItems: { question: string;
         </div>
       </section>
 
-      {/* CTA */}
+      {/* CTA (the cinematic page renders its own mountain finale instead) */}
+      {showCta && (
       <section className={s.cta} id="contact">
         <div className={s.wrap}>
           {secLabel(num(SERVICE_GROUPS.length + 2), <span>{nav("contact")}</span>)}
@@ -174,6 +163,7 @@ export default function ServicesV2({ faqItems }: { faqItems: { question: string;
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 }

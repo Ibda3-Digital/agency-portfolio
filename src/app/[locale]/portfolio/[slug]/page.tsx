@@ -62,7 +62,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const project = await getProjectBySlug(slug, locale);
-  if (!project || !project.translation) return {};
+  if (!project || !project.translation) notFound(); // 404 metadata (noindex), not the layout's
 
   const seo = await seoText(project, locale);
 
