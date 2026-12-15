@@ -82,5 +82,8 @@
   CDP 66 checks (11 pages x FR/EN/AR x 1440/390): 1 h1, 1 footer, 0 overflow, no console errors, no broken images, all WhatsApp links in data-wa-placement, contact form present. 89 internal links OK except /portfolio/dandana-cabaret (404 locally only, not in seed; live 200 FR/EN/AR).
   Perf vs live (decoded JS, FR desktop): home 851 vs 747 KB (+104), other pages 2-4% lighter.
   Not exercised: logged-in admin flows, real contact/email submission (blocked by design).
-- Next: user approval to push integrate/v2-main and open a PR; merge only after CI passes; deployment needs separate approval. Privacy stays draft+noindex unless approved. AGENTS.md stays uncommitted. Push/PR/merge (after CI) and deployment need separate approval. AGENTS.md stays uncommitted (auto-modified by next dev).
+- 2026-12-15: pushed integrate/v2-main (12bc6be); PR #88 https://github.com/Ibda3-Digital/agency-portfolio/pull/88 into main, CI all green (check 2m40s: typecheck, tests, CI-DB tests, build, lint; Vercel PREVIEW deployment), mergeable CLEAN. Repo moved to Ibda3-Digital/agency-portfolio (old AyoubKhyat remote redirects).
+- PRODUCTION RELEASE approved by user 2026-12-15. ROLLBACK TARGET (pre-V2 production): Vercel dpl_9BMEJfBxekmo4G376hAEDreNYhTk = https://ibda3-digital-3at112ocm-ayoubkhyat-2573s-projects.vercel.app (commit 9775d7f, 2026-12-08), aliases www.ibda3digital.com / ibda3digital.com.
+  Rollback: `vercel rollback dpl_9BMEJfBxekmo4G376hAEDreNYhTk` (or Vercel dashboard Instant Rollback), then `git revert -m 1 <merge sha>` on main.
+- Next: merge PR #88 after CI, monitor Vercel production deployment, verify live site. Privacy stays draft+noindex unless approved. AGENTS.md stays uncommitted. Push/PR/merge (after CI) and deployment need separate approval. AGENTS.md stays uncommitted (auto-modified by next dev).
 - Rules: no Blender renders, no changes to approved pages, no CRM/API/DB changes.
