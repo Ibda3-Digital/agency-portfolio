@@ -74,5 +74,13 @@
 - PUBLIC REDESIGN STATUS (2026-12-15): all 11 public page redesigns COMPLETED, approved and committed locally on integrate/v2-main:
   Home, Services, Portfolio, Blog, About, Contact (phase 1 + integration), Service Detail 5d9bf7e, Project Detail 3bcd921, Blog Article ab8801a, Privacy fbdad23, 404 (latest commit).
   Not pushed, not merged, not deployed. Privacy still draft + noindex (PRIVACY_POLICY_APPROVED=false).
-- Next: final website-wide QA (full npm test, full production build Turbopack + webpack, cross-page checks) - only when the user asks. Push/PR/merge (after CI) and deployment need separate approval. AGENTS.md stays uncommitted (auto-modified by next dev).
+- FINAL RELEASE QA (2026-12-15, HEAD b041d46): verdict GO for push/PR, pending user approval. Logs in E:\tmp\qa.
+  origin/main 9775d7f already merged (0 missing). admin/api/lib/prisma/proxy/.github identical to main; only dep delta = three/@react-three (Scene.tsx unused, not shipped) + eslint-config-next 16.4.6.
+  npm test 869: 778 pass / 0 fail / 91 skipped. tsc clean. Lint 81 errors all in files identical to main (CI lint informational); changed files 0 errors.
+  Builds: Turbopack OK 157/157 (2 tracing warnings src/lib/blog.ts = same as main), webpack OK 157/157.
+  next start smoke: 63 sitemap URLs 200 + lang/rtl/canonical/hreflang, none noindex; redirects 307/308; 404s; /admin -> login; 101 static API routes no 2xx/5xx unauth (except chat/unread {unread:0} + logout, = main); npm audit --omit=dev 0 vulns.
+  CDP 66 checks (11 pages x FR/EN/AR x 1440/390): 1 h1, 1 footer, 0 overflow, no console errors, no broken images, all WhatsApp links in data-wa-placement, contact form present. 89 internal links OK except /portfolio/dandana-cabaret (404 locally only, not in seed; live 200 FR/EN/AR).
+  Perf vs live (decoded JS, FR desktop): home 851 vs 747 KB (+104), other pages 2-4% lighter.
+  Not exercised: logged-in admin flows, real contact/email submission (blocked by design).
+- Next: user approval to push integrate/v2-main and open a PR; merge only after CI passes; deployment needs separate approval. Privacy stays draft+noindex unless approved. AGENTS.md stays uncommitted. Push/PR/merge (after CI) and deployment need separate approval. AGENTS.md stays uncommitted (auto-modified by next dev).
 - Rules: no Blender renders, no changes to approved pages, no CRM/API/DB changes.
