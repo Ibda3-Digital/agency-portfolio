@@ -59,7 +59,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const post = await getPostBySlug(slug, locale);
-  if (!post) return {};
+  if (!post) notFound(); // 404 metadata (noindex), not the layout's
 
   return pageMetadata({
     locale,

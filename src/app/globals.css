@@ -696,6 +696,16 @@ body:has([data-pv-cine]) nav[aria-label="Breadcrumb"]:not([data-pv-crumbs]) {
   display: none;
 }
 
+/* 404 V2: navy navbar above the off-white page; no breadcrumb on an error page. */
+body:has([data-nf-cine]) nav {
+  --nav-bg: rgba(6, 12, 34, 0.86);
+  --fg: #ffffff;
+  --bg: #070e26;
+}
+body:has([data-nf-cine]) nav[aria-label="Breadcrumb"] {
+  display: none;
+}
+
 /* V2: no purple in the admin. Tailwind colour utilities read --color-*; inside .admin-os the purple,
    violet, indigo and fuchsia scales resolve to Ibda3 blue (500+ are text-safe on white, white-safe as fills). */
 .admin-os {

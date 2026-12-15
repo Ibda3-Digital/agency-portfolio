@@ -232,7 +232,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const sector = SECTOR_PAGES_ENABLED ? SECTORS[slug] : undefined;
-  if (!sector) return {};
+  if (!sector) notFound(); // 404 metadata (noindex), not the layout's
   return {
     title: `${sector.title} — Ibda3 Digital`,
     description: sector.intro,

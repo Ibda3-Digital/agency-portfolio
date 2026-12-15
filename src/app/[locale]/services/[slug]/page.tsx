@@ -51,7 +51,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
   const { locale, slug } = await params;
-  if (!SLUGS.includes(slug as Slug)) return {};
+  if (!SLUGS.includes(slug as Slug)) notFound(); // 404 metadata (noindex), not the layout's
   const t = await getTranslations({ locale, namespace: "ServiceDetail" });
   const key = getService(slug as Slug).msg;
   return pageMetadata({

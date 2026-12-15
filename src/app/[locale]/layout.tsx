@@ -24,6 +24,9 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  // Not a locale (e.g. an unknown /admin/... path caught by [locale]/[...rest]): root metadata only,
+  // as before; the layout itself then renders the root 404.
+  if (!routing.locales.includes(locale as "fr" | "en" | "ar")) return {};
   const titles: Record<string, string> = {
     en: "Ibda3 Digital — Web Agency Marrakech | Websites, Apps & E-Commerce",
     fr: "Ibda3 Digital — Agence Web Marrakech | Sites Web, Apps & E-Commerce",
