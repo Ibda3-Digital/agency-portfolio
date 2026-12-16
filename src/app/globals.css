@@ -743,3 +743,49 @@ body:has([data-nf-cine]) nav[aria-label="Breadcrumb"] {
   --color-fuchsia-900: #00334D;
   --color-fuchsia-950: #001F2E;
 }
+
+/* ---------------------------------------------- initial-entry loader (src/components/EntryLoader.tsx) */
+/* Cinematic brand entrance. Timeline from the logo file being in (html[data-mark]): glass iD emerges 0-0.6 s
+   (fade + scale-up) with a light sweep masked to the glass 0.25-1.0 s; name 0.4-0.9 s, tagline 0.55-1.0 s;
+   hold to 1.4 s (script); exit 1.4-2.0 s: lockup scales up and fades (0-0.45 s), the black dissolves into the site (0.1-0.6 s).
+   The exit uses its own keyframes (ib-boot-leave): reusing the no-JS fallback's ib-boot-out with a new delay
+   would not restart it, so it used to jump straight to its end (no visible fade). The script removes the
+   overlay (data-boot=done) only after the 600 ms exit. Only opacity/transform/clip-path/background-position
+   are animated. */
+.ib-boot{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#000;
+  animation:ib-boot-out .6s cubic-bezier(.65,0,.35,1) 3s forwards}
+.ib-boot__in{display:grid;justify-items:center;text-align:center}
+.ib-boot__mono{position:relative;height:clamp(180px,34vh,320px);max-height:58vw;aspect-ratio:510/600}
+.ib-boot__mark{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  animation:ib-boot-fill .6s cubic-bezier(.22,1,.36,1) both}
+.ib-boot__mono::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.75) 50%,transparent 62%) 0 0/300% 100% no-repeat;
+  -webkit-mask:url(/brand/id-glass.webp) center/contain no-repeat;mask:url(/brand/id-glass.webp) center/contain no-repeat;
+  opacity:0;animation:ib-boot-sweep .75s cubic-bezier(.45,0,.25,1) .25s both}
+.ib-boot__name{margin:clamp(20px,3.4vh,34px) -.42em 0 0;font:300 clamp(17px,2.3vw,25px)/1 var(--font-jakarta),system-ui,sans-serif;
+  letter-spacing:.42em;color:#fff;white-space:nowrap;animation:ib-boot-unfold .5s cubic-bezier(.22,1,.36,1) .4s both}
+.ib-boot__name b{font-weight:500;color:#0066ff}
+.ib-boot__tag{display:flex;align-items:center;gap:14px;margin:clamp(12px,1.8vh,16px) 0 0;
+  font:500 clamp(9px,.95vw,11px)/1 var(--font-jakarta),system-ui,sans-serif;letter-spacing:.38em;color:rgba(255,255,255,.62);white-space:nowrap}
+.ib-boot__tag span{margin-right:-.38em;animation:ib-boot-rise .45s cubic-bezier(.22,1,.36,1) .55s both}
+.ib-boot__rule{display:block;width:clamp(22px,3vw,36px);height:1px;background:#0066ff;transform-origin:right;
+  animation:ib-boot-rule .45s cubic-bezier(.65,0,.35,1) .55s both}
+.ib-boot__rule:last-child{transform-origin:left}
+html[data-boot=wait]:not([data-mark]) :is(.ib-boot *,.ib-boot__mono::after){animation-play-state:paused}
+html[data-boot=out] .ib-boot{animation:ib-boot-leave .5s cubic-bezier(.65,0,.35,1) .1s both;pointer-events:none}
+html[data-boot=out] .ib-boot__in{animation:ib-boot-exit .45s cubic-bezier(.45,0,.55,1) forwards}
+html[data-boot=done] .ib-boot{display:none}
+@keyframes ib-boot-out{to{opacity:0;visibility:hidden}}
+@keyframes ib-boot-leave{from{opacity:1}to{opacity:0}}
+@keyframes ib-boot-exit{to{opacity:0;transform:scale(1.06)}}
+@keyframes ib-boot-fill{from{opacity:0;transform:scale(.94)}}
+@keyframes ib-boot-sweep{0%{opacity:1;background-position:100% 0}100%{opacity:1;background-position:0 0}}
+@keyframes ib-boot-unfold{from{opacity:0;clip-path:inset(0 50%)}to{opacity:1;clip-path:inset(0 0)}}
+@keyframes ib-boot-rise{from{opacity:0;transform:translateY(6px)}}
+@keyframes ib-boot-rule{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){
+  .ib-boot *{animation:none!important}
+  .ib-boot__mono::after{display:none}
+  html[data-boot=out] .ib-boot__in{animation:none}
+}
+
