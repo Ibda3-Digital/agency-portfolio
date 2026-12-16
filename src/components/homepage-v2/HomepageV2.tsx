@@ -2,8 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- static pre-rendered artwork laid out on the reference grid; AVIF/WebP prepared offline */
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { loadGsap } from "./load-gsap";
 import { COPY, type HV2Locale } from "./copy";
 import s from "./hv2.module.css";
 
@@ -137,77 +136,83 @@ export default function HomepageV2({ locale, embedded = false }: { locale: HV2Lo
   }, []);
 
   const lay = mode?.mobile ? L.mob : L.desk;
-  const reduced = mode?.reduced ?? false;
 
-  // entrance + scroll transition
+  // scroll effects (GSAP, loaded after hydration; none under reduced motion)
   useEffect(() => {
-    if (!mode) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const root = rootRef.current!;
-    // --ka in px (same formula as the CSS): cover on desktop, the text grid factor on mobile
-    const kpx = () => {
-      const st = stageRef.current!;
-      const fit = [st.clientWidth / lay.rw, st.clientHeight / lay.rh];
-      return (mode.mobile ? Math.min(...fit) : Math.max(...fit)) || 1;
-    };
-    const ctxCleanup: (() => void)[] = [];
-    const ctx = gsap.context(() => {
-      const q = gsap.utils.selector(root);
-      if (reduced) return;
-      // The entrance is CSS (hv2.module.css), on decorative layers only, so it runs from the first paint
-      // and the headline and CTAs are never hidden waiting for hydration.
+    if (!mode || mode.reduced) return;
+    let alive = true;
+    let cleanup = () => {};
+    loadGsap().then((gsap) => {
+      if (!alive) return;
+      const root = rootRef.current!;
+      // --ka in px (same formula as the CSS): cover on desktop, the text grid factor on mobile
+      const kpx = () => {
+        const st = stageRef.current!;
+        const fit = [st.clientWidth / lay.rw, st.clientHeight / lay.rh];
+        return (mode.mobile ? Math.min(...fit) : Math.max(...fit)) || 1;
+      };
+      const ctxCleanup: (() => void)[] = [];
+      const ctx = gsap.context(() => {
+        const q = gsap.utils.selector(root);
+        // The entrance is CSS (hv2.module.css), on decorative layers only, so it runs from the first paint
+        // and the headline and CTAs are never hidden waiting for hydration.
 
-      // scroll: hero hands over to section 03
-      const p = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: { trigger: trackRef.current, scroller: embedded ? undefined : root, start: "top top", end: "bottom top", scrub: 0.6 },
-      });
-      if (hintRef.current) p.to(hintRef.current, { autoAlpha: 0, duration: 0.35 }, 0);
-      // The hero scrolls away in normal flow (no pin, so no blank viewport); the artwork lags slightly
-      // behind (parallax) and the copy lifts and fades, handing over directly to section 03.
-      p.fromTo(artZoomRef.current, { y: 0, scale: 1, autoAlpha: 1 }, { y: () => 0.22 * stageRef.current!.clientHeight, scale: 1.03, autoAlpha: 0.35, duration: 1 }, 0)
-        .fromTo(heroRef.current, { y: 0, autoAlpha: 1 }, { y: () => -0.08 * stageRef.current!.clientHeight, autoAlpha: 0, duration: 0.6, ease: "power1.in" }, 0);
-
-      // slow idle float
-      gsap.to(artParRef.current, { yPercent: 0.45, duration: 3.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
-
-      // magnetic buttons (Cuberto-style) + artwork parallax, fine pointers only
-      if (window.matchMedia("(pointer: fine)").matches) {
-        if (lay.art.par && artParRef.current) {
-          const xTo = gsap.quickTo(artParRef.current, "x", { duration: 1.4, ease: "power3.out" });
-          const yTo = gsap.quickTo(artParRef.current, "y", { duration: 1.4, ease: "power3.out" });
-          const onPointer = (e: PointerEvent) => {
-            const px = (e.clientX / window.innerWidth) * 2 - 1;
-            const py = (e.clientY / window.innerHeight) * 2 - 1;
-            xTo(-px * lay.art.par * kpx());
-            yTo(-py * lay.art.par * 0.6 * kpx());
-          };
-          window.addEventListener("pointermove", onPointer);
-          ctxCleanup.push(() => window.removeEventListener("pointermove", onPointer));
-        }
-        q("[data-mag]").forEach((el) => {
-          const xTo = gsap.quickTo(el, "x", { duration: 0.6, ease: "elastic.out(1, 0.4)" });
-          const yTo = gsap.quickTo(el, "y", { duration: 0.6, ease: "elastic.out(1, 0.4)" });
-          const move = (e: PointerEvent) => {
-            const r = el.getBoundingClientRect();
-            xTo((e.clientX - (r.left + r.width / 2)) * 0.28);
-            yTo((e.clientY - (r.top + r.height / 2)) * 0.4);
-          };
-          const leave = () => {
-            xTo(0);
-            yTo(0);
-          };
-          el.addEventListener("pointermove", move as EventListener);
-          el.addEventListener("pointerleave", leave);
+        // scroll: hero hands over to section 03
+        const p = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: { trigger: trackRef.current, scroller: embedded ? undefined : root, start: "top top", end: "bottom top", scrub: 0.6 },
         });
-      }
-    }, root);
+        if (hintRef.current) p.to(hintRef.current, { autoAlpha: 0, duration: 0.35 }, 0);
+        // The hero scrolls away in normal flow (no pin, so no blank viewport); the artwork lags slightly
+        // behind (parallax) and the copy lifts and fades, handing over directly to section 03.
+        p.fromTo(artZoomRef.current, { y: 0, scale: 1, autoAlpha: 1 }, { y: () => 0.22 * stageRef.current!.clientHeight, scale: 1.03, autoAlpha: 0.35, duration: 1 }, 0)
+          .fromTo(heroRef.current, { y: 0, autoAlpha: 1 }, { y: () => -0.08 * stageRef.current!.clientHeight, autoAlpha: 0, duration: 0.6, ease: "power1.in" }, 0);
 
+        // slow idle float
+        gsap.to(artParRef.current, { yPercent: 0.45, duration: 3.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
+
+        // magnetic buttons (Cuberto-style) + artwork parallax, fine pointers only
+        if (window.matchMedia("(pointer: fine)").matches) {
+          if (lay.art.par && artParRef.current) {
+            const xTo = gsap.quickTo(artParRef.current, "x", { duration: 1.4, ease: "power3.out" });
+            const yTo = gsap.quickTo(artParRef.current, "y", { duration: 1.4, ease: "power3.out" });
+            const onPointer = (e: PointerEvent) => {
+              const px = (e.clientX / window.innerWidth) * 2 - 1;
+              const py = (e.clientY / window.innerHeight) * 2 - 1;
+              xTo(-px * lay.art.par * kpx());
+              yTo(-py * lay.art.par * 0.6 * kpx());
+            };
+            window.addEventListener("pointermove", onPointer);
+            ctxCleanup.push(() => window.removeEventListener("pointermove", onPointer));
+          }
+          q("[data-mag]").forEach((el) => {
+            const xTo = gsap.quickTo(el, "x", { duration: 0.6, ease: "elastic.out(1, 0.4)" });
+            const yTo = gsap.quickTo(el, "y", { duration: 0.6, ease: "elastic.out(1, 0.4)" });
+            const move = (e: PointerEvent) => {
+              const r = el.getBoundingClientRect();
+              xTo((e.clientX - (r.left + r.width / 2)) * 0.28);
+              yTo((e.clientY - (r.top + r.height / 2)) * 0.4);
+            };
+            const leave = () => {
+              xTo(0);
+              yTo(0);
+            };
+            el.addEventListener("pointermove", move as EventListener);
+            el.addEventListener("pointerleave", leave);
+          });
+        }
+      }, root);
+
+      cleanup = () => {
+        ctxCleanup.forEach((f) => f());
+        ctx.revert();
+      };
+    });
     return () => {
-      ctxCleanup.forEach((f) => f());
-      ctx.revert();
+      alive = false;
+      cleanup();
     };
-  }, [mode, reduced, rtl, lay, embedded]);
+  }, [mode, rtl, lay, embedded]);
 
   const [ox, oxm] = pick((l) => (rtl ? l.rw - l.heroZoom.ox : l.heroZoom.ox));
   const [aox, aoxm] = pick((l) => (rtl ? l.rw - l.art.zoom.ox : l.art.zoom.ox));
