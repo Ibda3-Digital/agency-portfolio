@@ -21,21 +21,21 @@ export const SERVICES = [
   { id: "web", group: "web-digital", msg: "web", detailPage: true, schemaName: "Website Development" },
   { id: "ecommerce", group: "web-digital", msg: "ecommerce", detailPage: true, schemaName: "E-commerce Development" },
   { id: "mobile", group: "web-digital", msg: "mobile", detailPage: true, schemaName: "Web & Mobile Application Development" },
-  { id: "booking", group: "web-digital", msg: "booking", detailPage: false, schemaName: "Booking & Reservation Systems" },
-  { id: "automation", group: "web-digital", msg: "automation", detailPage: false, schemaName: "Business Process Automation" },
-  { id: "ai", group: "web-digital", msg: "ai", detailPage: false, schemaName: "AI Solutions" },
+  { id: "booking", group: "web-digital", msg: "booking", detailPage: true, schemaName: "Booking & Reservation Systems" },
+  // Automation and AI share one page, /services/ai-automation (`page`); their ids stay for contact and the assistant.
+  { id: "automation", group: "web-digital", msg: "automation", detailPage: true, page: "ai-automation", schemaName: "Business Process Automation" },
+  { id: "ai", group: "web-digital", msg: "ai", detailPage: false, page: "ai-automation", schemaName: "AI Solutions" },
   { id: "seo", group: "growth", msg: "seo", detailPage: true, schemaName: "SEO" },
   { id: "maintenance", group: "support", msg: "maintenance", detailPage: true, schemaName: "Website Maintenance & Technical Support" },
   { id: "website-repair", group: "support", msg: "repair", detailPage: true, schemaName: "Website Repair & Improvement" },
   { id: "video-editing", group: "creative", msg: "video", detailPage: false, schemaName: "Video Editing" },
   { id: "reels-editing", group: "creative", msg: "reels", detailPage: false, schemaName: "Reels Editing" },
   { id: "graphic-design", group: "creative", msg: "graphic", detailPage: false, schemaName: "Graphic Design" },
-] as const satisfies readonly { id: string; group: ServiceGroupId; msg: string; detailPage: boolean; schemaName: string }[];
+] as const satisfies readonly { id: string; group: ServiceGroupId; msg: string; detailPage: boolean; page?: string; schemaName: string }[];
 
 export type Service = (typeof SERVICES)[number];
 export type ServiceId = Service["id"];
 
-/** Services that have their own /services/<id> page, in Services-page order. */
 /** Existing blog articles on the same subject as a service page (contextual links both ways). */
 export const SERVICE_ARTICLE: Partial<Record<DetailPageId, string>> = {
   web: "pourquoi-site-web-2026",
@@ -52,8 +52,17 @@ export function serviceForProject(p: { category?: string | null; tag?: string | 
   return /commerce/i.test(p.tag ?? "") ? "ecommerce" : "web";
 }
 
-export const DETAIL_PAGE_IDS = SERVICES.filter((s): s is Extract<Service, { detailPage: true }> => s.detailPage).map((s) => s.id);
-export type DetailPageId = (typeof DETAIL_PAGE_IDS)[number];
+const pageOf = (s: Service): string => ("page" in s ? s.page : s.id);
+
+/** Detail page slugs (/services/<slug>), in Services-page order. */
+export const DETAIL_PAGE_IDS = SERVICES.filter((s) => s.detailPage).map(pageOf) as DetailSlug[];
+type DetailSlug = Extract<Service, { detailPage: true }> extends infer S ? (S extends { page: infer P } ? P : S extends { id: infer I } ? I : never) : never;
+export type DetailPageId = DetailSlug;
+
+/** The catalog service a detail page is about (its contact preselection, messages key and schema name). */
+export function serviceForPage(slug: DetailPageId): Service {
+  return SERVICES.find((s) => s.detailPage && pageOf(s) === slug)!;
+}
 
 const BY_ID = new Map<string, Service>(SERVICES.map((s) => [s.id, s]));
 
@@ -71,7 +80,8 @@ export function servicesInGroup(group: ServiceGroupId): Service[] {
 
 /** Where a service links: its detail page, or its card on the Services page. */
 export function serviceHref(id: ServiceId): string {
-  return getService(id).detailPage ? `/services/${id}` : `/services#svc-${id}`;
+  const s = getService(id);
+  return s.detailPage || "page" in s ? `/services/${pageOf(s)}` : `/services#svc-${id}`;
 }
 
 export function groupHref(group: ServiceGroupId): string {

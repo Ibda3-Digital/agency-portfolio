@@ -8,7 +8,7 @@ import ComparePicker from "./ComparePicker";
 import FaqList from "./FaqList";
 import { CheckIcon, Mark } from "./Marks";
 import { FEATURES, SERVICE_KEYS, num } from "./data";
-import { SERVICE_GROUPS, contactHref, getService, servicesInGroup } from "@/lib/services-catalog";
+import { SERVICE_GROUPS, contactHref, getService, serviceHref, servicesInGroup } from "@/lib/services-catalog";
 import s from "./services.module.css";
 
 const ROOT_ID = "services-v2";
@@ -56,7 +56,7 @@ export default function ServicesV2({ faqItems, showCta = true }: { faqItems: { q
                     const feats = t(`${svc.msg}_features`).split(",").map((f) => f.trim()).filter(Boolean);
                     return (
                       <li key={svc.id} id={`svc-${svc.id}`} data-reveal="">
-                        <Link href={svc.detailPage ? `/services/${svc.id}` : contactHref(svc.id)} className={s.card}>
+                        <Link href={svc.detailPage ? serviceHref(svc.id) : contactHref(svc.id)} className={s.card}>
                           <div className={s.cardTop}>
                             <span className={s.label}>
                               <span className={s.secNum} dir="ltr">{num(i)}</span>

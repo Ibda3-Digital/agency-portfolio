@@ -227,7 +227,31 @@
     "web_process_s3": "Development",
     "web_process_s3_d": "Development in stages, with regular progress check-ins so you can review as we go.",
     "web_process_s4": "Launch",
-    "web_process_s4_d": "Go-live and handover, then follow-up that fits your needs."
+    "web_process_s4_d": "Go-live and handover, then follow-up that fits your needs.",
+    "booking_title": "Booking Systems",
+    "booking_tagline": "Online bookings, without the back-and-forth.",
+    "booking_intro": "We build online booking journeys for restaurants, hotels, riads, spas and service providers in Marrakech and across Morocco: an availability calendar, automatic confirmation by email or WhatsApp and booking tracking, integrated into your website.",
+    "booking_features_title": "A simple journey for your customers, a clear one for your team.",
+    "booking_features": "Availability calendar, Email or WhatsApp confirmation, Booking tracking, Website integration, Booking notifications, Mobile-friendly journey",
+    "booking_step1_title": "Understand your business",
+    "booking_step1_desc": "Your services, time slots, capacity and booking rules.",
+    "booking_step2_title": "Design and integration",
+    "booking_step2_desc": "Booking journey, confirmations and tracking, integrated into your site.",
+    "booking_step3_title": "Launch and handover",
+    "booking_step3_desc": "Go-live, testing and support for your team.",
+    "booking_tools": "Next.js, React, Laravel, MySQL, WhatsApp",
+    "automation_title": "AI & Automation",
+    "automation_tagline": "Fewer repetitive tasks, more time for your customers.",
+    "automation_intro": "We automate customer enquiries, follow-ups, notifications and forms, and add AI-powered assistants to your journeys: answers to frequent questions, document processing and decision support. For businesses in Marrakech and across Morocco, the goal is to save time without letting opportunities slip.",
+    "automation_features_title": "Useful automations, connected to your tools.",
+    "automation_features": "Automatic follow-ups, Notifications, Smart forms, Connections between your tools, Conversational assistants, Document processing",
+    "automation_step1_title": "Spot the repetitive tasks",
+    "automation_step1_desc": "Together we identify the time-consuming tasks and customer touchpoints.",
+    "automation_step2_title": "Design and connect",
+    "automation_step2_desc": "Automations and assistants linked to your site, your forms and your tools.",
+    "automation_step3_title": "Test and refine",
+    "automation_step3_desc": "Testing on real cases, go-live and adjustments with your team.",
+    "automation_tools": "Node.js, Next.js, WhatsApp, Webhooks, REST APIs"
   },
   "Portfolio": {
     "title": "Our Portfolio",
@@ -859,6 +883,10 @@
     "maintenance_title": "Website maintenance in Marrakech | Ibda3 Digital",
     "maintenance_desc": "Monthly maintenance plans, quoted on request: updates, security, backups and technical support for your website, by Ibda3 Digital in Marrakech.",
     "repair_title": "Website repair & improvement | Ibda3 Digital",
-    "repair_desc": "Bugs, broken forms, poor mobile display, slow pages: we fix and improve your existing website. Free initial diagnosis, then a quote. Marrakech, Morocco."
+    "repair_desc": "Bugs, broken forms, poor mobile display, slow pages: we fix and improve your existing website. Free initial diagnosis, then a quote. Marrakech, Morocco.",
+    "booking_title": "Online booking systems in Marrakech | Ibda3 Digital",
+    "booking_desc": "Online booking for restaurants, hotels, riads and spas in Marrakech and Morocco: availability calendar, email or WhatsApp confirmation and tracking.",
+    "automation_title": "AI & automation for businesses in Morocco | Ibda3 Digital",
+    "automation_desc": "Follow-ups, notifications, smart forms and AI assistants connected to your tools, by Ibda3 Digital, an agency in Marrakech, for businesses in Morocco."
   }
 }

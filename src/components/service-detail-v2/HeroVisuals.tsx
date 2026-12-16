@@ -1,4 +1,4 @@
-import { Bell, Check, ShieldCheck, RefreshCw, DatabaseBackup, Activity, House, CalendarDays, User, Search, TriangleAlert } from "lucide-react";
+import { Bell, Check, ShieldCheck, RefreshCw, DatabaseBackup, Activity, House, CalendarDays, User, Search, TriangleAlert, Inbox, MessageCircle } from "lucide-react";
 import type { Visuals } from "./service-detail-copy";
 import s from "./service-detail.module.css";
 
@@ -143,6 +143,30 @@ export function MonitorVisual({ v }: { v: Visuals }) {
 }
 
 const LEVEL = [s.lvCrit, s.lvHigh, s.lvMid, s.lvLow];
+
+/** AI & automation hero: one illustrative enquiry flow (same window, rows and toast as MonitorVisual). */
+export function AutoVisual({ v }: { v: Visuals }) {
+  const c = v.auto;
+  const icons = [Inbox, MessageCircle, RefreshCw, Bell];
+  return (
+    <div className={s.stack}>
+      <Window v={v} title={c.title}>
+        <p className={s.online}><i />{c.status}</p>
+        <div className={s.rows}>
+          {c.rows.map(([k, val], i) => {
+            const I = icons[i];
+            return (
+              <div key={k} className={s.row}>
+                <I aria-hidden /><span>{k}</span><em><Check aria-hidden />{val}</em>
+              </div>
+            );
+          })}
+        </div>
+      </Window>
+      <div className={s.toast}><span className={s.toastOk}><Check aria-hidden /></span>{c.toast}</div>
+    </div>
+  );
+}
 
 export function DiagVisual({ v }: { v: Visuals }) {
   const c = v.diag;

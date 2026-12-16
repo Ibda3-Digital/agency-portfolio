@@ -4,13 +4,13 @@ import { FaWhatsapp } from "react-icons/fa";
 import {
   BedDouble, UtensilsCrossed, Flower2, ShoppingBag, Gem, Hammer, CarFront, Building2, Ellipsis,
   Smartphone, Search, LayoutTemplate, CreditCard, Package, Bell, WifiOff, Gauge, ChartColumn,
-  RefreshCw, ShieldCheck, DatabaseBackup, Stethoscope, Wrench,
+  RefreshCw, ShieldCheck, DatabaseBackup, Stethoscope, Wrench, CalendarDays, Bot, Workflow,
 } from "lucide-react";
 import type { DetailPageId } from "@/lib/services-catalog";
 import { alexandria, tajawal } from "@/components/home-v2/fonts";
 import Reveal from "@/components/homepage-v2/Reveal";
 import { SD, SCREENS, HIGHLIGHT_ICONS, IDEAL, type SdLocale, type SectorId, type HighlightIcon } from "./service-detail-copy";
-import { PhoneVisual, SeoVisual, MonitorVisual, DiagVisual } from "./HeroVisuals";
+import { PhoneVisual, SeoVisual, MonitorVisual, DiagVisual, AutoVisual } from "./HeroVisuals";
 import s from "./service-detail.module.css";
 
 // Service Detail V2 — one template for the six service pages (design-references/service-detail-v2).
@@ -25,6 +25,7 @@ const HL_ICONS: Record<HighlightIcon, Icon> = {
   responsive: Smartphone, search: Search, content: LayoutTemplate, payment: CreditCard, stock: Package,
   mobile: Smartphone, apps: Smartphone, bell: Bell, offline: WifiOff, audit: ChartColumn, speed: Gauge,
   console: Search, update: RefreshCw, shield: ShieldCheck, backup: DatabaseBackup, diagnosis: Stethoscope, fix: Wrench,
+  calendar: CalendarDays, bot: Bot, flow: Workflow,
 };
 
 export type ServiceDetailProps = {
@@ -153,12 +154,14 @@ export default function ServiceDetailV2(p: ServiceDetailProps) {
                 </div>
                 <div className={s.base} />
               </div>
-            ) : p.slug === "mobile" ? (
+            ) : p.slug === "mobile" || p.slug === "booking" ? (
               <PhoneVisual v={c.visuals} />
             ) : p.slug === "seo" ? (
               <SeoVisual v={c.visuals} />
             ) : p.slug === "maintenance" ? (
               <MonitorVisual v={c.visuals} />
+            ) : p.slug === "ai-automation" ? (
+              <AutoVisual v={c.visuals} />
             ) : (
               <DiagVisual v={c.visuals} />
             )}
