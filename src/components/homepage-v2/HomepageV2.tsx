@@ -1,9 +1,8 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- static pre-rendered artwork laid out on the reference grid; AVIF/WebP prepared offline */
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { loadGsap } from "./load-gsap";
 import { COPY, type HV2Locale } from "./copy";
 import s from "./hv2.module.css";
 
@@ -19,6 +18,8 @@ const at = (x: number, y: number, w?: number, h?: number): CSSProperties => ({
   ...(h !== undefined ? { height: k(h) } : {}),
 });
 const fs = (px: number, lh?: number): CSSProperties => ({ fontSize: k(px), ...(lh ? { lineHeight: k(lh) } : {}) });
+// Same test as hv2.module.css (which sets --m, --rw, --rh): the layout is chosen by CSS, so it is in the server HTML.
+const MOBILE_Q = "(max-width: 767.98px), (max-aspect-ratio: 4/5)";
 
 /* Reference-pixel layouts: desktop = the approved 1672×941 mockups; mobile = a 390×844 frame. */
 const L = {
@@ -67,6 +68,35 @@ const L = {
   },
 };
 
+type Lay = typeof L.desk;
+const D = L.desk;
+const M = L.mob as unknown as Lay;
+// desktop value d or mobile value m, picked by CSS (--m is 0 or 1)
+const dm = (d: number, m: number) => (d === m ? `${d}` : `(${d} + ${m - d} * var(--m))`);
+const kv = (d: number, m: number) => `calc(var(--k) * ${dm(d, m)})`;
+const pick = <T,>(f: (l: Lay) => T) => [f(D), f(M)] as const;
+const at2 = (f: (l: Lay) => { x: number; y: number; w?: number; h?: number }): CSSProperties => {
+  const [d, m] = pick(f);
+  return {
+    insetInlineStart: kv(d.x, m.x),
+    top: kv(d.y, m.y),
+    ...(d.w !== undefined ? { width: kv(d.w, m.w!) } : {}),
+    ...(d.h !== undefined ? { height: kv(d.h, m.h!) } : {}),
+  };
+};
+const fs2 = (f: (l: Lay) => { fs: number; lh?: number }): CSSProperties => {
+  const [d, m] = pick(f);
+  return { fontSize: kv(d.fs, m.fs), ...(d.lh ? { lineHeight: kv(d.lh, m.lh!) } : {}) };
+};
+// artwork grid: centred on the stage, scaled by --ka
+const fx2 = (d: number, m: number) => `calc(50% + var(--ka) * ${dm(d - D.rw / 2, m - M.rw / 2)})`;
+const fy2 = (d: number, m: number) => `calc(50% + var(--ka) * ${dm(d - D.rh / 2, m - M.rh / 2)})`;
+const ka2 = (d: number, m: number) => `calc(var(--ka) * ${dm(d, m)})`;
+const fx = (x: number) => `calc(50% + var(--ka) * ${x - D.rw / 2})`; // desktop-only layers
+const fy = (y: number) => `calc(50% + var(--ka) * ${y - D.rh / 2})`;
+const ka = (n: number) => `calc(var(--ka) * ${n})`;
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+
 const Arrow = ({ size }: { size: string }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden>
     <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -88,119 +118,112 @@ export default function HomepageV2({ locale, embedded = false }: { locale: HV2Lo
   const hintRef = useRef<HTMLDivElement>(null);
   const artZoomRef = useRef<HTMLDivElement>(null);
   const artParRef = useRef<HTMLDivElement>(null);
-  const artImgRef = useRef<HTMLSpanElement>(null);
-  const accentRef = useRef<HTMLSpanElement>(null);
   const [mode, setMode] = useState<{ mobile: boolean; reduced: boolean } | null>(null);
 
-  // layout mode + --k (reference px → screen px)
-  useLayoutEffect(() => {
-    const stage = stageRef.current!;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const measure = () => {
-      const w = stage.clientWidth;
-      const h = stage.clientHeight;
-      const mobile = w < 768 || w / h < 0.8;
-      const lay = mobile ? L.mob : L.desk;
-      rootRef.current!.style.setProperty("--k", `${Math.min(w / lay.rw, h / lay.rh)}px`);
-      // artwork: cover (never letterboxed) on desktop; mobile crop keeps the text grid factor
-      rootRef.current!.style.setProperty("--ka", `${mobile ? Math.min(w / lay.rw, h / lay.rh) : Math.max(w / lay.rw, h / lay.rh)}px`);
-      setMode((m) => (m && m.mobile === mobile && m.reduced === mq.matches ? m : { mobile, reduced: mq.matches }));
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(stage);
-    mq.addEventListener("change", measure);
+  // Layout is pure CSS (--k/--ka from the stage size, grid by media query). JS only needs the mode for the
+  // pointer parallax, reduced motion and the prototype header.
+  useEffect(() => {
+    const mq = window.matchMedia(MOBILE_Q);
+    const rm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setMode((m) => (m && m.mobile === mq.matches && m.reduced === rm.matches ? m : { mobile: mq.matches, reduced: rm.matches }));
+    update();
+    mq.addEventListener("change", update);
+    rm.addEventListener("change", update);
     return () => {
-      ro.disconnect();
-      mq.removeEventListener("change", measure);
+      mq.removeEventListener("change", update);
+      rm.removeEventListener("change", update);
     };
   }, []);
 
   const lay = mode?.mobile ? L.mob : L.desk;
-  const reduced = mode?.reduced ?? false;
 
-  // entrance + scroll transition
+  // scroll effects (GSAP, loaded after hydration; none under reduced motion)
   useEffect(() => {
-    if (!mode) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const root = rootRef.current!;
-    const kpx = () => parseFloat(getComputedStyle(root).getPropertyValue("--ka")) || 1;
-    const ctxCleanup: (() => void)[] = [];
-    const ctx = gsap.context(() => {
-      const q = gsap.utils.selector(root);
-      if (reduced) return;
-      // entrance: artwork settles in (transform/opacity only), then the copy
-      const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-      if (accentRef.current) tl.fromTo(accentRef.current, { autoAlpha: 0, x: () => (rtl ? 1 : -1) * kpx() * 40 }, { autoAlpha: 1, x: 0, duration: 2.2 }, 0.35);
-      tl.fromTo(artImgRef.current, { autoAlpha: 0, scale: 1.07, y: () => kpx() * 26 }, { autoAlpha: 1, scale: 1, y: 0, duration: 2.4 }, 0.05)
-        .from(q("[data-a='nav']"), { y: -24, autoAlpha: 0, duration: 1.1, stagger: 0.05 }, 0.15)
-        .from(q("[data-a='sq']"), { scale: 0, duration: 0.8, ease: "back.out(3)" }, 0.35)
-        .from(q("[data-a='eyebrow']"), { autoAlpha: 0, x: rtl ? 16 : -16, duration: 1 }, 0.4)
-        .from(q("[data-a='line']"), { yPercent: 110, rotate: rtl ? -2 : 2, duration: 1.3, stagger: 0.09 }, 0.45)
-        .from(q("[data-a='fade']"), { autoAlpha: 0, y: 22, duration: 1.1, stagger: 0.08 }, 0.95)
-        .from(q("[data-a='rule']"), { scaleX: 0, duration: 1.4, ease: "power3.inOut" }, 1.3);
+    if (!mode || mode.reduced) return;
+    let alive = true;
+    let cleanup = () => {};
+    loadGsap().then((gsap) => {
+      if (!alive) return;
+      const root = rootRef.current!;
+      // --ka in px (same formula as the CSS): cover on desktop, the text grid factor on mobile
+      const kpx = () => {
+        const st = stageRef.current!;
+        const fit = [st.clientWidth / lay.rw, st.clientHeight / lay.rh];
+        return (mode.mobile ? Math.min(...fit) : Math.max(...fit)) || 1;
+      };
+      const ctxCleanup: (() => void)[] = [];
+      const ctx = gsap.context(() => {
+        const q = gsap.utils.selector(root);
+        // The entrance is CSS (hv2.module.css), on decorative layers only, so it runs from the first paint
+        // and the headline and CTAs are never hidden waiting for hydration.
 
-      // scroll: hero hands over to section 03
-      const p = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: { trigger: trackRef.current, scroller: embedded ? undefined : root, start: "top top", end: "bottom top", scrub: 0.6 },
-      });
-      if (hintRef.current) p.to(hintRef.current, { autoAlpha: 0, duration: 0.35 }, 0);
-      // The hero scrolls away in normal flow (no pin, so no blank viewport); the artwork lags slightly
-      // behind (parallax) and the copy lifts and fades, handing over directly to section 03.
-      p.fromTo(artZoomRef.current, { y: 0, scale: 1, autoAlpha: 1 }, { y: () => 0.22 * stageRef.current!.clientHeight, scale: 1.03, autoAlpha: 0.35, duration: 1 }, 0)
-        .fromTo(heroRef.current, { y: 0, autoAlpha: 1 }, { y: () => -0.08 * stageRef.current!.clientHeight, autoAlpha: 0, duration: 0.6, ease: "power1.in" }, 0);
-
-      // slow idle float
-      gsap.to(artParRef.current, { yPercent: 0.45, duration: 3.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
-
-      // magnetic buttons (Cuberto-style) + artwork parallax, fine pointers only
-      if (window.matchMedia("(pointer: fine)").matches) {
-        if (lay.art.par && artParRef.current) {
-          const xTo = gsap.quickTo(artParRef.current, "x", { duration: 1.4, ease: "power3.out" });
-          const yTo = gsap.quickTo(artParRef.current, "y", { duration: 1.4, ease: "power3.out" });
-          const onPointer = (e: PointerEvent) => {
-            const px = (e.clientX / window.innerWidth) * 2 - 1;
-            const py = (e.clientY / window.innerHeight) * 2 - 1;
-            xTo(-px * lay.art.par * kpx());
-            yTo(-py * lay.art.par * 0.6 * kpx());
-          };
-          window.addEventListener("pointermove", onPointer);
-          ctxCleanup.push(() => window.removeEventListener("pointermove", onPointer));
-        }
-        q("[data-mag]").forEach((el) => {
-          const xTo = gsap.quickTo(el, "x", { duration: 0.6, ease: "elastic.out(1, 0.4)" });
-          const yTo = gsap.quickTo(el, "y", { duration: 0.6, ease: "elastic.out(1, 0.4)" });
-          const move = (e: PointerEvent) => {
-            const r = el.getBoundingClientRect();
-            xTo((e.clientX - (r.left + r.width / 2)) * 0.28);
-            yTo((e.clientY - (r.top + r.height / 2)) * 0.4);
-          };
-          const leave = () => {
-            xTo(0);
-            yTo(0);
-          };
-          el.addEventListener("pointermove", move as EventListener);
-          el.addEventListener("pointerleave", leave);
+        // scroll: hero hands over to section 03
+        const p = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: { trigger: trackRef.current, scroller: embedded ? undefined : root, start: "top top", end: "bottom top", scrub: 0.6 },
         });
-      }
-    }, root);
+        if (hintRef.current) p.to(hintRef.current, { autoAlpha: 0, duration: 0.35 }, 0);
+        // The hero scrolls away in normal flow (no pin, so no blank viewport); the artwork lags slightly
+        // behind (parallax) and the copy lifts and fades, handing over directly to section 03.
+        p.fromTo(artZoomRef.current, { y: 0, scale: 1, autoAlpha: 1 }, { y: () => 0.22 * stageRef.current!.clientHeight, scale: 1.03, autoAlpha: 0.35, duration: 1 }, 0)
+          .fromTo(heroRef.current, { y: 0, autoAlpha: 1 }, { y: () => -0.08 * stageRef.current!.clientHeight, autoAlpha: 0, duration: 0.6, ease: "power1.in" }, 0);
 
+        // slow idle float
+        gsap.to(artParRef.current, { yPercent: 0.45, duration: 3.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
+
+        // magnetic buttons (Cuberto-style) + artwork parallax, fine pointers only
+        if (window.matchMedia("(pointer: fine)").matches) {
+          if (lay.art.par && artParRef.current) {
+            const xTo = gsap.quickTo(artParRef.current, "x", { duration: 1.4, ease: "power3.out" });
+            const yTo = gsap.quickTo(artParRef.current, "y", { duration: 1.4, ease: "power3.out" });
+            const onPointer = (e: PointerEvent) => {
+              const px = (e.clientX / window.innerWidth) * 2 - 1;
+              const py = (e.clientY / window.innerHeight) * 2 - 1;
+              xTo(-px * lay.art.par * kpx());
+              yTo(-py * lay.art.par * 0.6 * kpx());
+            };
+            window.addEventListener("pointermove", onPointer);
+            ctxCleanup.push(() => window.removeEventListener("pointermove", onPointer));
+          }
+          q("[data-mag]").forEach((el) => {
+            const xTo = gsap.quickTo(el, "x", { duration: 0.6, ease: "elastic.out(1, 0.4)" });
+            const yTo = gsap.quickTo(el, "y", { duration: 0.6, ease: "elastic.out(1, 0.4)" });
+            const move = (e: PointerEvent) => {
+              const r = el.getBoundingClientRect();
+              xTo((e.clientX - (r.left + r.width / 2)) * 0.28);
+              yTo((e.clientY - (r.top + r.height / 2)) * 0.4);
+            };
+            const leave = () => {
+              xTo(0);
+              yTo(0);
+            };
+            el.addEventListener("pointermove", move as EventListener);
+            el.addEventListener("pointerleave", leave);
+          });
+        }
+      }, root);
+
+      cleanup = () => {
+        ctxCleanup.forEach((f) => f());
+        ctx.revert();
+      };
+    });
     return () => {
-      ctxCleanup.forEach((f) => f());
-      ctx.revert();
+      alive = false;
+      cleanup();
     };
-  }, [mode, reduced, rtl, lay, embedded]);
+  }, [mode, rtl, lay, embedded]);
 
-  const originX = rtl ? lay.rw - lay.heroZoom.ox : lay.heroZoom.ox;
-  // artwork is laid out on the same centred reference grid as the copy, so clearances hold in every locale
-  const fx = (x: number) => `calc(50% + var(--ka) * ${x - lay.rw / 2})`;
-  const fy = (y: number) => `calc(50% + var(--ka) * ${y - lay.rh / 2})`;
-  const ka = (n: number) => `calc(var(--ka) * ${n})`;
-  const artOrigin = `${fx(rtl ? lay.rw - lay.art.zoom.ox : lay.art.zoom.ox)} ${fy(lay.art.zoom.oy)}`;
-  const artBox: CSSProperties = { left: fx(rtl ? lay.art.xr : lay.art.x), top: fy(lay.art.y), width: ka(lay.art.w), height: ka(lay.art.h) };
-  const artSrc = `${ART}-${mode?.mobile ? "mobile-" : ""}${rtl ? "rtl" : "ltr"}`;
-  const frameVars = { "--rw": lay.rw, "--rh": lay.rh } as CSSProperties;
+  const [ox, oxm] = pick((l) => (rtl ? l.rw - l.heroZoom.ox : l.heroZoom.ox));
+  const [aox, aoxm] = pick((l) => (rtl ? l.rw - l.art.zoom.ox : l.art.zoom.ox));
+  const artOrigin = `${fx2(aox, aoxm)} ${fy2(D.art.zoom.oy, M.art.zoom.oy)}`;
+  const artBox: CSSProperties = {
+    left: fx2(rtl ? D.art.xr : D.art.x, rtl ? M.art.xr : M.art.x),
+    top: fy2(D.art.y, M.art.y),
+    width: ka2(D.art.w, M.art.w),
+    height: ka2(D.art.h, M.art.h),
+  };
+  const dir = rtl ? "rtl" : "ltr";
 
   return (
     <div
@@ -214,36 +237,35 @@ export default function HomepageV2({ locale, embedded = false }: { locale: HV2Lo
     >
       <div ref={trackRef} className={s.track} style={{ height: "100svh" }}>
         <div ref={stageRef} className={s.stage}>
-          {mode && (
-            <div className={s.art} data-mobile={mode.mobile ? "1" : "0"} aria-hidden>
-              <div ref={artZoomRef} className={s.artZoom} style={{ transformOrigin: artOrigin }}>
-                <div ref={artParRef} className={s.artPar}>
-                  <span ref={artImgRef} className={s.artSlot} style={artBox}>
-                    <picture key={artSrc}>
-                      <source type="image/avif" srcSet={`${artSrc}.avif`} />
-                      <img className={s.artImg} src={`${artSrc}.webp`} alt="" fetchPriority="high" decoding="async" draggable={false} />
-                    </picture>
-                  </span>
-                  {/* top-corner ribbon layer, moves with the scene */}
-                  {!mode.mobile && (
-                    <span ref={accentRef} className={s.artSlot} style={{ left: fx(rtl ? 1252 : -340), top: fy(-120), width: ka(760), height: ka(740) }}>
-                      <picture key={`acc-${rtl}`}>
-                        <source type="image/avif" srcSet={`${ART}-accent-${rtl ? "rtl" : "ltr"}.avif`} />
-                        <img className={s.artImg} src={`${ART}-accent-${rtl ? "rtl" : "ltr"}.webp`} alt="" decoding="async" draggable={false} />
-                      </picture>
-                    </span>
-                  )}
-                </div>
+          <div className={s.art} aria-hidden>
+            <div ref={artZoomRef} className={s.artZoom} style={{ transformOrigin: artOrigin }}>
+              <div ref={artParRef} className={s.artPar}>
+                <span className={`${s.artSlot} ${s.settle}`} style={artBox}>
+                  <picture>
+                    <source media={MOBILE_Q} type="image/avif" srcSet={`${ART}-mobile-${dir}.avif`} />
+                    <source media={MOBILE_Q} type="image/webp" srcSet={`${ART}-mobile-${dir}.webp`} />
+                    <source type="image/avif" srcSet={`${ART}-${dir}.avif`} />
+                    <img className={s.artImg} src={`${ART}-${dir}.webp`} alt="" fetchPriority="high" decoding="async" draggable={false} />
+                  </picture>
+                </span>
+                {/* top-corner ribbon layer (desktop grid only), moves with the scene */}
+                <span className={`${s.artSlot} ${s.accent}`} style={{ left: fx(rtl ? 1252 : -340), top: fy(-120), width: ka(760), height: ka(740) }}>
+                  <picture>
+                    <source media={MOBILE_Q} srcSet={BLANK} />
+                    <source type="image/avif" srcSet={`${ART}-accent-${dir}.avif`} />
+                    <img className={s.artImg} src={`${ART}-accent-${dir}.webp`} alt="" decoding="async" draggable={false} />
+                  </picture>
+                </span>
               </div>
             </div>
-          )}
-          <div className={s.frame} style={frameVars} data-ready={mode ? "1" : "0"}>
+          </div>
+          <div className={s.frame}>
             {/* nav (prototype only: the live site uses the shared redesigned Navbar) */}
             {!embedded && <header>
               <a
                 href={`/${locale}`}
                 className={s.logoTab}
-                data-a="nav"
+               
                 aria-label="Ibda3 Digital"
                 style={{ ...at(lay.logo.x, lay.logo.y, undefined, lay.logo.h), padding: `${k(lay.logo.h * 0.2)} ${k(lay.logo.pad)}` }}
               >
@@ -251,20 +273,20 @@ export default function HomepageV2({ locale, embedded = false }: { locale: HV2Lo
               </a>
               <nav aria-label="Main">
                 {lay.links.map((x, i) => (
-                  <a key={x} href="#" className={s.navLink} data-a="nav" style={{ ...at(x, lay.linkY), ...fs(lay.linkFs, 24) }} aria-current={i === 0 ? "page" : undefined}>
+                  <a key={x} href="#" className={s.navLink} style={{ ...at(x, lay.linkY), ...fs(lay.linkFs, 24) }} aria-current={i === 0 ? "page" : undefined}>
                     {[c.nav.home, c.nav.solutions, c.nav.work, c.nav.about][i]}
                     {i === 1 && <Chevron size={k(15)} />}
                   </a>
                 ))}
-                {lay.dot && <span className={s.activeDot} data-a="nav" style={at(rtl ? lay.dot.x + 46 : lay.dot.x, lay.dot.y, lay.dot.d, lay.dot.d)} />}
+                {lay.dot && <span className={s.activeDot} style={at(rtl ? lay.dot.x + 46 : lay.dot.x, lay.dot.y, lay.dot.d, lay.dot.d)} />}
               </nav>
               {lay.cta && (
-                <a href="#" className={s.pill} data-a="nav" data-mag style={{ ...at(lay.cta.x, lay.cta.y, lay.cta.w, lay.cta.h), ...fs(lay.cta.fs) }}>
+                <a href="#" className={s.pill} data-mag style={{ ...at(lay.cta.x, lay.cta.y, lay.cta.w, lay.cta.h), ...fs(lay.cta.fs) }}>
                   <span>{c.nav.cta}</span>
                   <Arrow size={k(15)} />
                 </a>
               )}
-              <button type="button" className={s.menuBtn} data-a="nav" aria-label={c.nav.menu} style={at(lay.menu.x, lay.menu.y, lay.menu.d, lay.menu.d)}>
+              <button type="button" className={s.menuBtn} aria-label={c.nav.menu} style={at(lay.menu.x, lay.menu.y, lay.menu.d, lay.menu.d)}>
                 <i />
                 <i />
                 <i />
@@ -272,15 +294,15 @@ export default function HomepageV2({ locale, embedded = false }: { locale: HV2Lo
             </header>}
 
             {/* hero */}
-            <div ref={heroRef} className={s.hero} style={{ transformOrigin: `${k(originX)} ${k(lay.heroZoom.oy)}` }}>
-              <span className={s.sq} data-a="sq" style={at(lay.eyebrow.x, lay.eyebrow.y + 3, lay.eyebrow.sq, lay.eyebrow.sq)} />
-              <p className={s.eyebrow} data-a="eyebrow" style={{ ...at(lay.eyebrow.tx, lay.eyebrow.y), ...fs(lay.eyebrow.fs, lay.eyebrow.fs * 1.2), margin: 0 }}>
+            <div ref={heroRef} className={s.hero} style={{ transformOrigin: `${kv(ox, oxm)} ${kv(D.heroZoom.oy, M.heroZoom.oy)}` }}>
+              <span className={s.sq} style={at2((l) => ({ x: l.eyebrow.x, y: l.eyebrow.y + 3, w: l.eyebrow.sq, h: l.eyebrow.sq }))} />
+              <p className={s.eyebrow} style={{ ...at2((l) => ({ x: l.eyebrow.tx, y: l.eyebrow.y })), ...fs2((l) => ({ fs: l.eyebrow.fs, lh: l.eyebrow.fs * 1.2 })), margin: 0 }}>
                 {c.eyebrow}
               </p>
-              <h1 className={s.h1} style={{ ...at(lay.h1.x, lay.h1.y), ...fs(lay.h1.fs, lay.h1.lh) }}>
+              <h1 className={s.h1} style={{ ...at2((l) => l.h1), ...fs2((l) => l.h1) }}>
                 {c.title.map((t, i) => (
                   <span key={i} className={s.line}>
-                    <span data-a="line">
+                    <span>
                       {t}
                       {i === c.title.length - 1 && (
                         <>
@@ -292,30 +314,29 @@ export default function HomepageV2({ locale, embedded = false }: { locale: HV2Lo
                   </span>
                 ))}
               </h1>
-              <p className={s.lead} data-a="fade" style={{ ...at(lay.lead.x, lay.lead.y, lay.lead.w), ...fs(lay.lead.fs, lay.lead.lh) }}>
+              <p className={s.lead} style={{ ...at2((l) => l.lead), ...fs2((l) => l.lead) }}>
                 {c.lead}
               </p>
-              <a href={`/${locale}/contact`} className={s.pill} data-a="fade" data-mag style={{ ...at(lay.primary.x, lay.primary.y, lay.primary.w, lay.primary.h), ...fs(lay.primary.fs) }}>
+              <a href={`/${locale}/contact`} className={s.pill} data-mag style={{ ...at2((l) => l.primary), ...fs2((l) => l.primary) }}>
                 <span>{c.primary}</span>
-                <Arrow size={k(lay.primary.fs)} />
+                <Arrow size={kv(D.primary.fs, M.primary.fs)} />
               </a>
-              <a href="#approche" className={s.secondary} data-a="fade" style={{ ...at(lay.secondary.x, lay.secondary.y), ...fs(lay.secondary.fs), gap: k(lay.secondary.gap) }}>
-                <span className={s.circle} data-mag style={{ width: k(lay.secondary.d), height: k(lay.secondary.d) }}>
+              <a href="#approche" className={s.secondary} style={{ ...at2((l) => l.secondary), ...fs2((l) => l.secondary), gap: kv(D.secondary.gap, M.secondary.gap) }}>
+                <span className={s.circle} data-mag style={{ width: kv(D.secondary.d, M.secondary.d), height: kv(D.secondary.d, M.secondary.d) }}>
                   <svg width={k(16)} height={k(16)} viewBox="0 0 16 16" aria-hidden style={{ transform: rtl ? "scaleX(-1)" : undefined }}>
                     <path d="M5 3.2v9.6L12.6 8 5 3.2Z" fill="#0a0a0b" />
                   </svg>
                 </span>
-                <span style={lay.secondary.wrap ? { whiteSpace: "normal", width: k(lay.secondary.wrap), lineHeight: 1.2 } : undefined}>{c.secondary}</span>
+                <span className={s.secWrap}>{c.secondary}</span>
               </a>
-              {lay.scroll.show && (
-                <div ref={hintRef} className={s.scrollHint} data-a="fade" aria-hidden style={{ ...at(0, 0), ...fs(15) }}>
-                  <span className={s.mouse} style={at(lay.scroll.x, lay.scroll.y, 23, 38)} />
-                  <span className={s.abs} style={{ ...at(140, 832), whiteSpace: "nowrap" }}>
-                    {c.scroll}
-                  </span>
-                  <span className={s.rule} data-a="rule" style={at(310, 842, 120)} />
-                </div>
-              )}
+              {/* desktop grid only (hidden by CSS on mobile) */}
+              <div ref={hintRef} className={s.scrollHint} aria-hidden style={{ ...at(0, 0), ...fs(15) }}>
+                <span className={s.mouse} style={at(D.scroll.x, D.scroll.y, 23, 38)} />
+                <span className={s.abs} style={{ ...at(140, 832), whiteSpace: "nowrap" }}>
+                  {c.scroll}
+                </span>
+                <span className={s.rule} style={at(310, 842, 120)} />
+              </div>
             </div>
 
           </div>

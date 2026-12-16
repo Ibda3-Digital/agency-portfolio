@@ -23,6 +23,38 @@
   height: 100vh;
   height: 100svh;
   overflow: hidden;
+  container-type: size;
+}
+/* Layout without JavaScript: the reference grid is picked by media query (same test as MOBILE_Q in
+   HomepageV2.tsx: desktop 1672x941 / mobile 390x844), and --k / --ka come from the stage size, so the
+   hero is laid out in the server HTML. --m (0/1) selects the desktop or mobile value inline. */
+.root {
+  --m: 0;
+  --rw: 1672;
+  --rh: 941;
+}
+.stage > * {
+  --k: min(100cqw / var(--rw), 100cqh / var(--rh));
+  --ka: max(100cqw / var(--rw), 100cqh / var(--rh)); /* artwork covers the stage */
+}
+@media (max-width: 767.98px), (max-aspect-ratio: 4/5) {
+  .root {
+    --m: 1;
+    --rw: 390;
+    --rh: 844;
+  }
+  .stage > * {
+    --ka: var(--k); /* mobile crop keeps the text grid factor */
+  }
+  .secWrap {
+    white-space: normal;
+    width: calc(var(--k) * 100);
+    line-height: 1.2;
+  }
+  .scrollHint,
+  .accent {
+    display: none;
+  }
 }
 .canvas {
   position: absolute;
@@ -341,4 +373,52 @@
 .root[data-embedded="1"] .art {
   overflow-x: clip;
   overflow-y: visible;
+}
+/* ---------------------------------------------- entrance (CSS, decorative layers only) */
+/* Runs from the first paint, without waiting for hydration; the headline, lead and CTAs are never
+   hidden. fill-mode backwards: once finished, GSAP's inline scroll styles stay in control. */
+.settle {
+  animation: hv2Settle 1.2s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+@keyframes hv2Settle {
+  from { transform: translate3d(0, 1.2%, 0) scale(1.04); }
+}
+.accent {
+  animation: hv2Accent 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
+}
+@keyframes hv2Accent {
+  from { opacity: 0; transform: translate3d(-5%, 0, 0); }
+}
+[dir="rtl"] .accent {
+  animation-name: hv2AccentRtl;
+}
+@keyframes hv2AccentRtl {
+  from { opacity: 0; transform: translate3d(5%, 0, 0); }
+}
+.sq {
+  animation: hv2Pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s backwards;
+}
+@keyframes hv2Pop {
+  from { transform: scale(0); }
+}
+.scrollHint {
+  animation: hv2Fade 0.8s ease-out 0.4s backwards;
+}
+@keyframes hv2Fade {
+  from { opacity: 0; }
+}
+.rule {
+  animation: hv2Rule 1.2s cubic-bezier(0.65, 0, 0.35, 1) 0.6s backwards;
+}
+@keyframes hv2Rule {
+  from { transform: scaleX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .settle,
+  .accent,
+  .sq,
+  .scrollHint,
+  .rule {
+    animation: none;
+  }
 }

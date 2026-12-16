@@ -12,6 +12,9 @@ const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
   display: "swap",
+  // Not preloaded: a fallback behind Plus Jakarta, rendered only below the fold (and for Latin text on
+  // Arabic pages); still fetched where it is used, just not ahead of the critical CSS and hero.
+  preload: false,
 });
 
 const instrumentSerif = Instrument_Serif({
@@ -20,6 +23,9 @@ const instrumentSerif = Instrument_Serif({
   weight: "400",
   style: ["normal", "italic"],
   display: "swap",
+  // Not preloaded: no live page renders it (only two unused legacy stylesheets reference it), so
+  // preloading made every page download two unused files (~31 KB).
+  preload: false,
 });
 
 const plusJakarta = Plus_Jakarta_Sans({
