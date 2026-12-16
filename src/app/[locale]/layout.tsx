@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { notFound } from "next/navigation";
+import { getMessages } from "next-intl/server";
+import { CLIENT_NAMESPACES } from "@/i18n/client-namespaces";
 import { routing } from "@/i18n/routing";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -188,9 +190,12 @@ export default async function LocaleLayout({ children, params }: Props) {
   if (!routing.locales.includes(locale as "fr" | "en" | "ar")) {
     notFound();
   }
+  // Only the namespaces client components use (about half of each locale's messages), not all of them.
+  const messages = await getMessages({ locale });
+  const clientMessages = Object.fromEntries(CLIENT_NAMESPACES.map((ns) => [ns, messages[ns]]));
 
   return (
-    <NextIntlClientProvider locale={locale}>
+    <NextIntlClientProvider locale={locale} messages={clientMessages}>
       <SetLang locale={locale} />
       <JsonLd locale={locale} />
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-primary-strong focus:text-white focus:rounded-lg focus:text-sm focus:font-semibold">
