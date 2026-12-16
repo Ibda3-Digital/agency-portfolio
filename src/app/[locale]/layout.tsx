@@ -8,7 +8,6 @@ import AssistantWidget from "@/components/assistant/AssistantWidget";
 import WhatsAppClickTracker from "@/components/WhatsAppClickTracker";
 import { SERVICES } from "@/lib/services-catalog";
 import SetLang from "@/components/SetLang";
-import LoadingScreen from "@/components/LoadingScreen";
 import ScrollProgress from "@/components/ScrollProgress";
 import BackToTop from "@/components/BackToTop";
 import CookieConsent from "@/components/CookieConsent";
@@ -194,7 +193,6 @@ export default async function LocaleLayout({ children, params }: Props) {
     <NextIntlClientProvider locale={locale}>
       <SetLang locale={locale} />
       <JsonLd locale={locale} />
-      <LoadingScreen />
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-primary-strong focus:text-white focus:rounded-lg focus:text-sm focus:font-semibold">
         Skip to content
       </a>

@@ -467,13 +467,6 @@ body {
   animation: theme-icon-in 0.35s var(--ease) both;
 }
 
-/* Loading overlay: fades out as soon as it paints. It never holds the page
-   back on a timer, and it never intercepts taps while fading. */
-@keyframes loading-fade-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
 /* Cabinet Grotesk 700/800 (ITF Free Font License), the rules Fontshare's CSS API returns for
    cabinet-grotesk@700,800&display=swap. Declared here instead of linking
    api.fontshare.com/v2/css, which was a render-blocking third-party stylesheet on every page.
@@ -509,11 +502,6 @@ body {
 .page-enter { animation: enter-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 /* Same motion as the FadeIn hero blocks it replaces: 40px rise, 0.6s, optional delay. */
 .hero-enter { --enter-y: 40px; animation: enter-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) var(--enter-delay, 0s) backwards; }
-
-.loading-screen {
-  animation: loading-fade-out 0.4s var(--ease) forwards;
-  pointer-events: none;
-}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
