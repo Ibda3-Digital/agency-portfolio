@@ -413,6 +413,15 @@
 @keyframes hv2Rule {
   from { transform: scaleX(0); }
 }
+/* Held while the entry loader covers the page (data-boot="wait" is set by its script, so never without JS),
+   then played as it fades out. */
+:global(html[data-boot="wait"]) .settle,
+:global(html[data-boot="wait"]) .accent,
+:global(html[data-boot="wait"]) .sq,
+:global(html[data-boot="wait"]) .scrollHint,
+:global(html[data-boot="wait"]) .rule {
+  animation-play-state: paused;
+}
 @media (prefers-reduced-motion: reduce) {
   .settle,
   .accent,

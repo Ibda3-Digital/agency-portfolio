@@ -12,6 +12,7 @@ import { SERVICES } from "@/lib/services-catalog";
 import SetLang from "@/components/SetLang";
 import ScrollProgress from "@/components/ScrollProgress";
 import BackToTop from "@/components/BackToTop";
+import EntryLoader from "@/components/EntryLoader";
 import CookieConsent from "@/components/CookieConsent";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { SITE_URL, localeAlternates } from "@/lib/site";
@@ -196,6 +197,7 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   return (
     <NextIntlClientProvider locale={locale} messages={clientMessages}>
+      <EntryLoader />
       <SetLang locale={locale} />
       <JsonLd locale={locale} />
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-primary-strong focus:text-white focus:rounded-lg focus:text-sm focus:font-semibold">
