@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { SITE_URL, ORG_REF, pageMetadata } from "@/lib/site";
-import { DETAIL_PAGE_IDS, SERVICE_ARTICLE, contactHref, getService, serviceHref } from "@/lib/services-catalog";
+import { DETAIL_PAGE_IDS, SERVICE_ARTICLE, contactHref, serviceForPage } from "@/lib/services-catalog";
 import { getPostBySlug } from "@/lib/blog";
 import { SD, type SdLocale } from "@/components/service-detail-v2/service-detail-copy";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -56,7 +56,7 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   if (!SLUGS.includes(slug as Slug)) notFound(); // 404 metadata (noindex), not the layout's
   const t = await getTranslations({ locale, namespace: "Seo" });
-  const key = getService(slug as Slug).msg;
+  const key = serviceForPage(slug as Slug).msg;
   return pageMetadata({
     locale,
     path: `/services/${slug}`,
@@ -79,7 +79,7 @@ export default async function ServiceDetailPage({
   const sv = await getTranslations({ locale, namespace: "Services" });
   const wa = await getTranslations({ locale, namespace: "WhatsApp" });
   const home = await getTranslations({ locale, namespace: "HomeV2" });
-  const service = getService(slug as Slug);
+  const service = serviceForPage(slug as Slug);
   // ServiceDetail copy is keyed by the catalog message key (website-repair → repair_*).
   const key = service.msg;
   const waUrl = buildWhatsAppUrl(wa("prefill_service", { service: sv(`${key}_title`) }));
@@ -100,7 +100,7 @@ export default async function ServiceDetailPage({
     { q: brief.qTools, a: `${tools.join(", ")}.` },
     { q: brief.qSteps, a: steps.map((st, i) => `${i + 1}. ${st.title}${colon}${st.desc}`).join(" ") },
   ];
-  const related = DETAIL_PAGE_IDS.filter((id) => id !== slug).map((id) => ({ href: serviceHref(id), label: sv(`${getService(id).msg}_title`) }));
+  const related = DETAIL_PAGE_IDS.filter((id) => id !== slug).map((id) => ({ href: `/services/${id}`, label: sv(`${serviceForPage(id).msg}_title`) }));
   const articleSlug = SERVICE_ARTICLE[slug as Slug];
   const post = articleSlug ? await getPostBySlug(articleSlug, locale) : null;
   const article = post ? { href: `/blog/${articleSlug}`, label: post.title } : undefined;
@@ -134,7 +134,7 @@ export default async function ServiceDetailPage({
         ctaTitle={t("cta_title")}
         ctaDesc={t("cta_desc")}
         ctaButton={t("cta_button")}
-        contactHref={contactHref(slug as Slug)}
+        contactHref={contactHref(serviceForPage(slug as Slug).id)}
         waUrl={waUrl}
         waLabel={home("cta_wa")}
         home={nav("home")}

@@ -8,7 +8,7 @@ import { postCover, dateLabel, type PostCover } from "@/components/blog-v2/blog-
 import { getAllPosts, type BlogPostWithContent } from "@/lib/blog";
 import { SAFE_MARKDOWN_OPTIONS, SAFE_MARKDOWN_COMPONENTS } from "@/lib/safe-markdown";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
-import { getService, serviceForArticle, serviceHref } from "@/lib/services-catalog";
+import { serviceForArticle, serviceForPage } from "@/lib/services-catalog";
 import { BA, sectionHeadings, type ArticleLocale } from "./article-copy";
 import s from "./article.module.css";
 
@@ -200,7 +200,7 @@ export default async function BlogArticleV2({ post, locale }: { post: BlogPostWi
             {svcId && (
               <p>
                 {c.service}{locale === "fr" ? " : " : ": "}
-                <Link href={serviceHref(svcId)}>{sv(`${getService(svcId).msg}_title`)}</Link>
+                <Link href={`/services/${svcId}`}>{sv(`${serviceForPage(svcId).msg}_title`)}</Link>
               </p>
             )}
           </article>

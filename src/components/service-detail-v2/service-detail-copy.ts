@@ -5,7 +5,7 @@ import type { DetailPageId } from "@/lib/services-catalog";
 
 export type SdLocale = "fr" | "en" | "ar";
 export type SectorId = "hotels" | "restaurants" | "spas" | "shops" | "brands" | "artisans" | "rental" | "companies" | "more";
-export type HighlightIcon = "responsive" | "search" | "content" | "payment" | "stock" | "mobile" | "apps" | "bell" | "offline" | "audit" | "speed" | "console" | "update" | "shield" | "backup" | "diagnosis" | "fix";
+export type HighlightIcon = "responsive" | "search" | "content" | "payment" | "stock" | "mobile" | "apps" | "bell" | "offline" | "audit" | "speed" | "console" | "update" | "shield" | "backup" | "diagnosis" | "fix" | "calendar" | "bot" | "flow";
 
 type ServiceCopy = { highlights: [string, string, string]; deliverables: string[] };
 
@@ -23,6 +23,7 @@ export type Visuals = {
   seo: { title: string; range: string; impressions: string; clicks: string; queries: string; q: string[]; vitals: string; good: string };
   monitor: { title: string; status: string; rows: [string, string][]; uptime: string; response: string; alert: string };
   diag: { title: string; done: string; issues: [string, string][]; levels: string[]; footer: string };
+  auto: { title: string; status: string; rows: [string, string][]; toast: string };
 };
 
 
@@ -34,6 +35,8 @@ export const HIGHLIGHT_ICONS: Record<DetailPageId, [HighlightIcon, HighlightIcon
   seo: ["audit", "speed", "console"],
   maintenance: ["update", "shield", "backup"],
   "website-repair": ["diagnosis", "fix", "speed"],
+  booking: ["calendar", "bell", "mobile"],
+  "ai-automation": ["flow", "bot", "update"],
 };
 
 export const IDEAL: Record<DetailPageId, SectorId[]> = {
@@ -43,6 +46,8 @@ export const IDEAL: Record<DetailPageId, SectorId[]> = {
   seo: ["hotels", "restaurants", "spas", "shops", "companies", "more"],
   maintenance: ["hotels", "restaurants", "shops", "companies", "more"],
   "website-repair": ["hotels", "restaurants", "spas", "shops", "companies", "more"],
+  booking: ["hotels", "restaurants", "spas", "rental", "more"],
+  "ai-automation": ["hotels", "restaurants", "shops", "companies", "more"],
 };
 
 type Copy = {
@@ -66,6 +71,7 @@ export const SD: Record<SdLocale, Copy> = {
       seo: { title: "Visibilité sur la recherche", range: "28 derniers jours", impressions: "Impressions", clicks: "Clics", queries: "Requêtes", q: ["riad marrakech", "restaurant guéliz", "spa marrakech"], vitals: "Core Web Vitals", good: "Bon" },
       monitor: { title: "Surveillance du site", status: "En ligne", rows: [["Disponibilité", "En ligne"], ["Certificat SSL", "Valide"], ["Sauvegarde", "Effectuée"], ["Mises à jour", "À jour"]], uptime: "30 derniers jours", response: "Temps de réponse", alert: "Sauvegarde quotidienne effectuée" },
       diag: { title: "Diagnostic du site", done: "Analyse terminée", issues: [["Formulaire de contact : envoi en échec", "0"], ["Menu masqué sur mobile", "1"], ["Images trop lourdes", "2"], ["Lien cassé dans le pied de page", "3"]], levels: ["Critique", "Important", "Moyen", "Faible"], footer: "Corrections classées par priorité, devis avant intervention" },
+      auto: { title: "Automatisation", status: "Active", rows: [["Nouvelle demande reçue", "Enregistrée"], ["Réponse au client", "Envoyée"], ["Relance programmée", "Planifiée"], ["Équipe notifiée", "Envoyée"]], toast: "Demande transmise à votre équipe" },
     },
     eyebrow: "Service",
     breadcrumb: "Fil d'Ariane",
@@ -108,6 +114,14 @@ export const SD: Record<SdLocale, Copy> = {
         highlights: ["Diagnostic gratuit", "Correctifs", "Performance"],
         deliverables: ["Un diagnostic initial gratuit", "Les problèmes classés par priorité", "Un devis clair avant toute intervention", "Les corrections réalisées et vérifiées", "Un parcours plus simple pour vos clients"],
       },
+      booking: {
+        highlights: ["Calendrier en ligne", "Confirmation e-mail ou WhatsApp", "Pensé mobile"],
+        deliverables: ["Un parcours de réservation intégré à votre site", "Un calendrier de vos disponibilités", "Des confirmations par e-mail ou WhatsApp", "Un suivi des réservations pour votre équipe", "Une prise en main à la mise en ligne"],
+      },
+      "ai-automation": {
+        highlights: ["Relances automatiques", "Assistants IA", "Outils connectés"],
+        deliverables: ["Une cartographie de vos tâches répétitives", "Des automatisations : relances, notifications, formulaires", "Un assistant IA pour vos questions fréquentes, si utile", "La connexion entre votre site et vos outils", "Des tests sur des cas concrets et une prise en main"],
+      },
     },
   },
   en: {
@@ -118,6 +132,7 @@ export const SD: Record<SdLocale, Copy> = {
       seo: { title: "Search visibility", range: "Last 28 days", impressions: "Impressions", clicks: "Clicks", queries: "Queries", q: ["riad marrakech", "restaurant gueliz", "spa marrakech"], vitals: "Core Web Vitals", good: "Good" },
       monitor: { title: "Site monitoring", status: "Online", rows: [["Uptime", "Online"], ["SSL certificate", "Valid"], ["Backup", "Done"], ["Updates", "Up to date"]], uptime: "Last 30 days", response: "Response time", alert: "Daily backup completed" },
       diag: { title: "Site diagnosis", done: "Scan complete", issues: [["Contact form: sending fails", "0"], ["Menu hidden on mobile", "1"], ["Images too heavy", "2"], ["Broken link in the footer", "3"]], levels: ["Critical", "Important", "Medium", "Low"], footer: "Fixes ranked by priority, quote before any work" },
+      auto: { title: "Automation", status: "Active", rows: [["New enquiry received", "Saved"], ["Reply to customer", "Sent"], ["Follow-up scheduled", "Planned"], ["Team notified", "Sent"]], toast: "Enquiry passed to your team" },
     },
     eyebrow: "Service",
     breadcrumb: "Breadcrumb",
@@ -160,6 +175,14 @@ export const SD: Record<SdLocale, Copy> = {
         highlights: ["Free diagnosis", "Fixes", "Performance"],
         deliverables: ["A free initial diagnosis", "Issues ranked by priority", "A clear quote before any work", "Fixes made and checked", "A simpler path for your customers"],
       },
+      booking: {
+        highlights: ["Online calendar", "Email or WhatsApp confirmation", "Mobile-first"],
+        deliverables: ["A booking journey integrated into your website", "A calendar of your availability", "Confirmations by email or WhatsApp", "Booking tracking for your team", "A handover at launch"],
+      },
+      "ai-automation": {
+        highlights: ["Automatic follow-ups", "AI assistants", "Connected tools"],
+        deliverables: ["A map of your repetitive tasks", "Automations: follow-ups, notifications, forms", "An AI assistant for your frequent questions, where useful", "Connections between your website and your tools", "Testing on real cases and a handover"],
+      },
     },
   },
   ar: {
@@ -170,6 +193,7 @@ export const SD: Record<SdLocale, Copy> = {
       seo: { title: "الظهور في نتائج البحث", range: "آخر 28 يومًا", impressions: "مرات الظهور", clicks: "النقرات", queries: "عمليات البحث", q: ["رياض مراكش", "مطعم جليز", "سبا مراكش"], vitals: "Core Web Vitals", good: "جيد" },
       monitor: { title: "مراقبة الموقع", status: "متصل", rows: [["التوفر", "متصل"], ["شهادة SSL", "صالحة"], ["النسخ الاحتياطي", "تم"], ["التحديثات", "محدّثة"]], uptime: "آخر 30 يومًا", response: "زمن الاستجابة", alert: "تم النسخ الاحتياطي اليومي" },
       diag: { title: "تشخيص الموقع", done: "اكتمل الفحص", issues: [["نموذج الاتصال: فشل الإرسال", "0"], ["القائمة مخفية على الهاتف", "1"], ["صور ثقيلة جدًا", "2"], ["رابط معطل في التذييل", "3"]], levels: ["حرج", "مهم", "متوسط", "منخفض"], footer: "إصلاحات مرتبة حسب الأولوية، وعرض سعر قبل أي تدخل" },
+      auto: { title: "الأتمتة", status: "نشطة", rows: [["طلب جديد", "مسجَّل"], ["الرد على العميل", "مُرسَل"], ["متابعة مبرمجة", "مجدولة"], ["إشعار الفريق", "مُرسَل"]], toast: "تم تحويل الطلب إلى فريقك" },
     },
     eyebrow: "خدمة",
     breadcrumb: "مسار التنقل",
@@ -211,6 +235,14 @@ export const SD: Record<SdLocale, Copy> = {
       "website-repair": {
         highlights: ["تشخيص مجاني", "إصلاحات", "الأداء"],
         deliverables: ["تشخيص أولي مجاني", "المشاكل مرتبة حسب الأولوية", "عرض سعر واضح قبل أي تدخل", "إصلاحات منجزة ومُتحقق منها", "مسار أبسط لعملائك"],
+      },
+      booking: {
+        highlights: ["تقويم عبر الإنترنت", "تأكيد عبر البريد أو واتساب", "مُصمَّم للهواتف"],
+        deliverables: ["مسار حجز مدمج في موقعك", "تقويم لمواعيدك المتاحة", "تأكيدات عبر البريد الإلكتروني أو واتساب", "متابعة الحجوزات لفريقك", "مرافقة عند الإطلاق"],
+      },
+      "ai-automation": {
+        highlights: ["متابعات تلقائية", "مساعدون بالذكاء الاصطناعي", "أدوات مترابطة"],
+        deliverables: ["تحديد مهامك المتكررة", "أتمتة: متابعات وإشعارات ونماذج", "مساعد ذكي للإجابة عن الأسئلة الشائعة، عند الحاجة", "الربط بين موقعك وأدواتك", "اختبارات على حالات فعلية ومرافقة"],
       },
     },
   },

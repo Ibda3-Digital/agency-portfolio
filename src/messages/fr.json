@@ -227,7 +227,31 @@
     "web_process_s3": "Développement",
     "web_process_s3_d": "Un développement par étapes, avec des points d'avancement réguliers pour valider au fur et à mesure.",
     "web_process_s4": "Lancement",
-    "web_process_s4_d": "Mise en ligne et prise en main, puis un suivi adapté à vos besoins."
+    "web_process_s4_d": "Mise en ligne et prise en main, puis un suivi adapté à vos besoins.",
+    "booking_title": "Systèmes de réservation",
+    "booking_tagline": "Des réservations en ligne, sans allers-retours.",
+    "booking_intro": "Nous créons des parcours de réservation en ligne pour restaurants, hôtels, riads, spas et prestataires de services, à Marrakech et partout au Maroc : calendrier des disponibilités, confirmation automatique par e-mail ou WhatsApp et suivi des réservations, intégrés à votre site.",
+    "booking_features_title": "Un parcours simple pour vos clients, clair pour votre équipe.",
+    "booking_features": "Calendrier des disponibilités, Confirmation par e-mail ou WhatsApp, Suivi des réservations, Intégration à votre site, Notifications de réservation, Parcours adapté au mobile",
+    "booking_step1_title": "Analyse de votre activité",
+    "booking_step1_desc": "Vos services, créneaux, capacités et règles de réservation.",
+    "booking_step2_title": "Conception et intégration",
+    "booking_step2_desc": "Parcours de réservation, confirmations et suivi, intégrés à votre site.",
+    "booking_step3_title": "Lancement et prise en main",
+    "booking_step3_desc": "Mise en ligne, tests et accompagnement de votre équipe.",
+    "booking_tools": "Next.js, React, Laravel, MySQL, WhatsApp",
+    "automation_title": "IA & automatisation",
+    "automation_tagline": "Moins de tâches répétitives, plus de temps pour vos clients.",
+    "automation_intro": "Nous automatisons les demandes clients, relances, notifications et formulaires, et intégrons à vos parcours des assistants basés sur l'intelligence artificielle : réponses aux questions fréquentes, traitement de documents et aide à la décision. Pour les entreprises de Marrakech et de tout le Maroc, l'objectif est de gagner du temps sans laisser filer d'opportunité.",
+    "automation_features_title": "Des automatisations utiles, connectées à vos outils.",
+    "automation_features": "Relances automatiques, Notifications, Formulaires intelligents, Connexion entre vos outils, Assistants conversationnels, Traitement de documents",
+    "automation_step1_title": "Repérer les tâches répétitives",
+    "automation_step1_desc": "Nous identifions avec vous les tâches qui prennent du temps et les points de contact clients.",
+    "automation_step2_title": "Concevoir et connecter",
+    "automation_step2_desc": "Automatisations et assistants reliés à votre site, vos formulaires et vos outils.",
+    "automation_step3_title": "Tester et ajuster",
+    "automation_step3_desc": "Tests sur des cas concrets, mise en service et ajustements avec votre équipe.",
+    "automation_tools": "Node.js, Next.js, WhatsApp, Webhooks, API REST"
   },
   "Portfolio": {
     "title": "Notre Portfolio",
@@ -859,6 +883,10 @@
     "maintenance_title": "Maintenance de site web à Marrakech | Ibda3 Digital",
     "maintenance_desc": "Forfaits de maintenance mensuels sur devis : mises à jour, sécurité, sauvegardes et support technique pour votre site, par Ibda3 Digital à Marrakech.",
     "repair_title": "Réparation et amélioration de site web | Ibda3 Digital",
-    "repair_desc": "Bugs, formulaires cassés, affichage mobile, pages lentes : nous réparons et améliorons votre site existant. Diagnostic initial gratuit, puis devis. Marrakech, Maroc."
+    "repair_desc": "Bugs, formulaires cassés, affichage mobile, pages lentes : nous réparons et améliorons votre site existant. Diagnostic initial gratuit, puis devis. Marrakech, Maroc.",
+    "booking_title": "Système de réservation en ligne à Marrakech | Ibda3 Digital",
+    "booking_desc": "Réservation en ligne pour restaurants, hôtels, riads et spas à Marrakech et au Maroc : disponibilités, confirmation par e-mail ou WhatsApp et suivi.",
+    "automation_title": "IA et automatisation pour entreprises au Maroc | Ibda3 Digital",
+    "automation_desc": "Relances, notifications, formulaires et assistants IA connectés à vos outils, par Ibda3 Digital, agence à Marrakech, pour les entreprises au Maroc."
   }
 }

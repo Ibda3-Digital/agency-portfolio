@@ -16,6 +16,7 @@ import {
   isServiceId,
   parseServiceParam,
   serviceHref,
+  serviceForPage,
   servicesInGroup,
 } from "../src/lib/services-catalog";
 import { FEATURES, SERVICE_KEYS as COMPARISON_KEYS } from "../src/components/services-v2/data";
@@ -35,9 +36,12 @@ test("the approved architecture: 4 groups, 12 services, nothing removed", () => 
   assert.equal(new Set(SERVICES.map((s) => s.msg)).size, SERVICES.length, "message keys are unique");
 });
 
-test("six detail pages (the five existing + website repair); comparison table and sitemap follow them", () => {
-  assert.deepEqual([...DETAIL_PAGE_IDS], ["web", "ecommerce", "mobile", "seo", "maintenance", "website-repair"]);
-  assert.deepEqual([...COMPARISON_KEYS], [...DETAIL_PAGE_IDS]);
+test("eight detail pages (booking and AI & automation added); comparison table and sitemap follow them", () => {
+  assert.deepEqual([...DETAIL_PAGE_IDS], ["web", "ecommerce", "mobile", "booking", "ai-automation", "seo", "maintenance", "website-repair"]);
+  // The comparison table keeps its six website-centred columns; each is a detail page.
+  for (const k of COMPARISON_KEYS) assert.ok((DETAIL_PAGE_IDS as readonly string[]).includes(k), k);
+  assert.equal(serviceForPage("ai-automation").id, "automation", "AI & automation page preselects automation in contact");
+  assert.equal(serviceForPage("booking").id, "booking");
   for (const f of FEATURES) assert.equal(f.included.length, COMPARISON_KEYS.length, `comparison row ${f.key}`);
   const sitemap = fs.readFileSync("src/app/sitemap.ts", "utf8");
   assert.match(sitemap, /serviceSlugs = DETAIL_PAGE_IDS/);
@@ -52,7 +56,9 @@ test("links: detail page, Services-page anchor, group anchor, contact preselecti
   assert.equal(serviceHref("website-repair"), "/services/website-repair");
   assert.equal(groupHref("growth"), "/services#group-growth", "existing anchor kept");
   assert.equal(groupHref("support"), "/services#group-support");
-  assert.equal(serviceHref("booking"), "/services#svc-booking");
+  assert.equal(serviceHref("booking"), "/services/booking");
+  assert.equal(serviceHref("automation"), "/services/ai-automation");
+  assert.equal(serviceHref("ai"), "/services/ai-automation", "AI shares the AI & automation page");
   assert.equal(serviceHref("video-editing"), "/services#svc-video-editing");
   assert.equal(groupHref("creative"), "/services#group-creative");
   assert.equal(contactHref("reels-editing"), "/contact?service=reels-editing");
