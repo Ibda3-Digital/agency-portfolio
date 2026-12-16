@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPostBySlug, getAllPostSlugs } from "@/lib/blog";
-import { SITE_URL, pageMetadata } from "@/lib/site";
+import { SITE_URL, ORG_REF, pageMetadata } from "@/lib/site";
+import { postCover } from "@/components/blog-v2/blog-copy";
 import { serializeJsonLd } from "@/lib/json-ld";
 import BlogArticleV2 from "@/components/blog-article-v2/BlogArticleV2";
 
@@ -13,30 +14,36 @@ function BlogPostJsonLd({
   title,
   excerpt,
   date,
+  modified,
   author,
+  image,
 }: {
   locale: string;
   slug: string;
   title: string;
   excerpt: string;
   date: string;
+  modified?: string;
   author: string;
+  image: string;
 }) {
+  const url = `${BASE_URL}/${locale}/blog/${slug}`;
+  // Articles are signed by the agency itself (front matter "Ibda3 Digital" / "إبداع ديجيتال"): the business entity.
+  const byAgency = /ibda3|إبداع/i.test(author);
   const schema = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: title,
     description: excerpt,
     datePublished: date,
-    url: `${BASE_URL}/${locale}/blog/${slug}`,
+    ...(modified ? { dateModified: modified } : {}),
+    url,
+    mainEntityOfPage: url,
+    image: image.startsWith("http") ? image : `${BASE_URL}${image}`,
     inLanguage: locale,
-    author: { "@type": "Organization", name: author },
-    publisher: {
-      "@type": "Organization",
-      name: "Ibda3 Digital",
-      url: BASE_URL,
-      logo: { "@type": "ImageObject", url: `${BASE_URL}/icon.png` },
-    },
+    isPartOf: { "@id": `${BASE_URL}/${locale}#website` },
+    author: byAgency ? ORG_REF : { "@type": "Person", name: author },
+    publisher: ORG_REF,
   };
   return (
     <script
@@ -67,7 +74,7 @@ export async function generateMetadata({
     title: `${post.title} — Ibda3 Digital`,
     description: post.excerpt,
     type: "article",
-    image: post.image,
+    image: post.image ?? postCover(post).webp?.[1],
     article: { publishedTime: post.date || undefined, authors: [post.author] },
   });
 }
@@ -89,7 +96,9 @@ export default async function BlogPostPage({
         title={post.title}
         excerpt={post.excerpt}
         date={post.date}
+        modified={post.lastModified}
         author={post.author}
+        image={postCover(post).webp?.[1] ?? postCover(post).src}
       />
       <BlogArticleV2 post={post} locale={locale} />
     </>

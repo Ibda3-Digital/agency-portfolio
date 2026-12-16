@@ -53,6 +53,8 @@ type Copy = {
   idealTitle: string;
   sectors: Record<SectorId, string>;
   services: Record<DetailPageId, ServiceCopy>;
+  /** Answer block + FAQ + related links. Answers are built from this page's own facts (tools, steps). */
+  brief: { title: string; what: string; where: string; whereText: string; forWhom: string; faqTitle: string; qWhere: string; qTools: string; qSteps: string; related: string; article: string; portfolio: string };
 };
 
 export const SD: Record<SdLocale, Copy> = {
@@ -67,6 +69,7 @@ export const SD: Record<SdLocale, Copy> = {
     },
     eyebrow: "Service",
     breadcrumb: "Fil d'Ariane",
+    brief: { title: "En bref", what: "Le service", where: "Où", whereText: "Ibda3 Digital est basée à Marrakech et travaille avec des entreprises partout au Maroc et ailleurs.", forWhom: "Pour qui", faqTitle: "Questions fréquentes", qWhere: "Travaillez-vous en dehors de Marrakech ?", qTools: "Quels outils et technologies utilisez-vous ?", qSteps: "Comment se déroule le projet ?", related: "Services liés", article: "À lire sur le blog", portfolio: "Voir nos réalisations" },
     deliverablesTitle: "Ce que vous obtenez",
     idealTitle: "Idéal pour",
     sectors: {
@@ -118,6 +121,7 @@ export const SD: Record<SdLocale, Copy> = {
     },
     eyebrow: "Service",
     breadcrumb: "Breadcrumb",
+    brief: { title: "At a glance", what: "The service", where: "Where", whereText: "Ibda3 Digital is based in Marrakech and works with businesses across Morocco and beyond.", forWhom: "Who it's for", faqTitle: "Frequently asked questions", qWhere: "Do you work outside Marrakech?", qTools: "Which tools and technologies do you use?", qSteps: "How does the project work?", related: "Related services", article: "Read on the blog", portfolio: "See our work" },
     deliverablesTitle: "What you get",
     idealTitle: "Ideal for",
     sectors: {
@@ -169,6 +173,7 @@ export const SD: Record<SdLocale, Copy> = {
     },
     eyebrow: "خدمة",
     breadcrumb: "مسار التنقل",
+    brief: { title: "باختصار", what: "الخدمة", where: "أين", whereText: "مقرّ إبداع ديجيتال في مراكش، ونعمل مع الشركات في جميع أنحاء المغرب وخارجه.", forWhom: "لمن", faqTitle: "أسئلة شائعة", qWhere: "هل تعملون خارج مراكش؟", qTools: "ما الأدوات والتقنيات التي تستخدمونها؟", qSteps: "كيف يسير المشروع؟", related: "خدمات ذات صلة", article: "اقرأ في المدونة", portfolio: "شاهد أعمالنا" },
     deliverablesTitle: "ما تحصل عليه",
     idealTitle: "مثالي لـ",
     sectors: {

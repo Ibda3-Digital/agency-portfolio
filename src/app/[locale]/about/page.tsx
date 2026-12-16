@@ -9,8 +9,8 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "About" });
-  return pageMetadata({ locale, path: "/about", title: `${t("title")} — Ibda3 Digital`, description: t("subtitle") });
+  const t = await getTranslations({ locale, namespace: "Seo" });
+  return pageMetadata({ locale, path: "/about", title: t("about_title"), description: t("about_desc") });
 }
 
 // About V2 (design-references/about-v2). The previous layout is in git history (before this commit) for rollback.

@@ -9,8 +9,8 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "Portfolio" });
-  return pageMetadata({ locale, path: "/portfolio", title: `${t("title")} — Ibda3 Digital`, description: t("subtitle") });
+  const t = await getTranslations({ locale, namespace: "Seo" });
+  return pageMetadata({ locale, path: "/portfolio", title: t("portfolio_title"), description: t("portfolio_desc") });
 }
 
 // The previous grid (src/components/PortfolioGrid.tsx) is kept for rollback.

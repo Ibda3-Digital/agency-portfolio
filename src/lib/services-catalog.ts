@@ -36,6 +36,22 @@ export type Service = (typeof SERVICES)[number];
 export type ServiceId = Service["id"];
 
 /** Services that have their own /services/<id> page, in Services-page order. */
+/** Existing blog articles on the same subject as a service page (contextual links both ways). */
+export const SERVICE_ARTICLE: Partial<Record<DetailPageId, string>> = {
+  web: "pourquoi-site-web-2026",
+  ecommerce: "ecommerce-maroc-opportunites",
+  seo: "seo-visible-google-marrakech",
+};
+export function serviceForArticle(slug: string): DetailPageId | undefined {
+  return (Object.keys(SERVICE_ARTICLE) as DetailPageId[]).find((id) => SERVICE_ARTICLE[id] === slug);
+}
+
+/** Service page matching a portfolio project: apps -> mobile/web apps, e-commerce tags -> e-commerce, else websites. */
+export function serviceForProject(p: { category?: string | null; tag?: string | null }): "web" | "ecommerce" | "mobile" {
+  if (p.category === "app") return "mobile";
+  return /commerce/i.test(p.tag ?? "") ? "ecommerce" : "web";
+}
+
 export const DETAIL_PAGE_IDS = SERVICES.filter((s): s is Extract<Service, { detailPage: true }> => s.detailPage).map((s) => s.id);
 export type DetailPageId = (typeof DETAIL_PAGE_IDS)[number];
 

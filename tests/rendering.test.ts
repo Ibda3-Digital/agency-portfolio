@@ -328,8 +328,12 @@ test("service detail V2: both CTA blocks keep contact preselection and WhatsApp 
         features: ["a", "b"], processLabel: "p", processTitle: "pt", steps: [1, 2, 3].map((n) => ({ title: `s${n}`, desc: "d" })),
         toolsLabel: "tl", tools: ["Lighthouse"], ctaTitle: "c", ctaDesc: "cd", ctaButton: "go", contactHref: "/contact?service=seo",
         waUrl: "https://wa.me/212625461645", waLabel: "wa", home: "h", services: "sv",
+        faq: [{ q: "Q-where", a: "A-where" }], related: [{ href: "/services/web", label: "Web" }], article: { href: "/blog/x", label: "Article X" },
       }),
     );
+    // Answer block + FAQ + contextual links are server-rendered
+    for (const t of ["Q-where", "A-where", "Article X"]) assert.ok(markup.includes(t), `${locale}: ${t}`);
+    for (const path of ["/services/web", "/blog/x", "/portfolio"]) assert.match(markup, new RegExp(`href="(/${locale})?${path}"`), `${locale}: link ${path}`);
     for (const placement of ["service_hero", "service_cta"]) {
       assert.match(markup, new RegExp(`data-wa-placement="${placement}" data-wa-service="seo"`), `${locale}: ${placement}`);
     }

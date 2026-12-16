@@ -8,6 +8,7 @@ import { getPortfolioProjects, type getProjectBySlug } from "@/lib/dal";
 import { isClientProject } from "@/lib/project-kind";
 import { isRenderableProjectImage } from "@/lib/project-image";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { getService, serviceForProject, serviceHref } from "@/lib/services-catalog";
 import { VERIFIED_RESULTS, isWithheld, type CaseField } from "./content-policy";
 import { PD, HIRES, EXTRA_SHOTS, type PdLocale } from "./project-detail-copy";
 import s from "./detail.module.css";
@@ -98,6 +99,7 @@ export default async function ProjectDetailV2({ project, locale }: { project: Pr
   const t = await getTranslations({ locale, namespace: "CaseStudy" });
   const h = await getTranslations({ locale, namespace: "HomeV2" });
   const nav = await getTranslations({ locale, namespace: "Nav" });
+  const sv = await getTranslations({ locale, namespace: "Services" });
   const wa = await getTranslations({ locale, namespace: "WhatsApp" });
   const loc = (["fr", "en", "ar"].includes(locale) ? locale : "fr") as PdLocale;
   const c = PD[loc];
@@ -148,6 +150,8 @@ export default async function ProjectDetailV2({ project, locale }: { project: Pr
   if (isClient && tr.client) facts.push({ label: t("client_label"), value: tr.client });
   facts.push({ label: c.type, value: badge(isClient) });
   if (tr.industry) facts.push({ label: t("sector_label"), value: tr.industry });
+  const svcId = serviceForProject(project);
+  facts.push({ label: c.service, value: <Link href={serviceHref(svcId)}>{sv(`${getService(svcId).msg}_title`)}</Link> });
   if (tech.length)
     facts.push({
       label: t("stack_label"),

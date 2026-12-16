@@ -52,7 +52,7 @@ export default function PortfolioGallery({ items, labels }: { items: GalleryItem
           <li key={p.slug} className={s.cell}>
             <article className={s.tile}>
               <span className={s.tileImg}>
-                <Image src={p.image} alt="" fill sizes="(max-width: 760px) 96px, (max-width: 1099px) 50vw, 33vw" priority={i < 2} />
+                <Image src={p.image} alt={p.title} fill sizes="(max-width: 760px) 96px, (max-width: 1099px) 50vw, 33vw" priority={i < 2} />
               </span>
               <span className={`${s.badge} ${p.isClient ? s.badgeClient : s.badgeConcept}`}>{p.isClient ? labels.tagClient : labels.tagConcept}</span>
               <span className={s.tileBody}>

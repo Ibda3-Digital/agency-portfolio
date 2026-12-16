@@ -49,6 +49,10 @@ export type ServiceDetailProps = {
   waLabel: string;
   home: string;
   services: string;
+  /** Answer block + FAQ (same items as the page's FAQPage JSON-LD) + contextual links. */
+  faq: { q: string; a: string }[];
+  related: { href: string; label: string }[];
+  article?: { href: string; label: string };
 };
 
 const Arrow = () => (
@@ -231,6 +235,41 @@ export default function ServiceDetailV2(p: ServiceDetailProps) {
                 );
               })}
             </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Answer block (facts from this page) + FAQ + contextual links */}
+      <section className={s.brief} aria-labelledby="sd-brief">
+        <div className={`${s.container} ${s.deliverGrid}`}>
+          <div data-rv="">
+            <h2 id="sd-brief" className={s.h3}>{c.brief.title}</h2>
+            <dl className={s.facts}>
+              <div><dt>{c.brief.what}</dt><dd>{p.title}. {p.tagline}</dd></div>
+              <div><dt>{c.brief.where}</dt><dd>{c.brief.whereText}</dd></div>
+              <div><dt>{c.brief.forWhom}</dt><dd>{IDEAL[p.slug].filter((id) => id !== "more").map((id) => c.sectors[id]).join(rtl ? "، " : ", ")}</dd></div>
+            </dl>
+            <nav className={s.related} aria-label={c.brief.related}>
+              <p className={s.relatedTitle}>{c.brief.related}</p>
+              <ul>
+                {p.related.map((r) => (
+                  <li key={r.href}><Link href={r.href}>{r.label}</Link></li>
+                ))}
+              </ul>
+              <p className={s.relatedMore}>
+                {p.article && <Link href={p.article.href}>{c.brief.article} : {p.article.label}</Link>}
+                <Link href="/portfolio">{c.brief.portfolio}</Link>
+              </p>
+            </nav>
+          </div>
+          <div data-rv="">
+            <h2 className={s.h3}>{c.brief.faqTitle}</h2>
+            {p.faq.map((f) => (
+              <details key={f.q} className={s.faq}>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>

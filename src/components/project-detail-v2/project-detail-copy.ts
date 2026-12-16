@@ -11,6 +11,7 @@ export const PD: Record<PdLocale, {
   gallery: string;
   info: string;
   type: string;
+  service: string;
   next: string;
 }> = {
   fr: {
@@ -21,6 +22,7 @@ export const PD: Record<PdLocale, {
     gallery: "Captures du projet",
     info: "Informations du projet",
     type: "Type",
+    service: "Service",
     next: "Projet suivant",
   },
   en: {
@@ -31,6 +33,7 @@ export const PD: Record<PdLocale, {
     gallery: "Project screenshots",
     info: "Project information",
     type: "Type",
+    service: "Service",
     next: "Next project",
   },
   ar: {
@@ -41,6 +44,7 @@ export const PD: Record<PdLocale, {
     gallery: "لقطات المشروع",
     info: "معلومات المشروع",
     type: "النوع",
+    service: "الخدمة",
     next: "المشروع التالي",
   },
 };

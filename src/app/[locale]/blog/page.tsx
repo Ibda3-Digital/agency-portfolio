@@ -10,8 +10,8 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "Blog" });
-  return pageMetadata({ locale, path: "/blog", title: `${t("title")} — Ibda3 Digital`, description: t("subtitle") });
+  const t = await getTranslations({ locale, namespace: "Seo" });
+  return pageMetadata({ locale, path: "/blog", title: t("blog_title"), description: t("blog_desc") });
 }
 
 // Blog V2 (design-references/blog-v2). The previous list (src/components/BlogList.tsx) is kept for rollback.

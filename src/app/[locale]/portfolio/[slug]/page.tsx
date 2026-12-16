@@ -5,7 +5,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import ProjectDetailV2 from "@/components/project-detail-v2/ProjectDetailV2";
 import { getProjectBySlug } from "@/lib/dal";
 import { isClientProject } from "@/lib/project-kind";
-import { SITE_URL, pageMetadata } from "@/lib/site";
+import { SITE_URL, ORG_REF, pageMetadata } from "@/lib/site";
 import { serializeJsonLd } from "@/lib/json-ld";
 
 const BASE_URL = SITE_URL;
@@ -18,17 +18,8 @@ function CaseStudyJsonLd({ locale, slug, name, description, image }: { locale: s
     description,
     url: `${BASE_URL}/${locale}/portfolio/${slug}`,
     image: image.startsWith("http") ? image : `${BASE_URL}${image}`,
-    creator: {
-      "@type": "ProfessionalService",
-      name: "Ibda3 Digital",
-      url: `${BASE_URL}/${locale}`,
-      telephone: "+212625461645",
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Marrakech",
-        addressCountry: "MA",
-      },
-    },
+    creator: ORG_REF,
+    inLanguage: locale,
   };
   return (
     <script
