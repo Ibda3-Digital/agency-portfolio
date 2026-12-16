@@ -15,7 +15,7 @@ import BackToTop from "@/components/BackToTop";
 import EntryLoader from "@/components/EntryLoader";
 import CookieConsent from "@/components/CookieConsent";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import { SITE_URL, localeAlternates } from "@/lib/site";
+import { SITE_URL, ORG_ID, ORG_REF, localeAlternates } from "@/lib/site";
 import { serializeJsonLd } from "@/lib/json-ld";
 
 const BASE_URL = SITE_URL;
@@ -121,6 +121,7 @@ function JsonLd({ locale }: { locale: string }) {
   const localBusiness = {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
+    "@id": ORG_ID,
     name: "Ibda3 Digital",
     alternateName: "إبداع ديجيتال",
     description: descs[locale] || descs.fr,
@@ -151,23 +152,26 @@ function JsonLd({ locale }: { locale: string }) {
       opens: "09:00",
       closes: "18:00",
     },
-    sameAs: [
-      "https://www.instagram.com/ibda3digital/",
-      "https://wa.me/212625461645",
-    ],
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer service",
+      telephone: "+212625461645",
+      email: "ibda3.digital0@gmail.com",
+      areaServed: "MA",
+      availableLanguage: ["French", "English", "Arabic"],
+    },
+    // Profiles only (a wa.me chat link is not one); contact details are in contactPoint.
+    sameAs: ["https://www.instagram.com/ibda3digital/"],
     inLanguage: [locale],
   };
 
   const website = {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": `${BASE_URL}/${locale}#website`,
     name: names[locale] || names.fr,
     url: `${BASE_URL}/${locale}`,
-    publisher: {
-      "@type": "Organization",
-      name: "Ibda3 Digital",
-      logo: { "@type": "ImageObject", url: `${BASE_URL}/brand/logo-ibda3.00aaff.png` },
-    },
+    publisher: ORG_REF,
     inLanguage: locale === "ar" ? "ar" : locale === "en" ? "en" : "fr",
   };
 

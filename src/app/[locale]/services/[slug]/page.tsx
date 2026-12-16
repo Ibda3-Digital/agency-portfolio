@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { SITE_URL, pageMetadata } from "@/lib/site";
-import { DETAIL_PAGE_IDS, contactHref, getService } from "@/lib/services-catalog";
+import { SITE_URL, ORG_REF, pageMetadata } from "@/lib/site";
+import { DETAIL_PAGE_IDS, SERVICE_ARTICLE, contactHref, getService, serviceHref } from "@/lib/services-catalog";
+import { getPostBySlug } from "@/lib/blog";
+import { SD, type SdLocale } from "@/components/service-detail-v2/service-detail-copy";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import ServiceDetailV2 from "@/components/service-detail-v2/ServiceDetailV2";
 import { serializeJsonLd } from "@/lib/json-ld";
@@ -13,6 +15,15 @@ type Slug = (typeof SLUGS)[number];
 
 const BASE_URL = SITE_URL;
 
+function FaqJsonLd({ items }: { items: { q: string; a: string }[] }) {
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  };
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }} />;
+}
+
 function ServiceJsonLd({ locale, slug, name, description }: { locale: string; slug: string; name: string; description: string }) {
   const schema = {
     "@context": "https://schema.org",
@@ -20,22 +31,14 @@ function ServiceJsonLd({ locale, slug, name, description }: { locale: string; sl
     name,
     description,
     url: `${BASE_URL}/${locale}/services/${slug}`,
-    provider: {
-      "@type": "ProfessionalService",
-      name: "Ibda3 Digital",
-      url: `${BASE_URL}/${locale}`,
-      telephone: "+212625461645",
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Marrakech",
-        addressCountry: "MA",
-      },
-    },
-    areaServed: {
-      "@type": "Country",
-      name: "Morocco",
-    },
+    "@id": `${BASE_URL}/${locale}/services/${slug}#service`,
+    provider: ORG_REF,
+    areaServed: [
+      { "@type": "City", name: "Marrakech" },
+      { "@type": "Country", name: "Morocco" },
+    ],
     serviceType: name,
+    inLanguage: locale,
   };
   return (
     <script
@@ -52,13 +55,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!SLUGS.includes(slug as Slug)) notFound(); // 404 metadata (noindex), not the layout's
-  const t = await getTranslations({ locale, namespace: "ServiceDetail" });
+  const t = await getTranslations({ locale, namespace: "Seo" });
   const key = getService(slug as Slug).msg;
   return pageMetadata({
     locale,
     path: `/services/${slug}`,
-    title: `${t(`${key}_title`)} — Ibda3 Digital`,
-    description: t(`${key}_intro`),
+    title: t(`${key}_title`),
+    description: t(`${key}_desc`),
   });
 }
 
@@ -89,6 +92,19 @@ export default async function ServiceDetailPage({
     : [1, 2, 3].map((n) => ({ title: t(`${key}_step${n}_title`), desc: t(`${key}_step${n}_desc`) }));
   const tools = t(`${key}_tools`).split(",").map((tool) => tool.trim());
 
+  // FAQ answers restate this page's own facts (location, tools, steps): nothing new is claimed.
+  const brief = SD[(["fr", "en", "ar"].includes(locale) ? locale : "fr") as SdLocale].brief;
+  const colon = locale === "fr" ? " : " : ": ";
+  const faq = [
+    { q: brief.qWhere, a: brief.whereText },
+    { q: brief.qTools, a: `${tools.join(", ")}.` },
+    { q: brief.qSteps, a: steps.map((st, i) => `${i + 1}. ${st.title}${colon}${st.desc}`).join(" ") },
+  ];
+  const related = DETAIL_PAGE_IDS.filter((id) => id !== slug).map((id) => ({ href: serviceHref(id), label: sv(`${getService(id).msg}_title`) }));
+  const articleSlug = SERVICE_ARTICLE[slug as Slug];
+  const post = articleSlug ? await getPostBySlug(articleSlug, locale) : null;
+  const article = post ? { href: `/blog/${articleSlug}`, label: post.title } : undefined;
+
   return (
     <>
       <ServiceJsonLd
@@ -97,7 +113,11 @@ export default async function ServiceDetailPage({
         name={t(`${key}_title`)}
         description={t(`${key}_intro`)}
       />
+      <FaqJsonLd items={faq} />
       <ServiceDetailV2
+        faq={faq}
+        related={related}
+        article={article}
         locale={locale}
         slug={slug as Slug}
         title={t(`${key}_title`)}

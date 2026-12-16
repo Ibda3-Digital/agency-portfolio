@@ -8,6 +8,7 @@ import { postCover, dateLabel, type PostCover } from "@/components/blog-v2/blog-
 import { getAllPosts, type BlogPostWithContent } from "@/lib/blog";
 import { SAFE_MARKDOWN_OPTIONS, SAFE_MARKDOWN_COMPONENTS } from "@/lib/safe-markdown";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { getService, serviceForArticle, serviceHref } from "@/lib/services-catalog";
 import { BA, sectionHeadings, type ArticleLocale } from "./article-copy";
 import s from "./article.module.css";
 
@@ -93,6 +94,8 @@ export default async function BlogArticleV2({ post, locale }: { post: BlogPostWi
   const h = await getTranslations({ locale, namespace: "HomeV2" });
   const wa = await getTranslations({ locale, namespace: "WhatsApp" });
   const cs = await getTranslations({ locale, namespace: "CaseStudy" });
+  const sv = await getTranslations({ locale, namespace: "Services" });
+  const svcId = serviceForArticle(post.slug);
   const loc = (["fr", "en", "ar"].includes(locale) ? locale : "fr") as ArticleLocale;
   const c = BA[loc];
   const rtl = loc === "ar";
@@ -194,6 +197,12 @@ export default async function BlogArticleV2({ post, locale }: { post: BlogPostWi
           )}
           <article className={`prose-blog ${s.body}`}>
             <MDXRemote source={post.content} options={SAFE_MARKDOWN_OPTIONS} components={{ ...SAFE_MARKDOWN_COMPONENTS, h2: Heading }} />
+            {svcId && (
+              <p>
+                {c.service}{locale === "fr" ? " : " : ": "}
+                <Link href={serviceHref(svcId)}>{sv(`${getService(svcId).msg}_title`)}</Link>
+              </p>
+            )}
           </article>
           {(recent.length > 0 || counts.size > 0) && (
             <div className={`${s.mobileOnly} ${s.folds}`}>

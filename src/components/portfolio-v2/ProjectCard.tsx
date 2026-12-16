@@ -31,7 +31,7 @@ export default function ProjectCard({ project: p, isClient, labels, priority = f
         {isRenderableProjectImage(p.image) && (
           <Image
             src={p.image}
-            alt=""
+            alt={p.title}
             fill
             sizes="(max-width: 760px) 100vw, (max-width: 1520px) 50vw, 760px"
             // The first card is the page's largest above-the-fold element: load it eagerly, first.

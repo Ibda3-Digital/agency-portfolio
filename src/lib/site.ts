@@ -3,6 +3,10 @@ import type { Metadata } from "next";
 // Production origin for canonical URLs, hreflang alternates, the sitemap, robots and structured data.
 export const SITE_URL = "https://www.ibda3digital.com";
 
+/** One business entity for all structured data: defined once in the [locale] layout, referenced elsewhere. */
+export const ORG_ID = `${SITE_URL}/#organization`;
+export const ORG_REF = { "@id": ORG_ID } as const;
+
 const LOCALES = ["fr", "en", "ar"] as const;
 
 /** Absolute URL of a localized page; `path` starts with "/" ("" for the locale home). */

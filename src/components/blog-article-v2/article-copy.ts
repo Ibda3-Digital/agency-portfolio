@@ -2,10 +2,10 @@
 // categories come from the blog data.
 export type ArticleLocale = "fr" | "en" | "ar";
 
-export const BA: Record<ArticleLocale, { breadcrumb: string; toc: string; recent: string; categories: string; published: string }> = {
-  fr: { breadcrumb: "Fil d'Ariane", toc: "Sommaire", recent: "Articles récents", categories: "Catégories", published: "Publié le" },
-  en: { breadcrumb: "Breadcrumb", toc: "Contents", recent: "Recent articles", categories: "Categories", published: "Published on" },
-  ar: { breadcrumb: "مسار التنقل", toc: "محتوى المقال", recent: "مقالات حديثة", categories: "التصنيفات", published: "نُشر في" },
+export const BA: Record<ArticleLocale, { breadcrumb: string; toc: string; recent: string; categories: string; published: string; service: string }> = {
+  fr: { breadcrumb: "Fil d'Ariane", toc: "Sommaire", recent: "Articles récents", categories: "Catégories", published: "Publié le", service: "Notre service à Marrakech sur ce sujet" },
+  en: { breadcrumb: "Breadcrumb", toc: "Contents", recent: "Recent articles", categories: "Categories", published: "Published on", service: "Our service in Marrakech on this topic" },
+  ar: { breadcrumb: "مسار التنقل", toc: "محتوى المقال", recent: "مقالات حديثة", categories: "التصنيفات", published: "نُشر في", service: "خدمتنا في مراكش حول هذا الموضوع" },
 };
 
 /** The article's `## ` headings (outside code fences), as plain text, in order. */

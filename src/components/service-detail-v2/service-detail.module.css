@@ -384,6 +384,76 @@
   color: rgba(220, 230, 255, 0.78);
 }
 
+/* ===== Answer block + FAQ + related links ===== */
+.brief {
+  background: #fff;
+  padding: clamp(56px, 6vw, 88px) 0;
+  border-top: 1px solid var(--line);
+}
+.facts {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+}
+.facts dt {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.facts dd {
+  margin: 4px 0 0;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.related {
+  margin-top: 32px;
+  font-size: 14.5px;
+}
+.relatedTitle {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.related ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.related a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.relatedMore {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+}
+.faq {
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+}
+.faq:first-of-type {
+  border-top: 1px solid var(--line);
+}
+.faq summary {
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.faq p {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
 /* ===== Deliverables + ideal for ===== */
 .deliver {
   background: var(--light);
