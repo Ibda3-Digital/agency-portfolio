@@ -58,6 +58,8 @@ export type ServiceDetailProps = {
   article?: { href: string; label: string };
   /** Portfolio projects of this kind of service (client work and labelled concepts alike). */
   projects?: { href: string; label: string }[];
+  /** Sector landing pages linked from this service (web, booking). */
+  sectors?: { href: string; label: string }[];
 };
 
 const Arrow = () => (
@@ -304,6 +306,9 @@ export default function ServiceDetailV2(p: ServiceDetailProps) {
                 {p.article && <Link href={p.article.href}>{c.brief.article} : {p.article.label}</Link>}
                 {p.projects?.map((pr) => (
                   <Link key={pr.href} href={pr.href}>{c.brief.project} : {pr.label}</Link>
+                ))}
+                {p.sectors?.map((sx) => (
+                  <Link key={sx.href} href={sx.href}>{sx.label}</Link>
                 ))}
                 <Link href="/portfolio">{c.brief.portfolio}</Link>
               </p>

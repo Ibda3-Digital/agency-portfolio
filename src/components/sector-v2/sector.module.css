@@ -1,0 +1,15 @@
+/* Sector landing pages: only what the service-detail styles don't cover. */
+.refTitle {
+  margin-block: 0 18px; /* space between the references heading and its introduction (LTR and RTL) */
+}
+@media (max-width: 600px) {
+  /* Long CTA labels (FR) wrap inside the full-width buttons instead of overflowing at 360–390px. */
+  .ctas > a {
+    height: auto;
+    min-height: 52px;
+    padding-block: 12px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.3;
+  }
+}

@@ -112,7 +112,7 @@ export default async function HomeSections({ locale }: { locale: HV2Locale }) {
             {c.sectors.items.map(([name, text, page]) => (
               <li key={name}>
                 <p className={s.p}><b>{name}</b>{colon}{text}</p>
-                <Link href={`/services/${page}`} className={s.copyLink}>{c.sectors.more} <Arrow /></Link>
+                <Link href={page} className={s.copyLink}>{c.sectors.more} <Arrow /></Link>
               </li>
             ))}
           </ul>

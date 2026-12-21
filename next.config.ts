@@ -41,6 +41,7 @@ const nextConfig: NextConfig = {
       ...pages.map((source) => ({ source, destination: `/fr${source}`, permanent: true })),
       { source: `/services/:slug(${DETAIL_PAGE_IDS.join("|")})`, destination: "/fr/services/:slug", permanent: true },
       { source: "/portfolio/:slug([a-z0-9-]+)", destination: "/fr/portfolio/:slug", permanent: true },
+      { source: "/creation-site-web/:sector([a-z0-9-]+)", destination: "/fr/creation-site-web/:sector", permanent: true },
       { source: "/blog/:slug([a-z0-9-]+)", destination: "/fr/blog/:slug", permanent: true },
     ];
   },

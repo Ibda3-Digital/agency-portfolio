@@ -68,9 +68,9 @@ export const EXTRA_SHOTS: Readonly<Record<string, readonly string[]>> = {
 /** SEO <title> per case study and locale, where it targets a search (the H1, card and project title stay the data's). */
 export const SEO_TITLE: Readonly<Record<string, Record<PdLocale, string>>> = {
   "dandana-cabaret": {
-    fr: "Dandana Cabaret : site de restaurant et réservation en ligne à Marrakech | Ibda3 Digital",
-    en: "Dandana Cabaret: restaurant website and online booking in Marrakech | Ibda3 Digital",
-    ar: "Dandana Cabaret: موقع مطعم مع حجز عبر الإنترنت في مراكش | Ibda3 Digital",
+    fr: "Dandana Cabaret — étude de cas : site et réservation d’un cabaret à Marrakech | Ibda3 Digital",
+    en: "Dandana Cabaret case study: cabaret website and bookings in Marrakech | Ibda3 Digital",
+    ar: "دراسة حالة Dandana Cabaret: موقع وحجوزات كباريه في مراكش | Ibda3 Digital",
   },
 };
 

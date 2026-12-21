@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SX, SECTOR_SLUGS, type SxLocale } from "@/components/sector-v2/sector-copy";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { SITE_URL, ORG_REF, pageMetadata } from "@/lib/site";
@@ -107,6 +108,7 @@ export default async function ServiceDetailPage({
   const articleSlug = SERVICE_ARTICLE[slug as Slug];
   const post = articleSlug ? await getPostBySlug(articleSlug, locale) : null;
   const article = post ? { href: `/blog/${articleSlug}`, label: post.title } : undefined;
+  const sxLocale = (["fr", "en", "ar"].includes(locale) ? locale : "fr") as SxLocale;
   const projects = projectsForService(slug as Slug, await getVisibleProjects(locale)).map((pr) => ({
     href: `/portfolio/${pr.slug}`,
     label: pr.title,
@@ -126,6 +128,7 @@ export default async function ServiceDetailPage({
         related={related}
         article={article}
         projects={projects}
+        sectors={slug === "web" || slug === "booking" ? SECTOR_SLUGS.map((sx) => ({ href: `/creation-site-web/${sx}`, label: SX[sxLocale][sx].h1 })) : undefined}
         locale={locale}
         slug={slug as Slug}
         title={t(`${key}_title`)}

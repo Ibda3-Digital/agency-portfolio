@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SECTOR_SLUGS } from "@/components/sector-v2/sector-copy";
 import { getSitemapProjects } from "@/lib/dal";
 import { getAllPosts } from "@/lib/blog";
 import { SITE_URL } from "@/lib/site";
@@ -49,6 +50,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const slug of serviceSlugs) {
     entries.push(...entry(`/services/${slug}`, "monthly", 0.85));
+  }
+
+  for (const sector of SECTOR_SLUGS) {
+    entries.push(...entry(`/creation-site-web/${sector}`, "monthly", 0.8));
   }
 
   for (const project of await getSitemapProjects()) {
