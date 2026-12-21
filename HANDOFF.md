@@ -148,3 +148,12 @@
 - PR #93 https://github.com/Ibda3-Digital/agency-portfolio/pull/93 (2026-12-21), CI check + Vercel pass. Preview dpl_7jerF9Cop7mpugcPdF3dBXub6E5Z (https://ibda3-digital-git-seo-phase1-local-ayoubkhyat-2573s-projects.vercel.app) is behind Vercel login: not opened (no bypass secret created; Chrome extension not enabled this session).
 - Visual check instead on the same commit built locally vs prod (headless, 1440 + 390 emulated, FR/AR home, contact, services web/ecommerce/booking): only intended diffs (localized H1/eyebrow, footer 8 service links + phone, contact tel line, service portfolio links); 0 overflow, 1 footer, canonical/hreflang same. Shots E:\tmp\seo-p1-shots. NOT merged / NOT deployed.
 - Next: user checks the preview logged in (or approves a bypass secret), then merge approval.
+
+## SEO PHASE 2 COMMERCIAL CONTENT (2026-12-21) — branch seo/phase2-commercial-content, worktree E:\Development\worktrees\ibda3-seo-p2, from main a764da8; PR open, NOT merged/deployed
+- Source: E:\tmp\seo-p2\APPROVED_FR.md (FR verbatim); EN/AR written by the agent, need user review.
+- Homepage (HomeSections + sections-copy + sections.module.css): intro block (h2 + paragraph) before #solutions (hero untouched); sectors list after #solutions with links booking/ecommerce/ai-automation; "Pourquoi choisir" + /about link before the finale.
+- Services web + mobile only (service-detail-copy `commercial`, ServiceDetailV2, CSS): hero line + text replace the tagline (tagline kept in "En bref"); types section after benefits; web convert section (link /services/seo); FAQ = approved items, shared by visible FAQ and FAQPage JSON-LD (route page.tsx). Other 6 pages unchanged.
+- Messages: ServiceDetail.mobile_title + mobile_intro (fr/en/ar) now cover web AND mobile apps; H1, Seo title/desc untouched.
+- Checks: tsc + touched-file eslint clean; npm test 876: 785 pass / 0 fail / 91 skip (new tests/commercial-copy.test.ts); npm run build 157/157. Local prod :3214 (no DB): 42 pages 1 h1 (unchanged text), self canonical, 4 hreflang, 0 overflow 1440/390; FAQ visible == FAQPage JSON-LD on web (6), mobile (5), seo (3) FR/EN/AR; sitemap 78; old-host redirect unchanged. Section shots E:\tmp\seo-p2\{sec,el}.
+- Note: ServiceDetail.mobile_title change also renames the /services/mobile Service JSON-LD name + breadcrumb.
+- Next: user reviews EN/AR wording + Vercel preview; merge/deploy need approval.

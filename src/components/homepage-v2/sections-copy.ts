@@ -1,8 +1,13 @@
 // Homepage V2 — copy for sections 03–06 (EN/AR are drafts for review). No invented statistics:
 // counts are computed from published data, everything else is qualitative.
+import type { DetailPageId } from "@/lib/services-catalog";
 import type { HV2Locale } from "./copy";
 
 type SecCopy = {
+  intro: { title: string; text: string };
+  /** [sector, text, related service page] */
+  sectors: { title: string; items: [string, string, DetailPageId][]; more: string };
+  why: { title: string; text: string; about: string };
   sol: { eyebrow: string; title: [string, string]; highlight: string; lead: string; more: string; items: [string, string][]; concept: string; demo: string };
   work: { eyebrow: string; title: [string, string]; highlight: string; lead: string; all: string; delivered: string; bespoke: [string, string]; local: [string, string]; view: string; visit: string; concept: string };
   approach: { eyebrow: string; title: [string, string]; highlight: string; lead: string; steps: [string, string][]; ctaTitle: string; ctaHighlight: string; ctaText: string; cta: string };
@@ -12,6 +17,26 @@ type SecCopy = {
 
 export const SEC: Record<HV2Locale, SecCopy> = {
   fr: {
+    intro: {
+      title: "Votre partenaire digital à Marrakech",
+      text: "Nous accompagnons les entreprises dans leur transformation digitale : création de sites web, applications sur mesure, systèmes de réservation et automatisation intelligente. Des solutions pensées pour attirer de nouveaux clients, simplifier votre quotidien et développer votre activité.",
+    },
+    sectors: {
+      title: "Des solutions digitales adaptées à votre secteur",
+      items: [
+        ["Riads et hôtels", "valorisez votre établissement et facilitez les réservations directes.", "booking"],
+        ["Restaurants et cafés", "présentez votre carte, vos événements et simplifiez les réservations.", "booking"],
+        ["Spas et salons de beauté", "améliorez votre visibilité et la prise de rendez-vous.", "booking"],
+        ["Commerces et boutiques", "développez vos ventes en ligne.", "ecommerce"],
+        ["Entreprises et PME", "digitalisez vos processus et automatisez vos tâches répétitives.", "ai-automation"],
+      ],
+      more: "Voir le service",
+    },
+    why: {
+      title: "Pourquoi choisir Ibda3 Digital ?",
+      text: "Basée à Marrakech, notre agence associe design, développement et stratégie digitale pour construire des solutions adaptées à vos objectifs. Nous privilégions une approche sur mesure, avec un accompagnement de la conception à la mise en ligne.",
+      about: "En savoir plus sur l’agence",
+    },
     sol: { eyebrow: "Nos solutions", title: ["Un écosystème digital", "complet pour développer"], highlight: "votre activité.", lead: "Des solutions qui travaillent ensemble pour attirer, convertir et fidéliser vos clients.", more: "Découvrir",
       items: [["Sites & Expériences Web", "Des sites modernes qui attirent et convertissent."], ["Applications & Plateformes", "Des applications sur mesure pour vos besoins métier."], ["IA & Automatisation", "Des outils intelligents qui vous font gagner du temps."], ["Data & Performance", "Business Intelligence, tableaux de bord et analyses de données."]],
       concept: "Projet concept · Hammam Nour", demo: "Chiffres de démonstration" },
@@ -35,6 +60,26 @@ export const SEC: Record<HV2Locale, SecCopy> = {
     finale: { eyebrow: "Ibda3 Digital", title: "Construisons ensemble votre prochaine", highlight: "réussite.", lead: "Un partenaire digital pour créer, automatiser et faire grandir votre activité durablement.", checks: ["Stratégie", "Conception", "Développement", "Accompagnement"], primary: "Démarrer un projet", secondary: "Voir notre approche" },
   },
   en: {
+    intro: {
+      title: "Your digital partner in Marrakech",
+      text: "We help businesses through their digital transformation: website design, custom applications, booking systems and smart automation. Solutions designed to attract new customers, simplify your day-to-day work and grow your business.",
+    },
+    sectors: {
+      title: "Digital solutions tailored to your sector",
+      items: [
+        ["Riads & hotels", "showcase your property and make direct bookings easier.", "booking"],
+        ["Restaurants & cafés", "present your menu and events, and make reservations simpler.", "booking"],
+        ["Spas & beauty salons", "improve your visibility and make appointments easier to book.", "booking"],
+        ["Shops & boutiques", "grow your online sales.", "ecommerce"],
+        ["Companies & SMEs", "digitise your processes and automate repetitive tasks.", "ai-automation"],
+      ],
+      more: "See the service",
+    },
+    why: {
+      title: "Why choose Ibda3 Digital?",
+      text: "Based in Marrakech, our agency combines design, development and digital strategy to build solutions tailored to your goals. We favour a bespoke approach, with support from design through to launch.",
+      about: "More about the agency",
+    },
     sol: { eyebrow: "Our solutions", title: ["A complete digital", "ecosystem to grow"], highlight: "your business.", lead: "Solutions that work together to attract, convert and retain your customers.", more: "Discover",
       items: [["Websites & Web Experiences", "Modern websites that attract and convert."], ["Apps & Platforms", "Custom applications for your business needs."], ["AI & Automation", "Smart tools that save you time."], ["Data & Performance", "Business Intelligence, dashboards and data analytics."]],
       concept: "Concept project · Hammam Nour", demo: "Demo figures" },
@@ -58,6 +103,26 @@ export const SEC: Record<HV2Locale, SecCopy> = {
     finale: { eyebrow: "Ibda3 Digital", title: "Let’s build your next", highlight: "success together.", lead: "A digital partner to create, automate and grow your business for the long term.", checks: ["Strategy", "Design", "Development", "Support"], primary: "Start a project", secondary: "See our approach" },
   },
   ar: {
+    intro: {
+      title: "شريكك الرقمي في مراكش",
+      text: "نرافق الشركات في تحوّلها الرقمي: إنشاء المواقع الإلكترونية، والتطبيقات المخصّصة، وأنظمة الحجز، والأتمتة الذكية. حلول مصمّمة لجذب عملاء جدد، وتبسيط عملك اليومي، وتنمية نشاطك.",
+    },
+    sectors: {
+      title: "حلول رقمية تناسب قطاع نشاطك",
+      items: [
+        ["دور الضيافة والفنادق", "أبرِز مؤسستك وسهّل الحجوزات المباشرة.", "booking"],
+        ["المطاعم والمقاهي", "اعرض قائمة طعامك وفعالياتك، وبسّط الحجوزات.", "booking"],
+        ["مراكز السبا وصالونات التجميل", "عزّز حضورك وسهّل حجز المواعيد.", "booking"],
+        ["المحلات والمتاجر", "نمِّ مبيعاتك عبر الإنترنت.", "ecommerce"],
+        ["الشركات والمقاولات الصغيرة والمتوسطة", "حوّل عملياتك إلى الرقمي وأتمِت مهامك المتكررة.", "ai-automation"],
+      ],
+      more: "اكتشف الخدمة",
+    },
+    why: {
+      title: "لماذا تختار إبداع ديجيتال؟",
+      text: "من مقرّها في مراكش، تجمع وكالتنا بين التصميم والتطوير والاستراتيجية الرقمية لبناء حلول تناسب أهدافك. نعتمد مقاربة مخصّصة، ونرافقك من التصميم إلى الإطلاق.",
+      about: "تعرّف أكثر على الوكالة",
+    },
     sol: { eyebrow: "حلولنا", title: ["منظومة رقمية متكاملة", "لتطوير"], highlight: "نشاطك.", lead: "حلول تعمل معًا لجذب عملائك وتحويلهم والحفاظ عليهم.", more: "اكتشف",
       items: [["المواقع والتجارب الرقمية", "مواقع حديثة تجذب عملاءك وتحوّلهم."], ["التطبيقات والمنصات", "تطبيقات مخصّصة لاحتياجات عملك."], ["الذكاء الاصطناعي والأتمتة", "أدوات ذكية توفّر وقتك."], ["البيانات والأداء", "ذكاء الأعمال، لوحات المتابعة وتحليل البيانات."]],
       concept: "مشروع مفاهيمي · Hammam Nour", demo: "أرقام توضيحية" },

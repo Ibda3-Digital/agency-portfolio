@@ -548,6 +548,73 @@
   min-width: 260px;
 }
 
+/* ===== Approved commercial copy (web, mobile): hero text, types list, convert block ===== */
+.leadTight {
+  margin-bottom: 12px;
+}
+.heroSub {
+  margin: 0 0 32px;
+  max-width: 54ch;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: rgba(220, 230, 255, 0.76);
+}
+.types {
+  background: #fff;
+  padding: clamp(64px, 7vw, 104px) 0;
+}
+.convert {
+  background: var(--light);
+  padding: clamp(64px, 7vw, 104px) 0;
+}
+.typeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 18px;
+  margin: clamp(28px, 3vw, 44px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.typeGrid li {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--light);
+}
+.typeGrid p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.typeGrid strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.typeLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--blue);
+  text-decoration: none;
+}
+.typeLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.typeLink:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
 /* ===== Tablet / mobile: one column, stacked CTAs, vertical timeline ===== */
 @media (max-width: 960px) {
   .heroGrid {

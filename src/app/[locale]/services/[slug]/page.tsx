@@ -94,9 +94,11 @@ export default async function ServiceDetailPage({
   const tools = t(`${key}_tools`).split(",").map((tool) => tool.trim());
 
   // FAQ answers restate this page's own facts (location, tools, steps): nothing new is claimed.
-  const brief = SD[(["fr", "en", "ar"].includes(locale) ? locale : "fr") as SdLocale].brief;
+  const sd = SD[(["fr", "en", "ar"].includes(locale) ? locale : "fr") as SdLocale];
+  const brief = sd.brief;
   const colon = locale === "fr" ? " : " : ": ";
-  const faq = [
+  // Web and mobile carry their approved FAQ; the visible list and FAQPage JSON-LD share this array.
+  const faq = sd.commercial[slug as Slug]?.faq ?? [
     { q: brief.qWhere, a: brief.whereText },
     { q: brief.qTools, a: `${tools.join(", ")}.` },
     { q: brief.qSteps, a: steps.map((st, i) => `${i + 1}. ${st.title}${colon}${st.desc}`).join(" ") },
