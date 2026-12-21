@@ -198,9 +198,6 @@
 }
 .line {
   display: block;
-  overflow: hidden;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
 }
 .line > span {
   display: block;
