@@ -57,7 +57,7 @@ export function serviceForProject(p: { slug: string; category?: string | null })
 
 /** Booking has no project category of its own: the portfolio projects built around online booking. */
 const SERVICE_PROJECT_SLUGS: Partial<Record<DetailPageId, string[]>> = {
-  booking: ["hammam-nour"],
+  booking: ["dandana-cabaret", "hammam-nour"],
 };
 
 /**

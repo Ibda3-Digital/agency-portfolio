@@ -402,6 +402,14 @@
 .galGrid:has(> :nth-child(2):last-child) .galMain {
   grid-row: auto;
 }
+/* Four shots: the main one full width, three below */
+.galGrid:has(> :nth-child(4)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.galGrid:has(> :nth-child(4)) .galMain {
+  grid-column: 1 / -1;
+  grid-row: auto;
+}
 
 /* ===== Solution + project information ===== */
 .solution {
@@ -657,6 +665,9 @@
   }
 }
 @media (max-width: 600px) {
+  .galGrid:has(> :nth-child(4)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .crumbs ol {
     margin-bottom: 26px;
   }
