@@ -50,7 +50,18 @@ export const IDEAL: Record<DetailPageId, SectorId[]> = {
   "ai-automation": ["hotels", "restaurants", "shops", "companies", "more"],
 };
 
+/** Approved commercial copy (web + mobile only): hero text, types list, optional convert block, page FAQ. */
+export type Commercial = {
+  heroLine: string;
+  heroText: string;
+  types: { title: string; items: { name: string; text: string; page?: DetailPageId }[] };
+  convert?: { title: string; text: string; page: DetailPageId; link: string };
+  faq: { q: string; a: string }[];
+};
+
 type Copy = {
+  commercial: Partial<Record<DetailPageId, Commercial>>;
+  seeService: string;
   visuals: Visuals;
   eyebrow: string;
   breadcrumb: string;
@@ -64,6 +75,58 @@ type Copy = {
 
 export const SD: Record<SdLocale, Copy> = {
   fr: {
+    seeService: "Voir le service",
+    commercial: {
+      web: {
+        heroLine: "Un site web conçu pour développer votre activité",
+        heroText: "Nous créons des sites internet professionnels à Marrakech, adaptés à votre image, à votre secteur et à vos objectifs : attirer des clients, générer des demandes de devis ou faciliter les réservations.",
+        types: {
+          title: "Quel type de site internet pour votre entreprise ?",
+          items: [
+            { name: "Site vitrine", text: "présentez votre entreprise, vos services et vos coordonnées." },
+            { name: "Site de réservation", text: "permettez à vos clients de réserver directement en ligne.", page: "booking" },
+            { name: "Site e-commerce", text: "commercialisez vos produits avec une boutique adaptée à votre activité.", page: "ecommerce" },
+            { name: "Refonte de site", text: "modernisez votre site existant et améliorez son expérience utilisateur.", page: "website-repair" },
+            { name: "Plateforme sur mesure", text: "développez des fonctionnalités adaptées à vos besoins spécifiques." },
+          ],
+        },
+        convert: {
+          title: "Transformez vos visiteurs en clients",
+          text: "Un site professionnel doit aller au-delà du design. Nous intégrons, selon vos besoins, des fonctionnalités qui simplifient le parcours de vos clients : contact WhatsApp, formulaires de devis, réservation en ligne, présentation de vos services et référencement local.",
+          page: "seo",
+          link: "En savoir plus sur le référencement",
+        },
+        faq: [
+          { q: "Combien coûte la création d'un site web à Marrakech ?", a: "Le prix dépend du nombre de pages, du design et des fonctionnalités souhaitées. Nous établissons un devis personnalisé après avoir étudié votre projet." },
+          { q: "Combien de temps faut-il pour créer un site internet ?", a: "Le délai dépend de la complexité du projet et de la disponibilité des contenus. Un calendrier est défini avec vous avant le développement." },
+          { q: "Pouvez-vous améliorer mon site existant ?", a: "Oui. Nous proposons un diagnostic gratuit pour identifier les problèmes de design, de performance, de référencement et d'expérience utilisateur." },
+          { q: "Pouvez-vous intégrer WhatsApp et les réservations ?", a: "Oui. Nous pouvons intégrer des boutons WhatsApp, des formulaires et des systèmes de réservation adaptés à votre activité." },
+          { q: "Mon site sera-t-il visible sur Google ?", a: "Nous intégrons les bases techniques du référencement naturel. Le positionnement dépend ensuite de la concurrence, du contenu et des optimisations continues." },
+          { q: "Pourrai-je modifier mon site après sa livraison ?", a: "Selon la solution retenue, un espace de gestion vous permet de modifier vos contenus. Nous proposons également des services de maintenance et d'accompagnement." },
+        ],
+      },
+      mobile: {
+        heroLine: "Des applications web et mobiles adaptées à votre entreprise",
+        heroText: "Ibda3 Digital développe des applications sur mesure à Marrakech pour améliorer l'expérience de vos clients, simplifier la gestion de votre activité et digitaliser vos processus métier.",
+        types: {
+          title: "Des applications pour vos besoins métier",
+          items: [
+            { name: "Applications mobiles", text: "solutions iOS et Android pour vos clients et collaborateurs." },
+            { name: "Applications web", text: "outils accessibles directement depuis un navigateur." },
+            { name: "Applications de gestion", text: "centralisation des informations et simplification des opérations." },
+            { name: "Tableaux de bord", text: "suivi des indicateurs et visualisation des données." },
+            { name: "Intégrations et automatisation", text: "connexion de vos outils et réduction des tâches manuelles.", page: "ai-automation" },
+          ],
+        },
+        faq: [
+          { q: "Combien coûte le développement d'une application ?", a: "Le budget dépend des fonctionnalités, des plateformes ciblées et des intégrations nécessaires. Nous préparons un devis adapté à votre projet." },
+          { q: "Quelle est la différence entre une application web et mobile ?", a: "Une application web fonctionne depuis un navigateur, tandis qu'une application mobile est installée sur un smartphone. Nous vous aidons à choisir la solution adaptée." },
+          { q: "Pouvez-vous connecter une application à notre système existant ?", a: "Oui, sous réserve de compatibilité technique et des accès disponibles. Nous étudions les possibilités d'intégration avant le développement." },
+          { q: "Pouvez-vous développer une première version MVP ?", a: "Oui. Une première version permet de tester les fonctionnalités essentielles avant d'investir dans un développement plus complet." },
+          { q: "Proposez-vous un accompagnement après le lancement ?", a: "Nous proposons des solutions de maintenance, de support et d'évolution adaptées aux besoins du projet." },
+        ],
+      },
+    },
     visuals: {
       sample: "Interface illustrative",
       site: "votre-site.ma",
@@ -125,6 +188,58 @@ export const SD: Record<SdLocale, Copy> = {
     },
   },
   en: {
+    seeService: "See the service",
+    commercial: {
+      web: {
+        heroLine: "A website built to grow your business",
+        heroText: "We create professional websites in Marrakech, tailored to your brand, your sector and your goals: attracting customers, generating quote requests or making bookings easier.",
+        types: {
+          title: "What kind of website does your business need?",
+          items: [
+            { name: "Showcase website", text: "present your business, your services and your contact details." },
+            { name: "Booking website", text: "let your customers book directly online.", page: "booking" },
+            { name: "E-commerce website", text: "sell your products with a shop suited to your business.", page: "ecommerce" },
+            { name: "Website redesign", text: "modernise your existing site and improve its user experience.", page: "website-repair" },
+            { name: "Custom platform", text: "build features tailored to your specific needs." },
+          ],
+        },
+        convert: {
+          title: "Turn your visitors into customers",
+          text: "A professional website has to go beyond design. Depending on your needs, we build in features that make your customers' journey simpler: WhatsApp contact, quote request forms, online booking, a clear presentation of your services and local SEO.",
+          page: "seo",
+          link: "More about SEO",
+        },
+        faq: [
+          { q: "How much does a website cost in Marrakech?", a: "The price depends on the number of pages, the design and the features you need. We prepare a personalised quote after reviewing your project." },
+          { q: "How long does it take to build a website?", a: "The timeline depends on the complexity of the project and on when the content is ready. A schedule is agreed with you before development starts." },
+          { q: "Can you improve my existing website?", a: "Yes. We offer a free diagnosis to identify design, performance, SEO and user-experience issues." },
+          { q: "Can you integrate WhatsApp and bookings?", a: "Yes. We can add WhatsApp buttons, forms and booking systems suited to your business." },
+          { q: "Will my website be visible on Google?", a: "We build in the technical foundations of SEO. Rankings then depend on the competition, the content and ongoing optimisation." },
+          { q: "Will I be able to edit my website after delivery?", a: "Depending on the solution chosen, an admin area lets you edit your content. We also offer maintenance and support services." },
+        ],
+      },
+      mobile: {
+        heroLine: "Web and mobile applications built for your business",
+        heroText: "Ibda3 Digital builds custom applications in Marrakech to improve your customers' experience, simplify how you run your business and digitise your business processes.",
+        types: {
+          title: "Applications for your business needs",
+          items: [
+            { name: "Mobile apps", text: "iOS and Android solutions for your customers and your team." },
+            { name: "Web apps", text: "tools you can use straight from a browser." },
+            { name: "Management apps", text: "information in one place and simpler operations." },
+            { name: "Dashboards", text: "track your indicators and visualise your data." },
+            { name: "Integrations & automation", text: "connect your tools and cut down on manual tasks.", page: "ai-automation" },
+          ],
+        },
+        faq: [
+          { q: "How much does it cost to develop an app?", a: "The budget depends on the features, the target platforms and the integrations needed. We prepare a quote tailored to your project." },
+          { q: "What is the difference between a web app and a mobile app?", a: "A web app runs in a browser, while a mobile app is installed on a smartphone. We help you choose the right solution." },
+          { q: "Can you connect an app to our existing system?", a: "Yes, subject to technical compatibility and the access available. We review the integration options before development." },
+          { q: "Can you build a first MVP version?", a: "Yes. A first version lets you test the essential features before investing in fuller development." },
+          { q: "Do you offer support after launch?", a: "We offer maintenance, support and further development tailored to the project's needs." },
+        ],
+      },
+    },
     visuals: {
       sample: "Illustrative interface",
       site: "your-site.com",
@@ -186,6 +301,58 @@ export const SD: Record<SdLocale, Copy> = {
     },
   },
   ar: {
+    seeService: "اكتشف الخدمة",
+    commercial: {
+      web: {
+        heroLine: "موقع إلكتروني مصمَّم لتنمية نشاطك",
+        heroText: "ننشئ مواقع إلكترونية احترافية في مراكش، تناسب هويتك وقطاعك وأهدافك: جذب العملاء، أو تلقّي طلبات عروض الأسعار، أو تسهيل الحجوزات.",
+        types: {
+          title: "أيّ موقع إلكتروني يناسب شركتك؟",
+          items: [
+            { name: "موقع تعريفي", text: "قدّم شركتك وخدماتك ومعلومات الاتصال بك." },
+            { name: "موقع حجز", text: "مكّن عملاءك من الحجز مباشرة عبر الإنترنت.", page: "booking" },
+            { name: "متجر إلكتروني", text: "بِع منتجاتك عبر متجر يناسب نشاطك.", page: "ecommerce" },
+            { name: "إعادة تصميم الموقع", text: "حدّث موقعك الحالي وحسّن تجربة المستخدم فيه.", page: "website-repair" },
+            { name: "منصة مخصّصة", text: "طوّر وظائف تلائم احتياجاتك الخاصة." },
+          ],
+        },
+        convert: {
+          title: "حوّل زوارك إلى عملاء",
+          text: "الموقع الاحترافي يجب أن يتجاوز التصميم. ندمج فيه، حسب احتياجاتك، وظائف تسهّل مسار عملائك: التواصل عبر واتساب، ونماذج طلب عرض السعر، والحجز عبر الإنترنت، وعرض خدماتك، وتحسين الظهور في نتائج البحث المحلية.",
+          page: "seo",
+          link: "المزيد عن تحسين محركات البحث",
+        },
+        faq: [
+          { q: "كم تكلفة إنشاء موقع إلكتروني في مراكش؟", a: "يتوقف السعر على عدد الصفحات والتصميم والوظائف المطلوبة. نعدّ لك عرض سعر مخصّصًا بعد دراسة مشروعك." },
+          { q: "كم يستغرق إنشاء موقع إلكتروني؟", a: "تتوقف المدة على مدى تعقيد المشروع وجاهزية المحتوى. نحدّد معك جدولًا زمنيًا قبل بدء التطوير." },
+          { q: "هل يمكنكم تحسين موقعي الحالي؟", a: "نعم. نقدّم تشخيصًا مجانيًا لتحديد مشاكل التصميم والأداء والظهور في محركات البحث وتجربة المستخدم." },
+          { q: "هل يمكنكم دمج واتساب والحجوزات؟", a: "نعم. يمكننا إضافة أزرار واتساب ونماذج وأنظمة حجز تناسب نشاطك." },
+          { q: "هل سيظهر موقعي على Google؟", a: "ندمج الأسس التقنية لتحسين محركات البحث. أمّا الترتيب فيتوقف بعد ذلك على المنافسة والمحتوى والتحسينات المستمرة." },
+          { q: "هل سأتمكن من تعديل موقعي بعد تسليمه؟", a: "حسب الحل المعتمد، تتيح لك لوحة إدارة تعديل محتواك. كما نقدّم خدمات الصيانة والمرافقة." },
+        ],
+      },
+      mobile: {
+        heroLine: "تطبيقات ويب وموبايل تناسب شركتك",
+        heroText: "تطوّر إبداع ديجيتال تطبيقات مخصّصة في مراكش لتحسين تجربة عملائك، وتبسيط إدارة نشاطك، ورقمنة عملياتك.",
+        types: {
+          title: "تطبيقات تلبّي احتياجات عملك",
+          items: [
+            { name: "تطبيقات الموبايل", text: "حلول لـ iOS و Android لعملائك وفريقك." },
+            { name: "تطبيقات الويب", text: "أدوات تعمل مباشرة من المتصفح." },
+            { name: "تطبيقات الإدارة", text: "تجميع المعلومات في مكان واحد وتبسيط العمليات." },
+            { name: "لوحات المتابعة", text: "تتبّع المؤشرات وعرض البيانات بصريًا." },
+            { name: "الربط والأتمتة", text: "ربط أدواتك وتقليل المهام اليدوية.", page: "ai-automation" },
+          ],
+        },
+        faq: [
+          { q: "كم تكلفة تطوير تطبيق؟", a: "تتوقف الميزانية على الوظائف والمنصات المستهدفة والربط المطلوب مع أنظمة أخرى. نعدّ لك عرض سعر يناسب مشروعك." },
+          { q: "ما الفرق بين تطبيق الويب وتطبيق الموبايل؟", a: "يعمل تطبيق الويب من المتصفح، بينما يُثبَّت تطبيق الموبايل على الهاتف الذكي. نساعدك على اختيار الحل المناسب." },
+          { q: "هل يمكنكم ربط تطبيق بنظامنا الحالي؟", a: "نعم، شريطة التوافق التقني وتوفّر صلاحيات الوصول. ندرس إمكانيات الربط قبل بدء التطوير." },
+          { q: "هل يمكنكم تطوير نسخة أولى (MVP)؟", a: "نعم. تتيح النسخة الأولى اختبار الوظائف الأساسية قبل الاستثمار في تطوير أشمل." },
+          { q: "هل تقدّمون مرافقة بعد الإطلاق؟", a: "نقدّم حلولًا للصيانة والدعم والتطوير تناسب احتياجات المشروع." },
+        ],
+      },
+    },
     visuals: {
       sample: "واجهة توضيحية",
       site: "your-site.ma",

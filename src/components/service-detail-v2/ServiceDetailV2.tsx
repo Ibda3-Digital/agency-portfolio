@@ -101,6 +101,8 @@ export default function ServiceDetailV2(p: ServiceDetailProps) {
   const c = SD[locale];
   const svc = c.services[p.slug];
   const screen = SCREENS[p.slug];
+  const com = c.commercial[p.slug];
+  const colon = locale === "fr" ? " : " : ": ";
   const num = (i: number) => String(i + 1).padStart(2, "0");
 
   return (
@@ -122,7 +124,14 @@ export default function ServiceDetailV2(p: ServiceDetailProps) {
             </nav>
             <Eyebrow>{c.eyebrow}</Eyebrow>
             <h1 id="sd-title" className={s.h1}><Accent text={p.heading ?? p.title} /></h1>
-            <p className={s.lead}>{p.tagline}</p>
+            {com ? (
+              <>
+                <p className={`${s.lead} ${s.leadTight}`}>{com.heroLine}</p>
+                <p className={s.heroSub}>{com.heroText}</p>
+              </>
+            ) : (
+              <p className={s.lead}>{p.tagline}</p>
+            )}
             <div className={s.ctas} data-wa-placement="service_hero" data-wa-service={p.slug}>
               <Link href={p.contactHref} className={s.btnBlue}>
                 {p.ctaButton}
@@ -190,6 +199,34 @@ export default function ServiceDetailV2(p: ServiceDetailProps) {
           </div>
         </div>
       </section>
+
+      {/* Types of site / app (web, mobile only), with links to the matching service pages */}
+      {com && (
+        <section className={s.types} aria-labelledby="sd-types">
+          <div className={s.container}>
+            <h2 id="sd-types" className={s.h2} data-rv="">{com.types.title}</h2>
+            <ul className={s.typeGrid} data-rv="">
+              {com.types.items.map((it) => (
+                <li key={it.name}>
+                  <p><strong>{it.name}</strong>{colon}{it.text}</p>
+                  {it.page && <Link href={`/services/${it.page}`} className={s.typeLink}>{c.seeService} <Arrow /></Link>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+      {com?.convert && (
+        <section className={s.convert} aria-labelledby="sd-convert">
+          <div className={`${s.container} ${s.split}`}>
+            <h2 id="sd-convert" className={s.h2} data-rv="">{com.convert.title}</h2>
+            <div data-rv="">
+              <p className={s.intro}>{com.convert.text}</p>
+              <Link href={`/services/${com.convert.page}`} className={s.typeLink}>{com.convert.link} <Arrow /></Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Process: dark, vertical numbered timeline */}
       <section className={s.process} aria-labelledby="sd-process">

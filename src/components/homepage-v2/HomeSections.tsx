@@ -47,6 +47,7 @@ const Svg = ({ children, size = 30 }: { children: React.ReactNode; size?: number
 export default async function HomeSections({ locale }: { locale: HV2Locale }) {
   const c = SEC[locale] ?? SEC.fr;
   const rtl = locale === "ar";
+  const colon = locale === "fr" ? " : " : ": ";
   const wa = await getTranslations({ locale, namespace: "WhatsApp" });
   const waUrl = buildWhatsAppUrl(wa("prefill_general"));
 
@@ -56,6 +57,14 @@ export default async function HomeSections({ locale }: { locale: HV2Locale }) {
   return (
     <div className={`${s.wrap} ${alexandria.variable} ${tajawal.variable}`} dir={rtl ? "rtl" : "ltr"} lang={locale}>
       <Reveal />
+
+      {/* 02b — intro: the approved supporting text lives here because the hero's pixel layout has no room for it */}
+      <section className={`${s.sec} ${s.copySec}`} aria-labelledby="hv2-intro">
+        <div className={s.inner} data-rv>
+          <h2 id="hv2-intro" className={s.copyH2}>{c.intro.title}</h2>
+          <p className={s.lead}>{c.intro.text}</p>
+        </div>
+      </section>
 
       {/* 03 — solutions: approved pre-rendered artwork (Blender) + real HTML copy and links */}
       <section className={s.sol} id="solutions" aria-labelledby="hv2-sol">
@@ -91,6 +100,21 @@ export default async function HomeSections({ locale }: { locale: HV2Locale }) {
               </Link>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* 03b — sectors */}
+      <section className={`${s.sec} ${s.copySec}`} aria-labelledby="hv2-sectors">
+        <div className={s.inner}>
+          <h2 id="hv2-sectors" className={s.copyH2} data-rv>{c.sectors.title}</h2>
+          <ul className={s.sectorList} data-rv>
+            {c.sectors.items.map(([name, text, page]) => (
+              <li key={name}>
+                <p className={s.p}><b>{name}</b>{colon}{text}</p>
+                <Link href={`/services/${page}`} className={s.copyLink}>{c.sectors.more} <Arrow /></Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -196,6 +220,15 @@ export default async function HomeSections({ locale }: { locale: HV2Locale }) {
             <DiagnosisForm waUrl={waUrl} />
             <a href={waUrl} target="_blank" rel="noopener noreferrer" className={s.waLink} data-wa-placement="home_hero">{c.diag.or} <Arrow /></a>
           </div>
+        </div>
+      </section>
+
+      {/* 06a — why Ibda3 Digital */}
+      <section className={`${s.sec} ${s.copySec}`} aria-labelledby="hv2-why">
+        <div className={s.inner} data-rv>
+          <h2 id="hv2-why" className={s.copyH2}>{c.why.title}</h2>
+          <p className={s.lead}>{c.why.text}</p>
+          <Link href="/about" className={s.copyLink}>{c.why.about} <Arrow /></Link>
         </div>
       </section>
 
