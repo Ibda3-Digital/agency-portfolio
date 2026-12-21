@@ -106,8 +106,8 @@ type Props = {
   params: Promise<{ locale: string }>;
 };
 
-// Verified public profiles: Instagram and TikTok are the ones listed on the Google Business Profile;
-// the Maps URL is the profile itself (cid of the verified "Ibda3 Digital" listing).
+// Public profiles checked 2026-12-21: the Maps cid is the "Ibda3 Digital" listing (same phone, website ibda3digital.com);
+// Instagram and TikTok are the brand's own accounts (their posts link to ibda3digital.com).
 const GOOGLE_BUSINESS_PROFILE = "https://www.google.com/maps?cid=15295037669437291083";
 const SAME_AS = [
   "https://www.instagram.com/ibda3digital/",
