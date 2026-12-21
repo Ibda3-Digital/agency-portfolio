@@ -50,6 +50,8 @@ export type ContactCopy = {
   next: string;
   submit: string;
   orChat: string;
+  /** Click-to-call line under the WhatsApp button (number shown as written). */
+  call: string;
   chat: string;
   msgType: string;
   msgGoals: string;
@@ -93,6 +95,7 @@ export const CONTACT: Record<ContactLocale, ContactCopy> = {
     next: "Continuer",
     submit: "Envoyer ma demande",
     orChat: "Ou discutez directement avec nous",
+    call: "Ou appelez-nous :",
     chat: "Discuter sur WhatsApp",
     msgType: "Projet",
     msgGoals: "Objectifs",
@@ -138,6 +141,7 @@ export const CONTACT: Record<ContactLocale, ContactCopy> = {
     next: "Continue",
     submit: "Send my request",
     orChat: "Or chat with us directly",
+    call: "Or call us:",
     chat: "Chat on WhatsApp",
     msgType: "Project",
     msgGoals: "Goals",
@@ -183,6 +187,7 @@ export const CONTACT: Record<ContactLocale, ContactCopy> = {
     next: "متابعة",
     submit: "أرسل طلبي",
     orChat: "أو تحدّث معنا مباشرة",
+    call: "أو اتصل بنا:",
     chat: "تحدّث على واتساب",
     msgType: "المشروع",
     msgGoals: "الأهداف",

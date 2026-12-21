@@ -4,13 +4,15 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { tajawal } from "@/components/home-v2/fonts";
-import { SERVICE_GROUPS, groupHref } from "@/lib/services-catalog";
+import { DETAIL_PAGE_IDS, serviceForPage } from "@/lib/services-catalog";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import s from "./footer.module.css";
 
 // Compact Footer V2 (design-exploration/footer-v2). The previous footer is kept in
 // src/components/footer-legacy/LegacyFooter.tsx for rollback.
 const INSTAGRAM = "https://www.instagram.com/ibda3digital/";
+// Click-to-call: the business number (same as WhatsApp and the Google Business Profile).
+const PHONE_TEL = "tel:+212625461645";
 const COMPANY = [
   ["/about", "about"],
   ["/portfolio", "portfolio"],
@@ -29,6 +31,11 @@ const ICONS = {
   whatsapp: (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M17.5 14.4c-.3-.1-1.8-.9-2-1s-.5-.1-.7.1-.8 1-.9 1.2-.3.2-.6.1a8.1 8.1 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6a1.1 1.1 0 0 0-.8.4 3.4 3.4 0 0 0-1 2.5 5.9 5.9 0 0 0 1.2 3.1 13.4 13.4 0 0 0 5.2 4.6c1.9.8 2.7.9 3.6.8a3.1 3.1 0 0 0 2-1.4 2.5 2.5 0 0 0 .2-1.4c-.1-.1-.3-.2-.6-.3zM12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8zm0-21.6A11.8 11.8 0 0 0 1.8 17.9L.2 23.8l6-1.6A11.8 11.8 0 1 0 12 .2z" />
+    </svg>
+  ),
+  phone: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" d="M5 3.5h3.5l1.5 4.5-2.2 1.4a11 11 0 0 0 5.8 5.8l1.4-2.2 4.5 1.5V18a2 2 0 0 1-2 2A16 16 0 0 1 3 5.5a2 2 0 0 1 2-2Z" />
     </svg>
   ),
   email: (
@@ -52,6 +59,7 @@ export default function Footer() {
     // "Instagram" is a brand name: the same label in every language.
     { href: INSTAGRAM, icon: ICONS.instagram, label: "Instagram", value: "@ibda3digital", external: true },
     { href: buildWhatsAppUrl(wa("prefill_general")), icon: ICONS.whatsapp, label: contact("label_whatsapp"), value: contact("info_phone"), external: true },
+    { href: PHONE_TEL, icon: ICONS.phone, label: contact("label_phone"), value: contact("info_phone"), external: false },
     { href: `mailto:${email}`, icon: ICONS.email, label: contact("label_email"), value: email, external: false },
   ];
 
@@ -68,10 +76,10 @@ export default function Footer() {
           <nav aria-labelledby="footer-services">
             <h2 className={s.colH} id="footer-services">{t("services")}</h2>
             <ul className={s.links}>
-              {/* The three service groups (shared catalog), each to its section of the Services page. */}
-              {SERVICE_GROUPS.map((g) => (
-                <li key={g.id}>
-                  <Link href={groupHref(g.id)}>{sv(`group_${g.msg}_title`)}</Link>
+              {/* Every service with its own page (shared catalog), so each is one click from any page. */}
+              {DETAIL_PAGE_IDS.map((id) => (
+                <li key={id}>
+                  <Link href={`/services/${id}`}>{sv(`${serviceForPage(id).msg}_title`)}</Link>
                 </li>
               ))}
             </ul>

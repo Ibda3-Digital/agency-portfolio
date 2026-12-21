@@ -61,6 +61,10 @@ export default async function ContactV2({ locale, initialService = null }: { loc
                 <span className={s.waIcon}>{WA_ICON}</span>
                 {c.chat}
               </a>
+              <p className={s.call}>
+                {c.call}{" "}
+                <a href="tel:+212625461645" dir="ltr">+212 625 461 645</a>
+              </p>
             </div>
           </div>
         </div>

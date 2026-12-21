@@ -296,23 +296,32 @@ export default function HomepageV2({ locale, embedded = false }: { locale: HV2Lo
             {/* hero */}
             <div ref={heroRef} className={s.hero} style={{ transformOrigin: `${kv(ox, oxm)} ${kv(D.heroZoom.oy, M.heroZoom.oy)}` }}>
               <span className={s.sq} style={at2((l) => ({ x: l.eyebrow.x, y: l.eyebrow.y + 3, w: l.eyebrow.sq, h: l.eyebrow.sq }))} />
-              <p className={s.eyebrow} style={{ ...at2((l) => ({ x: l.eyebrow.tx, y: l.eyebrow.y })), ...fs2((l) => ({ fs: l.eyebrow.fs, lh: l.eyebrow.fs * 1.2 })), margin: 0 }}>
-                {c.eyebrow}
-              </p>
-              <h1 className={s.h1} style={{ ...at2((l) => l.h1), ...fs2((l) => l.h1) }}>
-                {c.title.map((t, i) => (
-                  <span key={i} className={s.line}>
-                    <span>
-                      {t}
-                      {i === c.title.length - 1 && (
-                        <>
-                          {" "}
-                          <span className={s.blue}>{c.highlight}</span>
-                        </>
-                      )}
+              {/* SEO: one H1 = the eyebrow ("Agence web et digitale à Marrakech") + the outcome headline.
+                  display: contents keeps both children positioned exactly as before (no box of its own). */}
+              <h1 style={{ display: "contents" }}>
+                <span className={s.eyebrow} style={{ ...at2((l) => ({ x: l.eyebrow.tx, y: l.eyebrow.y })), ...fs2((l) => ({ fs: l.eyebrow.fs, lh: l.eyebrow.fs * 1.2 })), margin: 0 }}>
+                  {c.eyebrow}
+                  {/* separator for the heading's text; collapses at the line end, so nothing renders */}
+                  {" "}
+                </span>
+                <span className={s.h1} style={{ ...at2((l) => l.h1), ...fs2((l) => l.h1) }}>
+                  {c.title.map((t, i) => (
+                    <span key={i} className={s.line}>
+                      <span>
+                        {t}
+                        {i === c.title.length - 1 ? (
+                          <>
+                            {" "}
+                            <span className={s.blue}>{c.highlight}</span>
+                          </>
+                        ) : (
+                          // word space between lines for the heading text (invisible at the end of a block line)
+                          " "
+                        )}
+                      </span>
                     </span>
-                  </span>
-                ))}
+                  ))}
+                </span>
               </h1>
               <p className={s.lead} style={{ ...at2((l) => l.lead), ...fs2((l) => l.lead) }}>
                 {c.lead}
