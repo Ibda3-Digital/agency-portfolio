@@ -23,7 +23,7 @@ export default async function AboutPage({
 }) {
   const { locale } = await params;
   const f = (ABOUT[locale as AboutLocale] ?? ABOUT.fr).founder;
-  // Founder: name, role and degree only, as provided by the owner (no invented credentials or experience).
+  // Founder: name, role and a short description of his work only (no credentials or experience claims).
   const person = {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -32,7 +32,7 @@ export default async function AboutPage({
     jobTitle: f.role,
     worksFor: ORG_REF,
     url: `${SITE_URL}/${locale}/about`,
-    hasCredential: { "@type": "EducationalOccupationalCredential", credentialCategory: "degree", name: `${f.degree} — ${f.field}` },
+    description: f.text,
   };
   return (
     <>

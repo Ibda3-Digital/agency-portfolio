@@ -8,8 +8,8 @@ export type AboutCopy = {
   storyTitle: string;
   story: [string, string];
   stats: { projects: string; custom: string; customLabel: string; base: string; city: string };
-  /** Founder: only the facts provided by the owner (name, role, degree). No invented experience or credentials. */
-  founder: { title: string; name: string; role: string; text: string; degree: string; field: string };
+  /** Founder: name, role and a short description of his work only. No credentials or experience claims. */
+  founder: { title: string; name: string; role: string; text: string };
   valuesTitle: string;
   values: [Value, Value, Value, Value];
   ctaTitle: [string, string];
@@ -32,9 +32,7 @@ export const ABOUT: Record<AboutLocale, AboutCopy> = {
       title: "Le fondateur",
       name: "Ayoub Khyat",
       role: "Fondateur et développeur web",
-      text: "Ayoub Khyat a fondé Ibda3 Digital à Marrakech. Développeur web, il est titulaire d’une licence en développement web et programmation.",
-      degree: "Licence",
-      field: "Développement web et programmation",
+      text: "Ayoub Khyat a fondé Ibda3 Digital à Marrakech. Développeur web, il conçoit et développe des sites web, des applications et des solutions digitales pour les entreprises.",
     },
     valuesTitle: "Nos valeurs",
     values: [
@@ -61,9 +59,7 @@ export const ABOUT: Record<AboutLocale, AboutCopy> = {
       title: "The founder",
       name: "Ayoub Khyat",
       role: "Founder and web developer",
-      text: "Ayoub Khyat founded Ibda3 Digital in Marrakech. A web developer, he holds a bachelor’s degree in web development and programming.",
-      degree: "Bachelor’s degree",
-      field: "Web development and programming",
+      text: "Ayoub Khyat founded Ibda3 Digital in Marrakech. A web developer, he designs and builds websites, applications and digital solutions for businesses.",
     },
     valuesTitle: "Our values",
     values: [
@@ -90,9 +86,7 @@ export const ABOUT: Record<AboutLocale, AboutCopy> = {
       title: "المؤسس",
       name: "Ayoub Khyat",
       role: "مؤسس ومطوّر ويب",
-      text: "أسّس Ayoub Khyat وكالة إبداع ديجيتال في مراكش. وهو مطوّر ويب حاصل على إجازة في تطوير الويب والبرمجة.",
-      degree: "إجازة",
-      field: "تطوير الويب والبرمجة",
+      text: "أسّس Ayoub Khyat وكالة إبداع ديجيتال في مراكش. وهو مطوّر ويب يصمّم ويطوّر مواقع إلكترونية وتطبيقات وحلولاً رقمية للمقاولات.",
     },
     valuesTitle: "قيمنا",
     values: [

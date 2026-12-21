@@ -46,12 +46,16 @@ test("business schema: no geo coordinates, Marrakech service areas kept, founder
   assert.match(readFileSync("src/components/Footer.tsx", "utf8"), /info_hours/);
 });
 
-test("founder facts are only the provided ones", () => {
+test("founder: name, role and work description only; no academic or experience claims", () => {
   for (const l of LOCALES) {
     const f = ABOUT[l].founder;
     assert.equal(f.name, "Ayoub Khyat");
-    assert.doesNotMatch(f.text, /\b\d+\b|\bans\b|years|سنوات|expert/i, `${l}: no experience claims`);
+    assert.doesNotMatch(JSON.stringify(f), /\b\d+\b|\bans\b|years|سنوات|expert|licence|bachelor|degree|diplôme|diploma|إجازة|شهادة/i, `${l}: no credentials or experience claims`);
   }
+});
+
+test("Person schema carries no credential", () => {
+  assert.doesNotMatch(readFileSync("src/app/[locale]/about/page.tsx", "utf8"), /hasCredential|EducationalOccupationalCredential/);
 });
 
 test("breadcrumb JSON-LD lists localized absolute URLs in order", () => {

@@ -88,19 +88,10 @@ export default async function AboutV2({ locale }: { locale: string }) {
           </div>
           <div className={s.storyText}>
             <p className={s.storyLead}>
-              {rtl ? <bdi dir="ltr">{c.founder.name}</bdi> : c.founder.name}, {c.founder.role}
+              {rtl ? <bdi dir="ltr">{c.founder.name}</bdi> : c.founder.name}{rtl ? "، " : ", "}{c.founder.role}
             </p>
             <p>{c.founder.text}</p>
           </div>
-          <ul className={s.stats}>
-            <li>
-              <span className={s.statIcon} aria-hidden>{STAT_ICONS[1]}</span>
-              <span>
-                <strong className={s.statValue}>{c.founder.degree}</strong>
-                <span className={s.statLabel}>{c.founder.field}</span>
-              </span>
-            </li>
-          </ul>
         </div>
       </section>
 
