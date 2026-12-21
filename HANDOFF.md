@@ -157,3 +157,14 @@
 - Checks: tsc + touched-file eslint clean; npm test 876: 785 pass / 0 fail / 91 skip (new tests/commercial-copy.test.ts); npm run build 157/157. Local prod :3214 (no DB): 42 pages 1 h1 (unchanged text), self canonical, 4 hreflang, 0 overflow 1440/390; FAQ visible == FAQPage JSON-LD on web (6), mobile (5), seo (3) FR/EN/AR; sitemap 78; old-host redirect unchanged. Section shots E:\tmp\seo-p2\{sec,el}.
 - Note: ServiceDetail.mobile_title change also renames the /services/mobile Service JSON-LD name + breadcrumb.
 - Next: user reviews EN/AR wording + Vercel preview; merge/deploy need approval.
+
+## SEO PHASE 2B FREE DIAGNOSIS PAGE (2026-12-21) — branch seo/phase2-diagnostic, worktree E:\Development\worktrees\ibda3-seo-diag, from main cc49063; UNCOMMITTED, not built/tested yet
+- New page /[locale]/diagnostic-gratuit (same slug FR/EN/AR): src/app/[locale]/diagnostic-gratuit/page.tsx; copy src/components/diagnostic-v2/diagnostic-copy.ts (FR approved direction, EN/AR by agent, need review); small CSS diagnostic.module.css; reuses service-detail.module.css + homepage .dgHost/.dxForm.
+- Structure: navy hero (breadcrumb, H1, intro, CTA #formulaire + WhatsApp, trust items from Diagnosis messages) with the existing DiagnosisForm on the end side; 5 checks; 3-step timeline; links to website-repair/seo/web; 5 FAQ (= FAQPage JSON-LD); final CTA.
+- Form/API/CRM/human approval untouched. DiagnosisForm gets optional pageType (default "home"); page passes "diagnostic"; its error WhatsApp placement becomes diagnostic_page_error off the homepage. analytics: PageType "diagnostic", pageTypeFromPath maps diagnostic-gratuit. WA placements diagnostic_page / diagnostic_page_cta.
+- Seo.diag_title/diag_desc + Footer.diagnostic (fr/en/ar); footer Agence column link; sitemap + next.config unprefixed redirect; homepage diag section gets one "En savoir plus sur le diagnostic" link (DX.homeLink).
+- FAQ delay states 24–48 h because the homepage diag copy already says "Analyse rapide (24–48h)".
+- Tests: new tests/diagnostic-page.test.ts; analytics/sitemap/html-lang lists updated.
+- Next: tsc, npm test, build, 390px/RTL check; then commit/push/PR on approval. No merge/deploy.
+- Checks (2026-12-21): tsc + touched-file eslint clean; npm test 878: 787 pass / 0 fail / 91 skip; npm run build ok (route dynamic like /contact). Local prod :3215: FR/EN/AR 200, 1 H1, self canonical, 4 hreflang, FAQ visible == FAQPage JSON-LD (5), form present, placements diagnostic_page / diagnostic_page_cta; homepage #diagnostic + home_hero unchanged; footer link; sitemap 81 (+3); /diagnostic-gratuit -> 308 /fr. Shots E:\tmp\seo-p2\diag.
+- Open: FAQ states "24 à 48 h" (reuses homepage "Analyse rapide (24–48h)"); EN/AR wording needs user review. PR open, NOT merged/deployed.

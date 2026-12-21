@@ -19,7 +19,7 @@ import {
   type DiagnosisField as Field,
   type DiagnosisValues as Values,
 } from "@/lib/diagnosis";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, type PageType } from "@/lib/analytics";
 import { Link } from "@/i18n/navigation";
 import s from "./home.module.css";
 
@@ -32,7 +32,7 @@ const id = (f: Field) => `dg-${f}`;
  * The request is saved as a CRM lead through the shared contact path
  * (lib/contact-submit); the site itself is never fetched or changed.
  */
-export default function DiagnosisForm({ waUrl }: { waUrl: string }) {
+export default function DiagnosisForm({ waUrl, pageType = "home" }: { waUrl: string; pageType?: PageType }) {
   const t = useTranslations("Diagnosis");
   const c = useTranslations("Contact");
   const v = useTranslations("Validation");
@@ -133,7 +133,7 @@ export default function DiagnosisForm({ waUrl }: { waUrl: string }) {
       // Same template params as the contact form (see emailParams).
       emailjs.send(cfg.serviceId, cfg.templateId, emailParams(inquiry), { publicKey: cfg.publicKey }),
     );
-    if (track) trackEvent("generate_lead", { method: "diagnosis_form", service: "website-repair", locale, page_type: "home" });
+    if (track) trackEvent("generate_lead", { method: "diagnosis_form", service: "website-repair", locale, page_type: pageType });
     setOutcome(result);
     if (result === "success" || result === "email_only") {
       setStatus("success");
@@ -223,7 +223,7 @@ export default function DiagnosisForm({ waUrl }: { waUrl: string }) {
           {status === "error" && (
             <div className={s.dgAlert} role="alert" tabIndex={-1} ref={alertRef}>
               {outcome === "rate_limited" ? c("form_error_rate_limited") : c("form_error")}{" "}
-              <a href={waUrl} target="_blank" rel="noopener noreferrer" data-wa-placement="home_diagnosis_error">WhatsApp</a>
+              <a href={waUrl} target="_blank" rel="noopener noreferrer" data-wa-placement={pageType === "home" ? "home_diagnosis_error" : "diagnostic_page_error"}>WhatsApp</a>
             </div>
           )}
 

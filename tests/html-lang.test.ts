@@ -54,7 +54,7 @@ test("the root layout sets lang and dir from the request locale", () => {
 const BASE = process.env.HTML_LANG_BASE_URL?.replace(/\/$/, "") ?? "";
 const live = BASE ? false : "set HTML_LANG_BASE_URL to a running build to check the served HTML";
 const EXPECTED = { fr: "ltr", en: "ltr", ar: "rtl" } as const;
-const PAGES = ["", "/services", "/services/web", "/portfolio", "/blog", "/blog/pourquoi-site-web-2026", "/about", "/contact"];
+const PAGES = ["", "/services", "/services/web", "/portfolio", "/blog", "/blog/pourquoi-site-web-2026", "/about", "/contact", "/diagnostic-gratuit"];
 
 async function fetchPage(path: string, cookie?: string) {
   const res = await fetch(`${BASE}${path}`, { redirect: "manual", headers: cookie ? { cookie } : {} });

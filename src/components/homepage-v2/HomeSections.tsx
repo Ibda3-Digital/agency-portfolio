@@ -10,6 +10,7 @@ import DiagnosisForm from "@/components/home-v2/DiagnosisForm";
 import { alexandria, tajawal } from "@/components/home-v2/fonts";
 import type { HV2Locale } from "./copy";
 import { SEC } from "./sections-copy";
+import { DX } from "@/components/diagnostic-v2/diagnostic-copy";
 import ProjectShowcase from "./ProjectShowcase";
 import Reveal from "./Reveal";
 import SolutionsFx from "./SolutionsFx";
@@ -219,6 +220,8 @@ export default async function HomeSections({ locale }: { locale: HV2Locale }) {
           <div className={`${s.dgHost} ${s.dxForm}`} data-rv>
             <DiagnosisForm waUrl={waUrl} />
             <a href={waUrl} target="_blank" rel="noopener noreferrer" className={s.waLink} data-wa-placement="home_hero">{c.diag.or} <Arrow /></a>
+            <br />
+            <Link href="/diagnostic-gratuit" className={s.waLink}>{(DX[locale] ?? DX.fr).homeLink} <Arrow /></Link>
           </div>
         </div>
       </section>
