@@ -6,6 +6,7 @@ export const SITE_URL = "https://www.ibda3digital.com";
 /** One business entity for all structured data: defined once in the [locale] layout, referenced elsewhere. */
 export const ORG_ID = `${SITE_URL}/#organization`;
 export const ORG_REF = { "@id": ORG_ID } as const;
+export const FOUNDER_ID = `${SITE_URL}/#founder`;
 
 const LOCALES = ["fr", "en", "ar"] as const;
 

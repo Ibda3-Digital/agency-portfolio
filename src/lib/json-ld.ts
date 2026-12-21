@@ -1,3 +1,5 @@
+import { SITE_URL } from "@/lib/site";
+
 /**
  * Serialise structured data for a <script type="application/ld+json"> block.
  *
@@ -17,4 +19,18 @@ export function serializeJsonLd(data: unknown): string {
     .replace(/&/g, "\\u0026")
     .replace(LINE_SEPARATOR, "\\u2028")
     .replace(PARAGRAPH_SEPARATOR, "\\u2029");
+}
+
+/** BreadcrumbList for a localized page: [name, path] pairs, path "" = the locale home. */
+export function breadcrumbJsonLd(locale: string, items: [string, string][]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map(([name, path], i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name,
+      item: `${SITE_URL}/${locale}${path}`,
+    })),
+  };
 }

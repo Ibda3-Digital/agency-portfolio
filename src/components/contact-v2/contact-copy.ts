@@ -63,7 +63,7 @@ export const CONTACT: Record<ContactLocale, ContactCopy> = {
   fr: {
     eyebrow: "Contact",
     h1: ["Imaginez votre prochain", "projet."],
-    lead: "Dites-nous ce que vous voulez construire. En quelques étapes simples, nous comprenons votre besoin et vous proposons la meilleure approche.",
+    lead: "Dites-nous ce que vous voulez construire. En quelques étapes simples, nous comprenons votre besoin et vous proposons une approche adaptée.",
     step: (n) => `Étape ${n} sur 3`,
     q1: "Que souhaitez-vous créer ?",
     q2: "Quels sont vos objectifs ?",
@@ -101,7 +101,7 @@ export const CONTACT: Record<ContactLocale, ContactCopy> = {
     msgGoals: "Objectifs",
     msgBudget: "Budget",
     trust: [
-      { title: "Rapide", sub: "Un premier échange en quelques minutes." },
+      { title: "Horaires", sub: "Lundi – vendredi : 09:00 – 18:00" },
       { title: "Personnalisé", sub: "Des solutions adaptées à vos objectifs." },
       { title: "Sans engagement", sub: "Discutez librement avec notre équipe." },
     ],
@@ -109,7 +109,7 @@ export const CONTACT: Record<ContactLocale, ContactCopy> = {
   en: {
     eyebrow: "Contact",
     h1: ["Imagine your next", "project."],
-    lead: "Tell us what you want to build. In a few simple steps, we understand your needs and propose the best approach.",
+    lead: "Tell us what you want to build. In a few simple steps, we understand your needs and propose a suitable approach.",
     step: (n) => `Step ${n} of 3`,
     q1: "What would you like to create?",
     q2: "What are your goals?",
@@ -147,7 +147,7 @@ export const CONTACT: Record<ContactLocale, ContactCopy> = {
     msgGoals: "Goals",
     msgBudget: "Budget",
     trust: [
-      { title: "Fast", sub: "A first conversation within minutes." },
+      { title: "Opening hours", sub: "Monday–Friday: 09:00–18:00" },
       { title: "Personal", sub: "Solutions shaped around your goals." },
       { title: "No commitment", sub: "Talk freely with our team." },
     ],
@@ -155,7 +155,7 @@ export const CONTACT: Record<ContactLocale, ContactCopy> = {
   ar: {
     eyebrow: "تواصل معنا",
     h1: ["تخيّل مشروعك", "القادم."],
-    lead: "أخبرنا بما تريد بناءه. في خطوات بسيطة نفهم حاجتك ونقترح عليك أفضل مقاربة.",
+    lead: "أخبرنا بما تريد بناءه. في خطوات بسيطة نفهم حاجتك ونقترح عليك مقاربة مناسبة.",
     step: (n) => `الخطوة ${n} من 3`,
     q1: "ماذا تريد أن تُنشئ؟",
     q2: "ما هي أهدافك؟",
@@ -193,7 +193,7 @@ export const CONTACT: Record<ContactLocale, ContactCopy> = {
     msgGoals: "الأهداف",
     msgBudget: "الميزانية",
     trust: [
-      { title: "سريع", sub: "أول تواصل في دقائق." },
+      { title: "أوقات العمل", sub: "من الاثنين إلى الجمعة: 09:00 – 18:00" },
       { title: "مخصّص", sub: "حلول مكيّفة مع أهدافك." },
       { title: "دون التزام", sub: "تحدّث بحرية مع فريقنا." },
     ],

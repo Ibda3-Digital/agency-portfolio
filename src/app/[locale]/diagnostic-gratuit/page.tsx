@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { FaWhatsapp } from "react-icons/fa";
 import { Link } from "@/i18n/navigation";
 import { pageMetadata } from "@/lib/site";
-import { serializeJsonLd } from "@/lib/json-ld";
+import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/json-ld";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { serviceForPage } from "@/lib/services-catalog";
 import DiagnosisForm from "@/components/home-v2/DiagnosisForm";
@@ -94,6 +94,10 @@ export default async function DiagnosticPage({ params }: { params: Promise<{ loc
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(locale, [[nav("home"), ""], [c.crumb, "/diagnostic-gratuit"]])) }}
+      />
       <div className={`${s.wrap} ${alexandria.variable} ${tajawal.variable}`} dir={rtl ? "rtl" : "ltr"} lang={locale}>
         <Reveal />
 

@@ -31,7 +31,7 @@ export default async function ContactV2({ locale, initialService = null }: { loc
   );
   const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" } as const;
   const trustIcons = [
-    <svg key="b" viewBox="0 0 24 24" {...stroke} aria-hidden="true"><path d="M13 2 4.5 13.5H12L11 22l8.5-11.5H12L13 2Z" /></svg>,
+    <svg key="b" viewBox="0 0 24 24" {...stroke} aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>,
     <svg key="t" viewBox="0 0 24 24" {...stroke} aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><path d="M12 12l7-7M16 4.5h3.5V8" /></svg>,
     <svg key="h" viewBox="0 0 24 24" {...stroke} aria-hidden="true"><path d="m11 17 2 2a1.4 1.4 0 0 0 2-2M14 14l2.5 2.5a1.4 1.4 0 0 0 2-2l-3.9-3.9a2 2 0 0 0-2.8 0l-.9.9a1.4 1.4 0 1 1-2-2l2.8-2.8a3.6 3.6 0 0 1 4.5-.5l.5.3a2 2 0 0 0 1.4.3L22 6.5M21 15l-2-2M3 6.5l3.2.4a2 2 0 0 0 1.4-.3L8.4 6M3 13l6.5 6.5a1.4 1.4 0 0 0 2-2" /></svg>,
   ];

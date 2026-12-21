@@ -2,7 +2,7 @@
 
 The official website of Ibda3 Digital, a web development agency based in Marrakech, Morocco. Cinematic multi-language marketing site with portfolio, blog, contact flow, and an internal admin dashboard for project and lead management.
 
-**Live:** https://ibda3-digital.vercel.app/
+**Live:** https://www.ibda3digital.com/
 
 ## Public site features
 
@@ -81,4 +81,4 @@ ibda3-portfolio/
 
 Built and maintained by [Ayoub Khyat](https://github.com/AyoubKhyat) — full-stack developer, Marrakech.
 
-Freelance work available at [Ibda3 Digital](https://ibda3-digital.vercel.app/) and on [Fiverr](https://www.fiverr.com/ayoubkhyat). Languages: English · Français · العربية.
+Freelance work available at [Ibda3 Digital](https://www.ibda3digital.com/) and on [Fiverr](https://www.fiverr.com/ayoubkhyat). Languages: English · Français · العربية.

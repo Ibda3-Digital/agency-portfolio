@@ -151,7 +151,7 @@ export const SX: Record<SxLocale, Record<SectorSlug, Page>> = {
         { page: "seo", text: "être trouvé sur Google quand on cherche où manger." },
       ],
       faq: [
-        { q: "Combien coûte un site pour un restaurant ?", a: "Chaque site est sur devis : le prix dépend du nombre de pages, des langues et des fonctionnalités, comme la réservation. Le diagnostic gratuit permet de définir le besoin avant tout devis." },
+        { q: "Combien coûte un site pour un restaurant ?", a: "À partir de 2 500 MAD pour un site vitrine et 3 500 MAD avec réservation en ligne ; délais indicatifs de 5 à 10 jours et de 7 à 14 jours. Le prix final dépend du périmètre ; nom de domaine, hébergement et fonctionnalités avancées non inclus." },
         { q: "Vaut-il mieux une carte en ligne ou un menu PDF ?", a: "Une carte en texte sur le site se lit mieux sur téléphone, se met à jour plus facilement et peut être comprise par Google. Un PDF peut rester disponible en complément." },
         { q: "Comment fonctionne la réservation ?", a: "Selon votre organisation : un formulaire, un message WhatsApp prérempli que le client envoie lui-même, ou un système de réservation avec calendrier des disponibilités et confirmation par e-mail ou WhatsApp. La réservation reste confirmée par votre équipe." },
         { q: "Le site peut-il être en plusieurs langues ?", a: "Oui. Nous réalisons des sites en français, anglais et arabe, avec une version arabe de droite à gauche." },
@@ -192,7 +192,7 @@ export const SX: Record<SxLocale, Record<SectorSlug, Page>> = {
         { page: "seo", text: "être trouvé par les voyageurs qui cherchent sur Google." },
       ],
       faq: [
-        { q: "Combien coûte un site pour un riad ou un hôtel ?", a: "Le prix est établi sur devis, selon le nombre de chambres à présenter, les langues et le mode de réservation choisi. Le diagnostic gratuit sert à cadrer le projet avant le devis." },
+        { q: "Combien coûte un site pour un riad ou un hôtel ?", a: "À partir de 2 500 MAD pour un site vitrine et 3 500 MAD avec réservation en ligne ; délais indicatifs de 5 à 10 jours et de 7 à 14 jours. Le prix final dépend du périmètre ; nom de domaine, hébergement et fonctionnalités avancées non inclus." },
         { q: "Un site remplace-t-il Booking ou Airbnb ?", a: "Non, il les complète. Les plateformes restent utiles pour la visibilité ; votre site présente votre établissement à votre façon et permet aux voyageurs de vous contacter directement." },
         { q: "Les voyageurs peuvent-ils réserver directement ?", a: "Ils peuvent envoyer une demande de réservation par formulaire ou WhatsApp, ou passer par un calendrier des disponibilités avec confirmation par e-mail ou WhatsApp. Le paiement en ligne et la synchronisation avec les plateformes ne font pas partie de cette offre." },
         { q: "Le site peut-il être en plusieurs langues ?", a: "Oui : français, anglais et arabe, avec une version arabe de droite à gauche." },
@@ -233,7 +233,7 @@ export const SX: Record<SxLocale, Record<SectorSlug, Page>> = {
         { page: "seo", text: "apparaître quand on cherche un spa ou un salon près de chez soi." },
       ],
       faq: [
-        { q: "Combien coûte un site pour un spa ou un salon ?", a: "Chaque site est sur devis, selon le nombre de prestations, les langues et le mode de prise de rendez-vous. Le diagnostic gratuit aide à définir le besoin." },
+        { q: "Combien coûte un site pour un spa ou un salon ?", a: "À partir de 2 500 MAD pour un site vitrine et 3 500 MAD avec réservation en ligne ; délais indicatifs de 5 à 10 jours et de 7 à 14 jours. Le prix final dépend du périmètre ; nom de domaine, hébergement et fonctionnalités avancées non inclus." },
         { q: "Mes clientes peuvent-elles réserver un créneau en ligne ?", a: "Oui, selon le projet : demande par formulaire ou WhatsApp, ou système de réservation avec calendrier des disponibilités, confirmation par e-mail ou WhatsApp et notification à votre équipe." },
         { q: "Le site peut-il être relié à Instagram ?", a: "Oui. Le site renvoie vers votre compte et vos réseaux renvoient vers le site, pour que l’intérêt suscité sur Instagram aboutisse à un rendez-vous." },
         { q: "Le site peut-il être en plusieurs langues ?", a: "Oui : français, anglais et arabe, avec une version arabe de droite à gauche." },
@@ -273,7 +273,7 @@ export const SX: Record<SxLocale, Record<SectorSlug, Page>> = {
         { page: "seo", text: "being found on Google when people look for somewhere to eat." },
       ],
       faq: [
-        { q: "How much does a restaurant website cost?", a: "Every website is quoted individually: the price depends on the number of pages, languages and features such as bookings. The free diagnosis helps define what you need before any quote." },
+        { q: "How much does a restaurant website cost?", a: "From 2,500 MAD for a business website (typically 5–10 days) and 3,500 MAD with online booking (typically 7–14 days). The final price depends on the scope; domain name, hosting and advanced features are not included." },
         { q: "Is an online menu better than a PDF?", a: "A text menu on the site is easier to read on a phone, simpler to update and can be understood by Google. A PDF can still be offered alongside it." },
         { q: "How do bookings work?", a: "It depends on how you work: a form, a pre-filled WhatsApp message the guest sends themselves, or a booking system with an availability calendar and confirmation by e-mail or WhatsApp. Your team still confirms each booking." },
         { q: "Can the website be in several languages?", a: "Yes. We build websites in French, English and Arabic, with a right-to-left Arabic version." },
@@ -314,7 +314,7 @@ export const SX: Record<SxLocale, Record<SectorSlug, Page>> = {
         { page: "seo", text: "being found by travellers searching on Google." },
       ],
       faq: [
-        { q: "How much does a riad or hotel website cost?", a: "Pricing is quoted individually, based on the number of rooms to present, the languages and the booking method. The free diagnosis frames the project before the quote." },
+        { q: "How much does a riad or hotel website cost?", a: "From 2,500 MAD for a business website (typically 5–10 days) and 3,500 MAD with online booking (typically 7–14 days). The final price depends on the scope; domain name, hosting and advanced features are not included." },
         { q: "Does a website replace Booking.com or Airbnb?", a: "No, it complements them. Platforms remain useful for visibility; your website presents your property your way and lets travellers contact you directly." },
         { q: "Can guests book directly?", a: "They can send a booking request through a form or WhatsApp, or use an availability calendar with confirmation by e-mail or WhatsApp. Online payment and channel synchronisation are not part of this offer." },
         { q: "Can the website be in several languages?", a: "Yes: French, English and Arabic, with a right-to-left Arabic version." },
@@ -355,7 +355,7 @@ export const SX: Record<SxLocale, Record<SectorSlug, Page>> = {
         { page: "seo", text: "showing up when people search for a spa or salon nearby." },
       ],
       faq: [
-        { q: "How much does a spa or salon website cost?", a: "Every website is quoted individually, depending on the number of services, the languages and the booking method. The free diagnosis helps define what you need." },
+        { q: "How much does a spa or salon website cost?", a: "From 2,500 MAD for a business website (typically 5–10 days) and 3,500 MAD with online booking (typically 7–14 days). The final price depends on the scope; domain name, hosting and advanced features are not included." },
         { q: "Can clients book a time slot online?", a: "Yes, depending on the project: a request by form or WhatsApp, or a booking system with an availability calendar, confirmation by e-mail or WhatsApp and a notification to your team." },
         { q: "Can the website be linked to Instagram?", a: "Yes. The site links to your account and your social profiles link back to the site, so interest on Instagram leads to a booking." },
         { q: "Can the website be in several languages?", a: "Yes: French, English and Arabic, with a right-to-left Arabic version." },
@@ -395,7 +395,7 @@ export const SX: Record<SxLocale, Record<SectorSlug, Page>> = {
         { page: "seo", text: "الظهور على Google عندما يبحث الناس عن مكان لتناول الطعام." },
       ],
       faq: [
-        { q: "كم تبلغ تكلفة موقع لمطعم؟", a: "يُحدَّد سعر كل موقع بعرض خاص، حسب عدد الصفحات واللغات والوظائف مثل الحجز. ويساعد التشخيص المجاني على تحديد احتياجك قبل أي عرض سعر." },
+        { q: "كم تبلغ تكلفة موقع لمطعم؟", a: "ابتداءً من 2500 درهم للموقع التعريفي و3500 درهم مع الحجز عبر الإنترنت، بمدة تقديرية من 5 إلى 10 أيام ومن 7 إلى 14 يوماً. يتوقف السعر النهائي على نطاق المشروع، ولا يشمل اسم النطاق والاستضافة والوظائف المتقدمة." },
         { q: "هل القائمة على الموقع أفضل من ملف PDF؟", a: "القائمة المكتوبة على الموقع أسهل قراءةً على الهاتف وأسهل تحديثاً، ويستطيع Google فهمها. ويمكن إبقاء ملف PDF متاحاً إلى جانبها." },
         { q: "كيف يعمل الحجز؟", a: "حسب طريقة عملك: استمارة، أو رسالة واتساب جاهزة يرسلها الزبون بنفسه، أو نظام حجز بتقويم للمواعيد المتاحة وتأكيد عبر البريد الإلكتروني أو واتساب. ويبقى تأكيد كل حجز بيد فريقك." },
         { q: "هل يمكن أن يكون الموقع بعدة لغات؟", a: "نعم. ننجز مواقع بالفرنسية والإنجليزية والعربية، مع نسخة عربية من اليمين إلى اليسار." },
@@ -436,7 +436,7 @@ export const SX: Record<SxLocale, Record<SectorSlug, Page>> = {
         { page: "seo", text: "أن يجدك المسافرون عند البحث على Google." },
       ],
       faq: [
-        { q: "كم تبلغ تكلفة موقع لرياض أو فندق؟", a: "يُحدَّد السعر بعرض خاص، حسب عدد الغرف المعروضة واللغات وطريقة الحجز المختارة. ويساعد التشخيص المجاني على تأطير المشروع قبل عرض السعر." },
+        { q: "كم تبلغ تكلفة موقع لرياض أو فندق؟", a: "ابتداءً من 2500 درهم للموقع التعريفي و3500 درهم مع الحجز عبر الإنترنت، بمدة تقديرية من 5 إلى 10 أيام ومن 7 إلى 14 يوماً. يتوقف السعر النهائي على نطاق المشروع، ولا يشمل اسم النطاق والاستضافة والوظائف المتقدمة." },
         { q: "هل يعوّض الموقع منصتي Booking وAirbnb؟", a: "لا، بل يكمّلهما. تبقى المنصات مفيدة للظهور، بينما يعرض موقعك مؤسستك بطريقتك ويتيح للمسافرين التواصل معك مباشرة." },
         { q: "هل يمكن للضيوف الحجز مباشرة؟", a: "يمكنهم إرسال طلب حجز عبر استمارة أو واتساب، أو استخدام تقويم للمواعيد المتاحة مع تأكيد عبر البريد الإلكتروني أو واتساب. الدفع عبر الإنترنت والمزامنة مع المنصات ليسا ضمن هذا العرض." },
         { q: "هل يمكن أن يكون الموقع بعدة لغات؟", a: "نعم: الفرنسية والإنجليزية والعربية، مع نسخة عربية من اليمين إلى اليسار." },
@@ -477,7 +477,7 @@ export const SX: Record<SxLocale, Record<SectorSlug, Page>> = {
         { page: "seo", text: "الظهور عندما يبحث الناس عن سبا أو صالون قريب." },
       ],
       faq: [
-        { q: "كم تبلغ تكلفة موقع لسبا أو صالون؟", a: "يُحدَّد سعر كل موقع بعرض خاص، حسب عدد الخدمات واللغات وطريقة حجز المواعيد. ويساعد التشخيص المجاني على تحديد احتياجك." },
+        { q: "كم تبلغ تكلفة موقع لسبا أو صالون؟", a: "ابتداءً من 2500 درهم للموقع التعريفي و3500 درهم مع الحجز عبر الإنترنت، بمدة تقديرية من 5 إلى 10 أيام ومن 7 إلى 14 يوماً. يتوقف السعر النهائي على نطاق المشروع، ولا يشمل اسم النطاق والاستضافة والوظائف المتقدمة." },
         { q: "هل يمكن للزبونات حجز موعد عبر الإنترنت؟", a: "نعم، حسب المشروع: طلب عبر استمارة أو واتساب، أو نظام حجز بتقويم للمواعيد المتاحة وتأكيد عبر البريد الإلكتروني أو واتساب وإشعار لفريقك." },
         { q: "هل يمكن ربط الموقع بإنستغرام؟", a: "نعم. يحيل الموقع إلى حسابك، وتحيل حساباتك إلى الموقع، حتى يتحوّل الاهتمام على إنستغرام إلى موعد." },
         { q: "هل يمكن أن يكون الموقع بعدة لغات؟", a: "نعم: الفرنسية والإنجليزية والعربية، مع نسخة عربية من اليمين إلى اليسار." },

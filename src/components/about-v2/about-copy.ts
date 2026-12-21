@@ -8,6 +8,8 @@ export type AboutCopy = {
   storyTitle: string;
   story: [string, string];
   stats: { projects: string; custom: string; customLabel: string; base: string; city: string };
+  /** Founder: name, role and a short description of his work only. No credentials or experience claims. */
+  founder: { title: string; name: string; role: string; text: string };
   valuesTitle: string;
   values: [Value, Value, Value, Value];
   ctaTitle: [string, string];
@@ -26,9 +28,15 @@ export const ABOUT: Record<AboutLocale, AboutCopy> = {
       "Nous accompagnons des entreprises de différents secteurs dans la création de solutions digitales modernes, performantes et adaptées à leurs objectifs réels.",
     ],
     stats: { projects: "Projets au portfolio", custom: "Sur mesure", customLabel: "Solutions adaptées à vos besoins", base: "Notre base", city: "Marrakech" },
+    founder: {
+      title: "Le fondateur",
+      name: "Ayoub Khyat",
+      role: "Fondateur et développeur web",
+      text: "Ayoub Khyat a fondé Ibda3 Digital à Marrakech. Développeur web, il conçoit et développe des sites web, des applications et des solutions digitales pour les entreprises.",
+    },
     valuesTitle: "Nos valeurs",
     values: [
-      { title: "Résultats concrets", text: "Des solutions pensées pour attirer plus de clients et générer de la croissance." },
+      { title: "Objectifs concrets", text: "Des solutions pensées pour vos objectifs : attirer des clients et simplifier votre quotidien." },
       { title: "Solutions sur mesure", text: "Des projets adaptés à vos besoins, votre secteur et vos objectifs." },
       { title: "Efficacité & innovation", text: "Les bons outils et les technologies d’IA pour gagner en performance." },
       { title: "Accompagnement", text: "De la stratégie à la mise en ligne, nous restons à vos côtés à chaque étape." },
@@ -47,9 +55,15 @@ export const ABOUT: Record<AboutLocale, AboutCopy> = {
       "We work with businesses across different sectors to build modern, high-performing digital solutions shaped around their real goals.",
     ],
     stats: { projects: "Portfolio projects", custom: "Tailor-made", customLabel: "Solutions shaped around your needs", base: "Our base", city: "Marrakech" },
+    founder: {
+      title: "The founder",
+      name: "Ayoub Khyat",
+      role: "Founder and web developer",
+      text: "Ayoub Khyat founded Ibda3 Digital in Marrakech. A web developer, he designs and builds websites, applications and digital solutions for businesses.",
+    },
     valuesTitle: "Our values",
     values: [
-      { title: "Concrete results", text: "Solutions designed to attract more customers and drive growth." },
+      { title: "Concrete goals", text: "Solutions designed around your goals: attracting customers and simplifying your day-to-day work." },
       { title: "Tailored solutions", text: "Projects shaped around your needs, your sector and your goals." },
       { title: "Efficiency & innovation", text: "The right tools and AI technologies to perform better." },
       { title: "Support", text: "From strategy to launch, we stay by your side at every step." },
@@ -68,9 +82,15 @@ export const ABOUT: Record<AboutLocale, AboutCopy> = {
       "نرافق مقاولات من قطاعات مختلفة في بناء حلول رقمية حديثة وفعّالة ومصمَّمة وفق أهدافها الحقيقية.",
     ],
     stats: { projects: "مشاريع في معرض أعمالنا", custom: "حسب الطلب", customLabel: "حلول مكيَّفة مع احتياجاتك", base: "مقرّنا", city: "مراكش" },
+    founder: {
+      title: "المؤسس",
+      name: "Ayoub Khyat",
+      role: "مؤسس ومطوّر ويب",
+      text: "أسّس Ayoub Khyat وكالة إبداع ديجيتال في مراكش. وهو مطوّر ويب يصمّم ويطوّر مواقع إلكترونية وتطبيقات وحلولاً رقمية للمقاولات.",
+    },
     valuesTitle: "قيمنا",
     values: [
-      { title: "نتائج ملموسة", text: "حلول مصمَّمة لجذب عملاء أكثر وتحقيق النمو." },
+      { title: "أهداف ملموسة", text: "حلول مصمَّمة وفق أهدافك: جذب العملاء وتبسيط عملك اليومي." },
       { title: "حلول حسب الطلب", text: "مشاريع مكيَّفة مع احتياجاتك وقطاعك وأهدافك." },
       { title: "الفعالية والابتكار", text: "الأدوات المناسبة وتقنيات الذكاء الاصطناعي لأداء أفضل." },
       { title: "المرافقة", text: "من الاستراتيجية إلى الإطلاق، نبقى إلى جانبك في كل مرحلة." },
