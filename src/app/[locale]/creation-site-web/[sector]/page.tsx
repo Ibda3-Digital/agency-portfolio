@@ -16,6 +16,7 @@ import { SD, SCREENS } from "@/components/service-detail-v2/service-detail-copy"
 import { PhoneVisual } from "@/components/service-detail-v2/HeroVisuals";
 import { SX, SX_SHARED, SECTOR_SLUGS, SECTOR_KEY, SECTOR_PROJECTS, isSectorSlug, type SxLocale } from "@/components/sector-v2/sector-copy";
 import s from "@/components/service-detail-v2/service-detail.module.css";
+import sx from "@/components/sector-v2/sector.module.css";
 
 // Sector landing pages: service-detail V2 design, copy from sector-copy.ts, primary CTA = free diagnosis page.
 const asLocale = (l: string) => (["fr", "en", "ar"].includes(l) ? l : "fr") as SxLocale;
@@ -124,7 +125,7 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
               <Eyebrow>{x.eyebrow}</Eyebrow>
               <h1 id="sx-title" className={s.h1}><Accent text={c.h1} /></h1>
               <p className={s.lead}>{c.intro}</p>
-              <div className={s.ctas} data-wa-placement={`sector_${key}_hero`}>{ctas}</div>
+              <div className={`${s.ctas} ${sx.ctas}`} data-wa-placement={`sector_${key}_hero`}>{ctas}</div>
               <ul className={s.highlights}>
                 {c.highlights.map((h) => (
                   <li key={h}><Check />{h}</li>
@@ -174,13 +175,13 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
           <section className={s.types} aria-labelledby="sx-projects">
             <div className={s.container}>
               <Eyebrow>{x.projectsLabel}</Eyebrow>
-              <h2 id="sx-projects" className={s.h2} data-rv="">{c.projects.title}</h2>
+              <h2 id="sx-projects" className={`${s.h2} ${sx.refTitle}`} data-rv="">{c.projects.title}</h2>
               <p className={s.intro} data-rv="">{c.projects.text}</p>
               <ul className={s.typeGrid} data-rv="">
                 {projects.map((p) => (
                   <li key={p.slug} data-sx-project={p.slug}>
                     <p>
-                      <strong>{p.title}</strong> ({isClientProject(p) ? home("tag_client") : home("tag_concept")}){colon}
+                      <strong>{p.title}</strong> ({isClientProject(p) ? x.client : x.concept}){colon}
                       {c.projects.notes[p.slug] ?? p.desc}
                     </p>
                     <Link href={`/portfolio/${p.slug}`} className={s.typeLink}>{x.caseStudy} <Arrow /></Link>
@@ -260,7 +261,7 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
                 <h2 className={s.finalTitle}>{c.final.title}</h2>
                 <p className={s.finalDesc}>{c.final.desc}</p>
               </div>
-              <div className={s.finalCtas} data-wa-placement={`sector_${key}_cta`}>{ctas}</div>
+              <div className={`${s.finalCtas} ${sx.ctas}`} data-wa-placement={`sector_${key}_cta`}>{ctas}</div>
             </div>
           </div>
         </section>

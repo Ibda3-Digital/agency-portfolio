@@ -46,6 +46,8 @@ type Shared = {
   faqTitle: string;
   others: string;
   article: string;
+  client: string;
+  concept: string;
 };
 
 export const SX_SHARED: Record<SxLocale, Shared> = {
@@ -68,10 +70,12 @@ export const SX_SHARED: Record<SxLocale, Shared> = {
     faqTitle: "Questions fréquentes",
     others: "Autres secteurs",
     article: "À lire",
+    client: "Projet client",
+    concept: "Concept",
   },
   en: {
     eyebrow: "Website design",
-    cta: "Request my free diagnosis",
+    cta: "Free website audit",
     steps: {
       label: "Our method",
       title: "Three steps, no surprises",
@@ -88,6 +92,8 @@ export const SX_SHARED: Record<SxLocale, Shared> = {
     faqTitle: "Frequently asked questions",
     others: "Other sectors",
     article: "Read",
+    client: "Client project",
+    concept: "Concept",
   },
   ar: {
     eyebrow: "تصميم المواقع الإلكترونية",
@@ -108,6 +114,8 @@ export const SX_SHARED: Record<SxLocale, Shared> = {
     faqTitle: "أسئلة شائعة",
     others: "قطاعات أخرى",
     article: "للقراءة",
+    client: "مشروع عميل",
+    concept: "مشروع تجريبي",
   },
 };
 
@@ -172,10 +180,10 @@ export const SX: Record<SxLocale, Record<SectorSlug, Page>> = {
       },
       projects: {
         title: "Des parcours de réservation déjà réalisés",
-        text: "Nous n’avons pas encore de référence hôtelière publiée. Ces deux projets montrent notre travail sur la réservation en ligne : l’un est un projet client réel, l’autre un concept réalisé en interne.",
+        text: "Nous n’avons pas encore de référence hôtelière publiée. Les projets ci-dessous montrent notre travail sur la réservation en ligne ; chacun indique s’il s’agit d’un projet client ou d’un concept réalisé en interne.",
         notes: {
-          "dandana-cabaret": "Projet client : site avec parcours de demande de réservation par WhatsApp.",
-          "hammam-nour": "Concept interne : plateforme de réservation pour un spa et hammam.",
+          "dandana-cabaret": "Site avec parcours de demande de réservation par WhatsApp.",
+          "hammam-nour": "Plateforme de réservation pour un spa et hammam.",
         },
       },
       links: [
@@ -213,10 +221,10 @@ export const SX: Record<SxLocale, Record<SectorSlug, Page>> = {
       },
       projects: {
         title: "Projets dans l’univers du bien-être",
-        text: "Ces deux projets sont des concepts réalisés en interne, pas des commandes clients. Ils montrent comment nous abordons la réservation de soins et la vente de produits de beauté.",
+        text: "Ces projets montrent comment nous abordons la réservation de soins et la vente de produits de beauté ; chacun indique s’il s’agit d’un projet client ou d’un concept réalisé en interne.",
         notes: {
-          "hammam-nour": "Concept interne : plateforme de réservation pour un spa et hammam.",
-          "asrar-lalla": "Concept interne : boutique en ligne de produits de beauté.",
+          "hammam-nour": "Plateforme de réservation pour un spa et hammam.",
+          "asrar-lalla": "Boutique en ligne de produits de beauté.",
         },
       },
       links: [
@@ -294,10 +302,10 @@ export const SX: Record<SxLocale, Record<SectorSlug, Page>> = {
       },
       projects: {
         title: "Booking flows we have built",
-        text: "We do not have a published hospitality reference yet. These two projects show our online booking work: one is real client work, the other an in-house concept.",
+        text: "We do not have a published hospitality reference yet. The projects below show our online booking work; each one is labelled as client work or an in-house concept.",
         notes: {
-          "dandana-cabaret": "Client project: website with a WhatsApp booking request flow.",
-          "hammam-nour": "In-house concept: booking platform for a spa and hammam.",
+          "dandana-cabaret": "Website with a WhatsApp booking request flow.",
+          "hammam-nour": "Booking platform for a spa and hammam.",
         },
       },
       links: [
@@ -335,10 +343,10 @@ export const SX: Record<SxLocale, Record<SectorSlug, Page>> = {
       },
       projects: {
         title: "Projects in the wellness world",
-        text: "Both projects are in-house concepts, not client commissions. They show how we approach treatment booking and selling beauty products.",
+        text: "These projects show how we approach treatment booking and selling beauty products; each one is labelled as client work or an in-house concept.",
         notes: {
-          "hammam-nour": "In-house concept: booking platform for a spa and hammam.",
-          "asrar-lalla": "In-house concept: online shop for beauty products.",
+          "hammam-nour": "Booking platform for a spa and hammam.",
+          "asrar-lalla": "Online shop for beauty products.",
         },
       },
       links: [
@@ -396,7 +404,7 @@ export const SX: Record<SxLocale, Record<SectorSlug, Page>> = {
       final: { title: "مطعمك يستحق موقعاً في مستواه", desc: "ابدأ بتشخيص مجاني لحضورك على الإنترنت، دون أي التزام." },
     },
     "riad-hotel-marrakech": {
-      crumb: "الرياضات والفنادق",
+      crumb: "دور الضيافة والفنادق",
       title: "تصميم موقع إلكتروني لرياض وفندق في مراكش | Ibda3 Digital",
       desc: "موقع لرياضك أو دار الضيافة أو الفندق: الغرف والصور وطلبات الحجز المباشر ومحتوى بعدة لغات لضيوفك.",
       h1: "تصميم موقع إلكتروني لرياض وفندق في مراكش",
@@ -416,10 +424,10 @@ export const SX: Record<SxLocale, Record<SectorSlug, Page>> = {
       },
       projects: {
         title: "مسارات حجز أنجزناها",
-        text: "لا نملك بعدُ مرجعاً منشوراً في قطاع الضيافة. يوضّح هذان المشروعان عملنا على الحجز عبر الإنترنت: الأول مشروع حقيقي لأحد العملاء، والثاني مشروع تجريبي أنجزناه داخلياً.",
+        text: "لا نملك بعدُ مرجعاً منشوراً في قطاع الضيافة. توضّح المشاريع التالية عملنا على الحجز عبر الإنترنت، مع الإشارة إلى ما إذا كان كل منها مشروع عميل أو مشروعاً تجريبياً أنجزناه داخلياً.",
         notes: {
-          "dandana-cabaret": "مشروع عميل: موقع بمسار لطلب الحجز عبر واتساب.",
-          "hammam-nour": "مشروع تجريبي داخلي: منصة حجز لسبا وحمّام.",
+          "dandana-cabaret": "موقع بمسار لطلب الحجز عبر واتساب.",
+          "hammam-nour": "منصة حجز لسبا وحمّام.",
         },
       },
       links: [
@@ -457,10 +465,10 @@ export const SX: Record<SxLocale, Record<SectorSlug, Page>> = {
       },
       projects: {
         title: "مشاريع في عالم العناية والجمال",
-        text: "هذان المشروعان تجريبيان أنجزناهما داخلياً، وليسا طلبات من عملاء. يوضّحان طريقتنا في حجز العلاجات وبيع منتجات التجميل.",
+        text: "توضّح هذه المشاريع طريقتنا في حجز العلاجات وبيع منتجات التجميل، مع الإشارة إلى ما إذا كان كل منها مشروع عميل أو مشروعاً تجريبياً أنجزناه داخلياً.",
         notes: {
-          "hammam-nour": "مشروع تجريبي داخلي: منصة حجز لسبا وحمّام.",
-          "asrar-lalla": "مشروع تجريبي داخلي: متجر إلكتروني لمنتجات التجميل.",
+          "hammam-nour": "منصة حجز لسبا وحمّام.",
+          "asrar-lalla": "متجر إلكتروني لمنتجات التجميل.",
         },
       },
       links: [

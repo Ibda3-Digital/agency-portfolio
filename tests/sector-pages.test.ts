@@ -44,3 +44,13 @@ test("sector pages are in the sitemap (3 × 3 locales) and tracked as their own 
   assert.equal(pageTypeFromPath("/en/creation-site-web/riad-hotel-marrakech"), "sector");
   assert.equal(pageTypeFromPath("/fr/creation-site-web"), "other");
 });
+
+test("references: Dandana first on the riad page; intros don't count references; labels and CTA wording", () => {
+  assert.equal(SECTOR_PROJECTS["riad-hotel-marrakech"][0], "dandana-cabaret");
+  for (const l of LOCALES) for (const sx of ["riad-hotel-marrakech", "spa-salon-beaute-marrakech"] as const) {
+    assert.doesNotMatch(SX[l][sx].projects.text, /\b(deux|two|both)\b|هذان/i, `${l}/${sx}`);
+  }
+  assert.equal(SX_SHARED.ar.concept, "مشروع تجريبي");
+  assert.equal(SX_SHARED.en.cta, "Free website audit");
+  assert.doesNotMatch(all(SX.ar).join(" "), /الرياضات/);
+});

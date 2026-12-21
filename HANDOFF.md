@@ -183,4 +183,5 @@
 - Wiring: page_type "sector" (analytics), WhatsApp placements sector_<restaurant|riad_hotel|spa_beauty>_hero/_cta, sitemap +9 (90), 308 unprefixed → /fr, links from homepage sectors section and /services/web + /services/booking.
 - Dandana SEO title changed to case-study intent (H1/content/DB description unchanged). Old /sectors route kept disabled (404).
 - Tests: tsc/eslint clean; npm test 792 pass / 0 fail / 91 skip (new tests/sector-pages.test.ts incl. Arabic logical-order check); build OK. Local :3216: 9 pages 200, 1 H1, self canonical, 4 hreflang, FAQ 5 = JSON-LD 5; unknown slug 404; screenshots E:\tmp\seo-p2\sectors.
+- Review fixes (2026-12-21): mobile CTAs wrap at 360/390px (sector.module.css), references heading spacing, AR « دور الضيافة والفنادق », labels Projet client/Concept (AR « مشروع تجريبي »), EN CTA "Free website audit", reference intros no longer count projects, Dandana first on riad (test). npm test 793/0/91; build OK.
 - Next: user reviews preview (Dandana refs need the real DB) and approves merge/deploy.
