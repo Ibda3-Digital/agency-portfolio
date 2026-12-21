@@ -4,7 +4,8 @@ import { getTranslations } from "next-intl/server";
 import { FaWhatsapp } from "react-icons/fa";
 import { Link } from "@/i18n/navigation";
 import { pageMetadata } from "@/lib/site";
-import { serializeJsonLd } from "@/lib/json-ld";
+import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/json-ld";
+import { offerLine, pricingCopy } from "@/lib/pricing";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { serviceForPage, SERVICE_ARTICLE } from "@/lib/services-catalog";
 import { getVisibleProjects } from "@/lib/dal";
@@ -70,6 +71,7 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
   const c = SX[locale][sector];
   const x = SX_SHARED[locale];
   const key = SECTOR_KEY[sector];
+  const pc = pricingCopy(locale);
   const nav = await getTranslations({ locale, namespace: "Nav" });
   const sv = await getTranslations({ locale, namespace: "Services" });
   const wa = await getTranslations({ locale, namespace: "WhatsApp" });
@@ -107,6 +109,12 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(breadcrumbJsonLd(locale, [[nav("home"), ""], [sv("web_title"), "/services/web"], [c.crumb, `/creation-site-web/${sector}`]])),
+        }}
+      />
       <div className={`${s.wrap} ${alexandria.variable} ${tajawal.variable}`} dir={rtl ? "rtl" : "ltr"} lang={locale}>
         <Reveal />
 
@@ -219,6 +227,13 @@ export default async function SectorPage({ params }: { params: Promise<{ locale:
         <section className={s.brief} aria-labelledby="sx-links">
           <div className={`${s.container} ${s.deliverGrid}`}>
             <div data-rv="">
+              <h2 className={s.h3}>{pc.title}</h2>
+              <dl className={s.facts}>
+                {(["vitrine", "booking"] as const).map((o) => (
+                  <div key={o}><dt>{pc.names[o]}</dt><dd>{offerLine(locale, o)}</dd></div>
+                ))}
+              </dl>
+              <p className={`${s.tools} ${sx.priceNote}`}>{pc.note}</p>
               <h2 id="sx-links" className={s.h3}>{x.linksTitle}</h2>
               <ul className={s.checks}>
                 {c.links.map((l) => (

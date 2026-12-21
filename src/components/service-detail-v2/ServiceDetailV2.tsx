@@ -60,6 +60,8 @@ export type ServiceDetailProps = {
   projects?: { href: string; label: string }[];
   /** Sector landing pages linked from this service (web, booking). */
   sectors?: { href: string; label: string }[];
+  /** Public starting price (src/lib/pricing.ts) and its scope note; none on pages without a public price. */
+  price?: { rows: { label: string; value: string }[]; note: string };
 };
 
 const Arrow = () => (
@@ -294,7 +296,11 @@ export default function ServiceDetailV2(p: ServiceDetailProps) {
               <div><dt>{c.brief.what}</dt><dd>{p.title}. {p.tagline}</dd></div>
               <div><dt>{c.brief.where}</dt><dd>{c.brief.whereText}</dd></div>
               <div><dt>{c.brief.forWhom}</dt><dd>{IDEAL[p.slug].filter((id) => id !== "more").map((id) => c.sectors[id]).join(rtl ? "، " : ", ")}</dd></div>
+              {p.price?.rows.map((r) => (
+                <div key={r.label}><dt>{r.label}</dt><dd>{r.value}</dd></div>
+              ))}
             </dl>
+            {p.price && <p className={s.tools}>{p.price.note}</p>}
             <nav className={s.related} aria-label={c.brief.related}>
               <p className={s.relatedTitle}>{c.brief.related}</p>
               <ul>

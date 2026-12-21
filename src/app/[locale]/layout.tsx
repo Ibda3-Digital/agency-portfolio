@@ -15,7 +15,7 @@ import BackToTop from "@/components/BackToTop";
 import EntryLoader from "@/components/EntryLoader";
 import CookieConsent from "@/components/CookieConsent";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import { SITE_URL, ORG_ID, ORG_REF, localeAlternates } from "@/lib/site";
+import { SITE_URL, ORG_ID, FOUNDER_ID, ORG_REF, localeAlternates } from "@/lib/site";
 import { serializeJsonLd } from "@/lib/json-ld";
 
 const BASE_URL = SITE_URL;
@@ -139,11 +139,6 @@ function JsonLd({ locale }: { locale: string }) {
       addressLocality: "Marrakech",
       addressCountry: "MA",
     },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: 31.6295,
-      longitude: -7.9811,
-    },
     // Matches the Google Business Profile service areas (Marrakech, Marrakech-Safi); remote work nationwide.
     areaServed: [
       { "@type": "City", name: "Marrakech" },
@@ -151,6 +146,7 @@ function JsonLd({ locale }: { locale: string }) {
       { "@type": "Country", name: "Morocco" },
     ],
     hasMap: GOOGLE_BUSINESS_PROFILE,
+    founder: { "@id": FOUNDER_ID },
     serviceType: SERVICES.map((svc) => svc.schemaName),
     priceRange: "$$",
     openingHoursSpecification: {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PRICE_FAQ, pricingCopy, servicePriceFacts, type PriceLocale } from "@/lib/pricing";
 import { SX, SECTOR_SLUGS, type SxLocale } from "@/components/sector-v2/sector-copy";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -99,7 +100,10 @@ export default async function ServiceDetailPage({
   const brief = sd.brief;
   const colon = locale === "fr" ? " : " : ": ";
   // Web and mobile carry their approved FAQ; the visible list and FAQPage JSON-LD share this array.
+  const pl = (["fr", "en", "ar"].includes(locale) ? locale : "fr") as PriceLocale;
+  const priceRows = servicePriceFacts(pl, slug as Slug);
   const faq = sd.commercial[slug as Slug]?.faq ?? [
+    ...(PRICE_FAQ[pl][slug as Slug] ?? []),
     { q: brief.qWhere, a: brief.whereText },
     { q: brief.qTools, a: `${tools.join(", ")}.` },
     { q: brief.qSteps, a: steps.map((st, i) => `${i + 1}. ${st.title}${colon}${st.desc}`).join(" ") },
@@ -128,6 +132,7 @@ export default async function ServiceDetailPage({
         related={related}
         article={article}
         projects={projects}
+        price={priceRows.length ? { rows: priceRows, note: pricingCopy(pl).note } : undefined}
         sectors={slug === "web" || slug === "booking" ? SECTOR_SLUGS.map((sx) => ({ href: `/creation-site-web/${sx}`, label: SX[sxLocale][sx].h1 })) : undefined}
         locale={locale}
         slug={slug as Slug}

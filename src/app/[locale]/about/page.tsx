@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import AboutV2 from "@/components/about-v2/AboutV2";
-import { pageMetadata } from "@/lib/site";
+import { pageMetadata, FOUNDER_ID, ORG_REF, SITE_URL } from "@/lib/site";
+import { serializeJsonLd } from "@/lib/json-ld";
+import { ABOUT, type AboutLocale } from "@/components/about-v2/about-copy";
 
 export async function generateMetadata({
   params,
@@ -20,5 +22,22 @@ export default async function AboutPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  return <AboutV2 locale={locale} />;
+  const f = (ABOUT[locale as AboutLocale] ?? ABOUT.fr).founder;
+  // Founder: name, role and degree only, as provided by the owner (no invented credentials or experience).
+  const person = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": FOUNDER_ID,
+    name: f.name,
+    jobTitle: f.role,
+    worksFor: ORG_REF,
+    url: `${SITE_URL}/${locale}/about`,
+    hasCredential: { "@type": "EducationalOccupationalCredential", credentialCategory: "degree", name: `${f.degree} — ${f.field}` },
+  };
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(person) }} />
+      <AboutV2 locale={locale} />
+    </>
+  );
 }

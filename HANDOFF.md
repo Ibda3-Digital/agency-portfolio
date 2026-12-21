@@ -185,3 +185,13 @@
 - Tests: tsc/eslint clean; npm test 792 pass / 0 fail / 91 skip (new tests/sector-pages.test.ts incl. Arabic logical-order check); build OK. Local :3216: 9 pages 200, 1 H1, self canonical, 4 hreflang, FAQ 5 = JSON-LD 5; unknown slug 404; screenshots E:\tmp\seo-p2\sectors.
 - Review fixes (2026-12-21): mobile CTAs wrap at 360/390px (sector.module.css), references heading spacing, AR « دور الضيافة والفنادق », labels Projet client/Concept (AR « مشروع تجريبي »), EN CTA "Free website audit", reference intros no longer count projects, Dandana first on riad (test). npm test 793/0/91; build OK.
 - Next: user reviews preview (Dandana refs need the real DB) and approves merge/deploy.
+
+## AEO/GEO PHASE 1 (2026-12-21) — branch seo/aeo-geo-phase1, worktree E:\Development\worktrees\ibda3-aeo-p1, from main 04168b5; PR open, NOT merged/deployed
+- Public starting prices (approved): site vitrine 2,500 MAD (5–10 days), booking 3,500 MAD (7–14), e-commerce 5,000 MAD (10–21); mobile + ai-automation on quote; diagnosis free. Single source src/lib/pricing.ts (facts rows on service pages "En bref", price block on sector pages, service FAQs for booking/ecommerce/ai-automation). FAQ text in messages/service-detail-copy/sector-copy restates the figures; tests/pricing.test.ts enforces approved figures + scope note.
+- Cost/delay FAQs rewritten (Services faq1/2, web/mobile commercial FAQ, sector FAQs, Assistant.pricing_reply).
+- About: founder section (Ayoub Khyat, founder & web developer, bachelor's/licence in web development and programming) + Person JSON-LD (FOUNDER_ID), org schema `founder` ref. Blog authorship left as "Ibda3 Digital" (author of articles not verified).
+- Hours Mon–Fri 09:00–18:00: footer + contact trust item (replaced "first conversation within minutes"); schema already had them.
+- BreadcrumbList JSON-LD on sector + diagnostic pages (breadcrumbJsonLd in lib/json-ld.ts). GeoCoordinates removed; areaServed kept. README URLs → www.ibda3digital.com.
+- Claims replaced: "des résultats réels", "results-driven", "convertissants/that convert", "vendent 24h/24", "ultra-rapides", "boost", "tous les appareils", "Résultats concrets", "meilleure approche", maintenance "quotidiennes/prioritaire/instantanées", "réactif".
+- Not changed: CaseStudy/DB project copy, unused legacy components (HomeV2, WhatsAppButton), schema priceRange "$$".
+- Tests: npm test 798 pass / 0 fail / 91 skip; build OK; local :3217 36 page checks OK (1 H1, canonical, 4 hreflang, no geo, founder ref, breadcrumbs, prices, hours), sitemap 90.

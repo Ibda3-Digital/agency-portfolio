@@ -80,6 +80,30 @@ export default async function AboutV2({ locale }: { locale: string }) {
         </div>
       </section>
 
+      <section className={s.story} aria-labelledby="about-founder" data-about-founder="">
+        <div className={`${s.container} ${s.storyGrid}`}>
+          <div className={s.storyHead}>
+            <span className={s.bar} aria-hidden />
+            <h2 className={s.storyTitle} id="about-founder">{c.founder.title}</h2>
+          </div>
+          <div className={s.storyText}>
+            <p className={s.storyLead}>
+              {rtl ? <bdi dir="ltr">{c.founder.name}</bdi> : c.founder.name}, {c.founder.role}
+            </p>
+            <p>{c.founder.text}</p>
+          </div>
+          <ul className={s.stats}>
+            <li>
+              <span className={s.statIcon} aria-hidden>{STAT_ICONS[1]}</span>
+              <span>
+                <strong className={s.statValue}>{c.founder.degree}</strong>
+                <span className={s.statLabel}>{c.founder.field}</span>
+              </span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
       <section className={s.values} aria-labelledby="about-values">
         <div className={`${s.container} ${s.valuesGrid}`}>
           <div className={s.valuesHead}>

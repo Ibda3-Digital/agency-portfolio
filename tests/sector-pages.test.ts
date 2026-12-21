@@ -24,8 +24,9 @@ test("each sector page has H1, title, description, 5 needs, 5 FAQs and 3 service
   assert.equal(SX.fr["restaurant-marrakech"].h1, "Création de site web pour restaurant à Marrakech");
 });
 
-test("no prices, percentages or durations; no unsupported booking features promised", () => {
-  const text = all([SX, SX_SHARED]).join("\n");
+test("no percentages or unapproved figures; no unsupported booking features promised", () => {
+  // Only the approved starting prices and timelines (src/lib/pricing.ts, checked in tests/pricing.test.ts).
+  const text = all([SX, SX_SHARED]).join("\n").replace(/2[\s\u202f\u00a0,]?500|3[\s\u202f\u00a0,]?500|5–10|7–14|5 (à|إلى) 10|7 (à|إلى) 14/g, "");
   assert.doesNotMatch(text, /\d+\s*(%|dh|mad|€|jours?|days?|h\b)/i);
   assert.doesNotMatch(text, /channel manager|PMS/i);
 });

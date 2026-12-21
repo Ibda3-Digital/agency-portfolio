@@ -97,8 +97,8 @@ export const SD: Record<SdLocale, Copy> = {
           link: "En savoir plus sur le référencement",
         },
         faq: [
-          { q: "Combien coûte la création d'un site web à Marrakech ?", a: "Le prix dépend du nombre de pages, du design et des fonctionnalités souhaitées. Nous établissons un devis personnalisé après avoir étudié votre projet." },
-          { q: "Combien de temps faut-il pour créer un site internet ?", a: "Le délai dépend de la complexité du projet et de la disponibilité des contenus. Un calendrier est défini avec vous avant le développement." },
+          { q: "Combien coûte la création d'un site web à Marrakech ?", a: "À partir de 2 500 MAD pour un site vitrine, 3 500 MAD avec réservation en ligne et 5 000 MAD pour une boutique e-commerce. Le prix final dépend du périmètre ; nom de domaine, hébergement et fonctionnalités avancées non inclus." },
+          { q: "Combien de temps faut-il pour créer un site internet ?", a: "À titre indicatif : 5 à 10 jours pour un site vitrine, 7 à 14 jours avec réservation en ligne, 10 à 21 jours pour une boutique e-commerce. Le délai dépend du périmètre et de la disponibilité de vos contenus." },
           { q: "Pouvez-vous améliorer mon site existant ?", a: "Oui. Nous proposons un diagnostic gratuit pour identifier les problèmes de design, de performance, de référencement et d'expérience utilisateur." },
           { q: "Pouvez-vous intégrer WhatsApp et les réservations ?", a: "Oui. Nous pouvons intégrer des boutons WhatsApp, des formulaires et des systèmes de réservation adaptés à votre activité." },
           { q: "Mon site sera-t-il visible sur Google ?", a: "Nous intégrons les bases techniques du référencement naturel. Le positionnement dépend ensuite de la concurrence, du contenu et des optimisations continues." },
@@ -119,7 +119,7 @@ export const SD: Record<SdLocale, Copy> = {
           ],
         },
         faq: [
-          { q: "Combien coûte le développement d'une application ?", a: "Le budget dépend des fonctionnalités, des plateformes ciblées et des intégrations nécessaires. Nous préparons un devis adapté à votre projet." },
+          { q: "Combien coûte le développement d'une application ?", a: "Sur devis : le prix dépend des fonctionnalités, des plateformes ciblées et des intégrations nécessaires. Nous établissons le devis après étude de votre projet." },
           { q: "Quelle est la différence entre une application web et mobile ?", a: "Une application web fonctionne depuis un navigateur, tandis qu'une application mobile est installée sur un smartphone. Nous vous aidons à choisir la solution adaptée." },
           { q: "Pouvez-vous connecter une application à notre système existant ?", a: "Oui, sous réserve de compatibilité technique et des accès disponibles. Nous étudions les possibilités d'intégration avant le développement." },
           { q: "Pouvez-vous développer une première version MVP ?", a: "Oui. Une première version permet de tester les fonctionnalités essentielles avant d'investir dans un développement plus complet." },
@@ -210,8 +210,8 @@ export const SD: Record<SdLocale, Copy> = {
           link: "More about SEO",
         },
         faq: [
-          { q: "How much does a website cost in Marrakech?", a: "The price depends on the number of pages, the design and the features you need. We prepare a personalised quote after reviewing your project." },
-          { q: "How long does it take to build a website?", a: "The timeline depends on the complexity of the project and on when the content is ready. A schedule is agreed with you before development starts." },
+          { q: "How much does a website cost in Marrakech?", a: "From 2,500 MAD for a business website, 3,500 MAD with online booking and 5,000 MAD for an e-commerce store. The final price depends on the scope; domain name, hosting and advanced features are not included." },
+          { q: "How long does it take to build a website?", a: "As an indication: 5–10 days for a business website, 7–14 days with online booking, 10–21 days for an e-commerce store. The timeline depends on the scope and when your content is ready." },
           { q: "Can you improve my existing website?", a: "Yes. We offer a free diagnosis to identify design, performance, SEO and user-experience issues." },
           { q: "Can you integrate WhatsApp and bookings?", a: "Yes. We can add WhatsApp buttons, forms and booking systems suited to your business." },
           { q: "Will my website be visible on Google?", a: "We build in the technical foundations of SEO. Rankings then depend on the competition, the content and ongoing optimisation." },
@@ -232,7 +232,7 @@ export const SD: Record<SdLocale, Copy> = {
           ],
         },
         faq: [
-          { q: "How much does it cost to develop an app?", a: "The budget depends on the features, the target platforms and the integrations needed. We prepare a quote tailored to your project." },
+          { q: "How much does it cost to develop an app?", a: "Quoted on request: the price depends on the features, the target platforms and the integrations needed. We prepare the quote after reviewing your project." },
           { q: "What is the difference between a web app and a mobile app?", a: "A web app runs in a browser, while a mobile app is installed on a smartphone. We help you choose the right solution." },
           { q: "Can you connect an app to our existing system?", a: "Yes, subject to technical compatibility and the access available. We review the integration options before development." },
           { q: "Can you build a first MVP version?", a: "Yes. A first version lets you test the essential features before investing in fuller development." },
@@ -323,8 +323,8 @@ export const SD: Record<SdLocale, Copy> = {
           link: "المزيد عن تحسين محركات البحث",
         },
         faq: [
-          { q: "كم تكلفة إنشاء موقع إلكتروني في مراكش؟", a: "يتوقف السعر على عدد الصفحات والتصميم والوظائف المطلوبة. نعدّ لك عرض سعر مخصّصًا بعد دراسة مشروعك." },
-          { q: "كم يستغرق إنشاء موقع إلكتروني؟", a: "تتوقف المدة على مدى تعقيد المشروع وجاهزية المحتوى. نحدّد معك جدولًا زمنيًا قبل بدء التطوير." },
+          { q: "كم تكلفة إنشاء موقع إلكتروني في مراكش؟", a: "ابتداءً من 2500 درهم للموقع التعريفي، و3500 درهم للموقع مع حجز عبر الإنترنت، و5000 درهم للمتجر الإلكتروني. يتوقف السعر النهائي على نطاق المشروع، ولا يشمل اسم النطاق والاستضافة والوظائف المتقدمة." },
+          { q: "كم يستغرق إنشاء موقع إلكتروني؟", a: "بشكل تقديري: من 5 إلى 10 أيام للموقع التعريفي، ومن 7 إلى 14 يوماً للموقع مع الحجز، ومن 10 إلى 21 يوماً للمتجر الإلكتروني. تتوقف المدة على نطاق المشروع وجاهزية محتواك." },
           { q: "هل يمكنكم تحسين موقعي الحالي؟", a: "نعم. نقدّم تشخيصًا مجانيًا لتحديد مشاكل التصميم والأداء والظهور في محركات البحث وتجربة المستخدم." },
           { q: "هل يمكنكم دمج واتساب والحجوزات؟", a: "نعم. يمكننا إضافة أزرار واتساب ونماذج وأنظمة حجز تناسب نشاطك." },
           { q: "هل سيظهر موقعي على Google؟", a: "ندمج الأسس التقنية لتحسين محركات البحث. أمّا الترتيب فيتوقف بعد ذلك على المنافسة والمحتوى والتحسينات المستمرة." },
@@ -345,7 +345,7 @@ export const SD: Record<SdLocale, Copy> = {
           ],
         },
         faq: [
-          { q: "كم تكلفة تطوير تطبيق؟", a: "تتوقف الميزانية على الوظائف والمنصات المستهدفة والربط المطلوب مع أنظمة أخرى. نعدّ لك عرض سعر يناسب مشروعك." },
+          { q: "كم تكلفة تطوير تطبيق؟", a: "حسب عرض السعر: يتوقف السعر على الوظائف والمنصات المستهدفة وعمليات الربط المطلوبة. نُعدّ عرض السعر بعد دراسة مشروعك." },
           { q: "ما الفرق بين تطبيق الويب وتطبيق الموبايل؟", a: "يعمل تطبيق الويب من المتصفح، بينما يُثبَّت تطبيق الموبايل على الهاتف الذكي. نساعدك على اختيار الحل المناسب." },
           { q: "هل يمكنكم ربط تطبيق بنظامنا الحالي؟", a: "نعم، شريطة التوافق التقني وتوفّر صلاحيات الوصول. ندرس إمكانيات الربط قبل بدء التطوير." },
           { q: "هل يمكنكم تطوير نسخة أولى (MVP)؟", a: "نعم. تتيح النسخة الأولى اختبار الوظائف الأساسية قبل الاستثمار في تطوير أشمل." },

@@ -71,6 +71,7 @@ export default function Footer() {
             <Image src="/brand/logo-ibda3.00aaff.png" alt="Ibda3 Digital" width={44} height={44} />
             <p>{t("description")}</p>
             <span className={s.city}>{contact("info_address")}</span>
+            <span className={s.city}>{contact("info_hours")}</span>
           </div>
 
           <nav aria-labelledby="footer-services">
