@@ -28,7 +28,7 @@ const nextConfig: NextConfig = {
   // Unprefixed public pages → French with a permanent 308, so Google keeps the /fr URL as canonical.
   // Only known page paths: "/" keeps the middleware's language detection, anything else falls through to it.
   async redirects() {
-    const pages = ["/services", "/portfolio", "/blog", "/about", "/contact", "/privacy"];
+    const pages = ["/services", "/portfolio", "/blog", "/about", "/contact", "/privacy", "/diagnostic-gratuit"];
     return [
       // The old Vercel hostname still served full copies of the site (Google indexed some, shown as "Vercel").
       // Pages move permanently to the real domain; API routes are left alone (webhooks, crons).

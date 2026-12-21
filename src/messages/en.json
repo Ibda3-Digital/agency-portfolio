@@ -492,7 +492,8 @@
     "follow": "Follow Us",
     "rights": "All rights reserved.",
     "privacy": "Privacy Policy",
-    "terms": "Terms of Service"
+    "terms": "Terms of Service",
+    "diagnostic": "Free website audit"
   },
   "CaseStudy": {
     "back_to_portfolio": "All Projects",
@@ -895,6 +896,8 @@
     "booking_title": "Online booking systems in Marrakech | Ibda3 Digital",
     "booking_desc": "Online booking for restaurants, hotels, riads and spas in Marrakech and Morocco: availability calendar, email or WhatsApp confirmation and tracking.",
     "automation_title": "AI & automation for businesses in Morocco | Ibda3 Digital",
-    "automation_desc": "Follow-ups, notifications, smart forms and AI assistants connected to your tools, by Ibda3 Digital, an agency in Marrakech, for businesses in Morocco."
+    "automation_desc": "Follow-ups, notifications, smart forms and AI assistants connected to your tools, by Ibda3 Digital, an agency in Marrakech, for businesses in Morocco.",
+    "diag_title": "Free website audit and diagnosis in Marrakech | Ibda3 Digital",
+    "diag_desc": "Design, mobile, speed, SEO and customer journey: request a free, no-obligation website diagnosis from Ibda3 Digital, a web agency in Marrakech."
   }
 }

@@ -65,6 +65,7 @@ test("page type and locale come from the path", () => {
     ["/fr/about", "about", "fr"],
     ["/fr/blog/seo-visible-google-marrakech", "blog_post", "fr"],
     ["/fr/privacy", "privacy", "fr"],
+    ["/ar/diagnostic-gratuit", "diagnostic", "ar"],
     ["/admin", "other", "other"],
   ];
   for (const [path, type, loc] of cases) {

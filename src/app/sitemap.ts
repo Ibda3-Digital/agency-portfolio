@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 const BASE_URL = SITE_URL;
 const locales = ["fr", "en", "ar"];
-const pages = ["", "/services", "/portfolio", "/blog", "/about", "/contact"];
+const pages = ["", "/services", "/portfolio", "/blog", "/about", "/contact", "/diagnostic-gratuit"];
 const serviceSlugs = DETAIL_PAGE_IDS; // service detail pages, from the shared catalog
 
 /**

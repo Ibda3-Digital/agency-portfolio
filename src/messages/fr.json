@@ -492,7 +492,8 @@
     "follow": "Suivez-nous",
     "rights": "Tous droits réservés.",
     "privacy": "Politique de confidentialité",
-    "terms": "Mentions légales"
+    "terms": "Mentions légales",
+    "diagnostic": "Diagnostic gratuit"
   },
   "CaseStudy": {
     "back_to_portfolio": "Tous les projets",
@@ -895,6 +896,8 @@
     "booking_title": "Système de réservation en ligne à Marrakech | Ibda3 Digital",
     "booking_desc": "Réservation en ligne pour restaurants, hôtels, riads et spas à Marrakech et au Maroc : disponibilités, confirmation par e-mail ou WhatsApp et suivi.",
     "automation_title": "IA et automatisation pour entreprises au Maroc | Ibda3 Digital",
-    "automation_desc": "Relances, notifications, formulaires et assistants IA connectés à vos outils, par Ibda3 Digital, agence à Marrakech, pour les entreprises au Maroc."
+    "automation_desc": "Relances, notifications, formulaires et assistants IA connectés à vos outils, par Ibda3 Digital, agence à Marrakech, pour les entreprises au Maroc.",
+    "diag_title": "Audit et diagnostic gratuit de site web à Marrakech | Ibda3 Digital",
+    "diag_desc": "Design, mobile, vitesse, SEO et parcours client : demandez un diagnostic gratuit et sans engagement de votre site web à Ibda3 Digital, agence web à Marrakech."
   }
 }

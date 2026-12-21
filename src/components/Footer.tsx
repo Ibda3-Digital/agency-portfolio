@@ -93,6 +93,9 @@ export default function Footer() {
                   <Link href={href}>{nav(key)}</Link>
                 </li>
               ))}
+              <li>
+                <Link href="/diagnostic-gratuit">{t("diagnostic")}</Link>
+              </li>
             </ul>
           </nav>
 

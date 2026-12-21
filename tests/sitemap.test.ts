@@ -32,7 +32,7 @@ test("the same pages in every locale: pages, service pages, projects and posts, 
   const { FALLBACK_SLUGS } = await import("../src/lib/fallback-projects");
   const posts = readdirSync("content/blog/fr").map((f) => matter(readFileSync(`content/blog/fr/${f}`, "utf8")).data.slug as string);
   const entries = await sitemap();
-  const expected = ["", "/services", "/portfolio", "/blog", "/about", "/contact",
+  const expected = ["", "/services", "/portfolio", "/blog", "/about", "/contact", "/diagnostic-gratuit",
     ...DETAIL_PAGE_IDS.map((s) => `/services/${s}`), ...FALLBACK_SLUGS.map((s) => `/portfolio/${s}`), ...posts.map((s) => `/blog/${s}`)];
   assert.equal(SITE_URL, "https://www.ibda3digital.com");
 
