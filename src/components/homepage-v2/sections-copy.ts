@@ -1,12 +1,11 @@
 // Homepage V2 — copy for sections 03–06 (EN/AR are drafts for review). No invented statistics:
 // counts are computed from published data, everything else is qualitative.
-import type { DetailPageId } from "@/lib/services-catalog";
 import type { HV2Locale } from "./copy";
 
 type SecCopy = {
   intro: { title: string; text: string };
   /** [sector, text, related service page] */
-  sectors: { title: string; items: [string, string, DetailPageId][]; more: string };
+  sectors: { title: string; items: [string, string, string][]; more: string }; // [name, text, href]
   why: { title: string; text: string; about: string };
   sol: { eyebrow: string; title: [string, string]; highlight: string; lead: string; more: string; items: [string, string][]; concept: string; demo: string };
   work: { eyebrow: string; title: [string, string]; highlight: string; lead: string; all: string; delivered: string; bespoke: [string, string]; local: [string, string]; view: string; visit: string; concept: string };
@@ -24,11 +23,11 @@ export const SEC: Record<HV2Locale, SecCopy> = {
     sectors: {
       title: "Des solutions digitales adaptées à votre secteur",
       items: [
-        ["Riads et hôtels", "valorisez votre établissement et facilitez les réservations directes.", "booking"],
-        ["Restaurants et cafés", "présentez votre carte, vos événements et simplifiez les réservations.", "booking"],
-        ["Spas et salons de beauté", "améliorez votre visibilité et la prise de rendez-vous.", "booking"],
-        ["Commerces et boutiques", "développez vos ventes en ligne.", "ecommerce"],
-        ["Entreprises et PME", "digitalisez vos processus et automatisez vos tâches répétitives.", "ai-automation"],
+        ["Riads et hôtels", "valorisez votre établissement et facilitez les réservations directes.", "/creation-site-web/riad-hotel-marrakech"],
+        ["Restaurants et cafés", "présentez votre carte, vos événements et simplifiez les réservations.", "/creation-site-web/restaurant-marrakech"],
+        ["Spas et salons de beauté", "améliorez votre visibilité et la prise de rendez-vous.", "/creation-site-web/spa-salon-beaute-marrakech"],
+        ["Commerces et boutiques", "développez vos ventes en ligne.", "/services/ecommerce"],
+        ["Entreprises et PME", "digitalisez vos processus et automatisez vos tâches répétitives.", "/services/ai-automation"],
       ],
       more: "Voir le service",
     },
@@ -67,11 +66,11 @@ export const SEC: Record<HV2Locale, SecCopy> = {
     sectors: {
       title: "Digital solutions tailored to your sector",
       items: [
-        ["Riads & hotels", "showcase your property and make direct bookings easier.", "booking"],
-        ["Restaurants & cafés", "present your menu and events, and make reservations simpler.", "booking"],
-        ["Spas & beauty salons", "improve your visibility and make appointments easier to book.", "booking"],
-        ["Shops & boutiques", "grow your online sales.", "ecommerce"],
-        ["Companies & SMEs", "digitise your processes and automate repetitive tasks.", "ai-automation"],
+        ["Riads & hotels", "showcase your property and make direct bookings easier.", "/creation-site-web/riad-hotel-marrakech"],
+        ["Restaurants & cafés", "present your menu and events, and make reservations simpler.", "/creation-site-web/restaurant-marrakech"],
+        ["Spas & beauty salons", "improve your visibility and make appointments easier to book.", "/creation-site-web/spa-salon-beaute-marrakech"],
+        ["Shops & boutiques", "grow your online sales.", "/services/ecommerce"],
+        ["Companies & SMEs", "digitise your processes and automate repetitive tasks.", "/services/ai-automation"],
       ],
       more: "See the service",
     },
@@ -110,11 +109,11 @@ export const SEC: Record<HV2Locale, SecCopy> = {
     sectors: {
       title: "حلول رقمية تناسب قطاع نشاطك",
       items: [
-        ["دور الضيافة والفنادق", "أبرِز مؤسستك وسهّل الحجوزات المباشرة.", "booking"],
-        ["المطاعم والمقاهي", "اعرض قائمة طعامك وفعالياتك، وبسّط الحجوزات.", "booking"],
-        ["مراكز السبا وصالونات التجميل", "عزّز حضورك وسهّل حجز المواعيد.", "booking"],
-        ["المحلات والمتاجر", "نمِّ مبيعاتك عبر الإنترنت.", "ecommerce"],
-        ["الشركات والمقاولات الصغيرة والمتوسطة", "حوّل عملياتك إلى الرقمي وأتمِت مهامك المتكررة.", "ai-automation"],
+        ["دور الضيافة والفنادق", "أبرِز مؤسستك وسهّل الحجوزات المباشرة.", "/creation-site-web/riad-hotel-marrakech"],
+        ["المطاعم والمقاهي", "اعرض قائمة طعامك وفعالياتك، وبسّط الحجوزات.", "/creation-site-web/restaurant-marrakech"],
+        ["مراكز السبا وصالونات التجميل", "عزّز حضورك وسهّل حجز المواعيد.", "/creation-site-web/spa-salon-beaute-marrakech"],
+        ["المحلات والمتاجر", "نمِّ مبيعاتك عبر الإنترنت.", "/services/ecommerce"],
+        ["الشركات والمقاولات الصغيرة والمتوسطة", "حوّل عملياتك إلى الرقمي وأتمِت مهامك المتكررة.", "/services/ai-automation"],
       ],
       more: "اكتشف الخدمة",
     },

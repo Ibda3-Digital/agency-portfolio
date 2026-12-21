@@ -175,3 +175,12 @@
 - 3 real screenshots captured from live dandanacabaret.com (reserver, menu, nos-plats) → public/portfolio-v2/dandana-*-1920.webp (59–76 KB); gallery max 3→4 shots, 4-shot CSS layout (main full width + 3; 1 col ≤600px).
 - Tests: tsc/eslint clean; npm test 788 pass / 0 fail / 91 skip; build OK. Dandana is not in the offline fallback list, so no local render: check on the Vercel preview (SSO).
 - Next: user reviews preview (gallery, EN/AR titles), then approves merge/deploy.
+
+## SEO SECTOR LANDING PAGES (2026-12-21) — branch seo/sector-landing-pages, worktree E:\Development\worktrees\ibda3-seo-sectors, from main f60fc3a (#96 live); PR open, NOT merged/deployed
+- New route /[locale]/creation-site-web/{restaurant-marrakech|riad-hotel-marrakech|spa-salon-beaute-marrakech} (FR/EN/AR), copy in src/components/sector-v2/sector-copy.ts, service-detail V2 design; primary CTA → /diagnostic-gratuit, WhatsApp secondary.
+- Portfolio refs: restaurant = Dandana (client); riad = Dandana (client) + Hammam Nour (concept), with explicit "no hospitality reference yet"; spa = Hammam Nour + Asrar Lalla (concepts). Client/concept label from project kind.
+- Booking claims limited to the booking page's features (calendar, e-mail/WhatsApp confirmation, tracking, notifications); FAQ states online payment and channel sync are not included.
+- Wiring: page_type "sector" (analytics), WhatsApp placements sector_<restaurant|riad_hotel|spa_beauty>_hero/_cta, sitemap +9 (90), 308 unprefixed → /fr, links from homepage sectors section and /services/web + /services/booking.
+- Dandana SEO title changed to case-study intent (H1/content/DB description unchanged). Old /sectors route kept disabled (404).
+- Tests: tsc/eslint clean; npm test 792 pass / 0 fail / 91 skip (new tests/sector-pages.test.ts incl. Arabic logical-order check); build OK. Local :3216: 9 pages 200, 1 H1, self canonical, 4 hreflang, FAQ 5 = JSON-LD 5; unknown slug 404; screenshots E:\tmp\seo-p2\sectors.
+- Next: user reviews preview (Dandana refs need the real DB) and approves merge/deploy.

@@ -69,7 +69,7 @@ export function trackEvent(name: AnalyticsEvent, params: EventParams, env: Analy
 
 export type PageType =
   | "home" | "services" | "service_detail" | "portfolio" | "case_study"
-  | "contact" | "about" | "blog" | "blog_post" | "privacy" | "diagnostic" | "other";
+  | "contact" | "about" | "blog" | "blog_post" | "privacy" | "diagnostic" | "sector" | "other";
 
 const LOCALES = new Set(["fr", "en", "ar"]);
 
@@ -91,6 +91,7 @@ export function pageTypeFromPath(pathname: string): PageType {
     case "about": return "about";
     case "privacy": return "privacy";
     case "diagnostic-gratuit": return "diagnostic";
+    case "creation-site-web": return slug ? "sector" : "other";
     default: return "other";
   }
 }

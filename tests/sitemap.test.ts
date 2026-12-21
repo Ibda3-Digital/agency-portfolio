@@ -30,10 +30,11 @@ test("the same pages in every locale: pages, service pages, projects and posts, 
   const { SITE_URL } = await import("../src/lib/site");
   const { DETAIL_PAGE_IDS } = await import("../src/lib/services-catalog");
   const { FALLBACK_SLUGS } = await import("../src/lib/fallback-projects");
+  const { SECTOR_SLUGS } = await import("../src/components/sector-v2/sector-copy");
   const posts = readdirSync("content/blog/fr").map((f) => matter(readFileSync(`content/blog/fr/${f}`, "utf8")).data.slug as string);
   const entries = await sitemap();
   const expected = ["", "/services", "/portfolio", "/blog", "/about", "/contact", "/diagnostic-gratuit",
-    ...DETAIL_PAGE_IDS.map((s) => `/services/${s}`), ...FALLBACK_SLUGS.map((s) => `/portfolio/${s}`), ...posts.map((s) => `/blog/${s}`)];
+    ...DETAIL_PAGE_IDS.map((s) => `/services/${s}`), ...SECTOR_SLUGS.map((s) => `/creation-site-web/${s}`), ...FALLBACK_SLUGS.map((s) => `/portfolio/${s}`), ...posts.map((s) => `/blog/${s}`)];
   assert.equal(SITE_URL, "https://www.ibda3digital.com");
 
   const urls = entries.map((e) => e.url);
