@@ -9,6 +9,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import {
   DETAIL_PAGE_IDS,
+  projectsForService,
+  serviceForProject,
   SERVICE_GROUPS,
   SERVICES,
   contactHref,
@@ -217,4 +219,22 @@ test("Arabic SEO copy: the tagline is not repeated in the description", () => {
   const opening = (s: string) => s.split(/\s+/).slice(0, 2).join(" ");
   assert.notEqual(opening(ar.Services.seo_desc), opening(ar.Services.seo_subtitle));
   assert.notEqual(opening(ar.ServiceDetail.seo_intro.split("—")[1].trim()), opening(ar.ServiceDetail.seo_tagline));
+});
+
+test("project matching uses slug/category, not the translated tag label", () => {
+  // The fallback list replaces `tag` with the localized eyebrow (Arabic here).
+  const ar = [
+    { slug: "tannour", category: "web", tag: "متجر إلكتروني", kind: "CONCEPT" },
+    { slug: "aylani-parfums", category: "web", tag: "عطور", kind: "CLIENT" },
+    { slug: "victory-path", category: "app", tag: "تطبيق ويب", kind: "CONCEPT" },
+    { slug: "terrene", category: "web", tag: "استوديو معماري", kind: "CLIENT" },
+    { slug: "hammam-nour", category: "web", tag: "سبا", kind: "CONCEPT" },
+  ];
+  assert.equal(serviceForProject(ar[0]), "ecommerce");
+  assert.equal(serviceForProject(ar[2]), "mobile");
+  assert.equal(serviceForProject(ar[3]), "web");
+  assert.deepEqual(projectsForService("ecommerce", ar).map((p) => p.slug), ["aylani-parfums", "tannour"]);
+  assert.deepEqual(projectsForService("web", ar).map((p) => p.slug), ["terrene", "hammam-nour"]);
+  assert.deepEqual(projectsForService("booking", ar).map((p) => p.slug), ["hammam-nour"]);
+  assert.deepEqual(projectsForService("seo", ar), []);
 });

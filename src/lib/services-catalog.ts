@@ -46,10 +46,13 @@ export function serviceForArticle(slug: string): DetailPageId | undefined {
   return (Object.keys(SERVICE_ARTICLE) as DetailPageId[]).find((id) => SERVICE_ARTICLE[id] === slug);
 }
 
-/** Service page matching a portfolio project: apps -> mobile/web apps, e-commerce tags -> e-commerce, else websites. */
-export function serviceForProject(p: { category?: string | null; tag?: string | null }): "web" | "ecommerce" | "mobile" {
+/** Online shops by slug: `tag` is a display label (translated in the fallback list), so it cannot identify e-commerce. */
+const ECOMMERCE_PROJECT_SLUGS = ["tannour", "aylani-parfums", "asrar-lalla"];
+
+/** Service page matching a portfolio project: apps -> mobile/web apps, known shops -> e-commerce, else websites. */
+export function serviceForProject(p: { slug: string; category?: string | null }): "web" | "ecommerce" | "mobile" {
   if (p.category === "app") return "mobile";
-  return /commerce/i.test(p.tag ?? "") ? "ecommerce" : "web";
+  return ECOMMERCE_PROJECT_SLUGS.includes(p.slug) ? "ecommerce" : "web";
 }
 
 /** Booking has no project category of its own: the portfolio projects built around online booking. */
@@ -61,7 +64,7 @@ const SERVICE_PROJECT_SLUGS: Partial<Record<DetailPageId, string[]>> = {
  * Portfolio projects to link from a service page (the reverse of serviceForProject), client work first,
  * at most `max`. Services with no matching projects get none rather than loosely related ones.
  */
-export function projectsForService<P extends { slug: string; category?: string | null; tag?: string | null; kind?: string | null }>(
+export function projectsForService<P extends { slug: string; category?: string | null; kind?: string | null }>(
   slug: DetailPageId,
   projects: P[],
   max = 3,

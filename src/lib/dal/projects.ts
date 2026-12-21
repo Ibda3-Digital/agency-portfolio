@@ -68,7 +68,8 @@ function safeT(t: (key: string) => string, key: string): string | null {
 }
 
 export async function getVisibleProjects(locale: string) {
-  if (!hasPrisma()) return getFallbackProjects(locale);
+  const fallback = async () => (await getFallbackProjects(locale)).filter((p) => !FALLBACK_HIDDEN.has(p.slug));
+  if (!hasPrisma()) return fallback();
   const projects = await prisma.project.findMany({
     where: { visible: true },
     orderBy: { sortOrder: "asc" },
@@ -77,7 +78,7 @@ export async function getVisibleProjects(locale: string) {
     },
   });
 
-  if (projects.length === 0) return getFallbackProjects(locale);
+  if (projects.length === 0) return fallback();
 
   return projects.map((p) => ({
     id: p.id,
