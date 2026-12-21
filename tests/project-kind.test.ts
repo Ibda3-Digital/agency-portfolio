@@ -65,7 +65,7 @@ test("fallback data (no database) keeps the production classification", () => {
   assert.deepEqual(kinds, {
     "hammam-nour": "CONCEPT", goudoukh: "CONCEPT", tannour: "CONCEPT", terrene: "CLIENT",
     "victory-path": "CONCEPT", "aylani-parfums": "CLIENT", "luxury-copro": "CLIENT", "asrar-lalla": "CONCEPT",
-    megarama: "CONCEPT",
+    megarama: "CONCEPT", "dandana-cabaret": "CLIENT",
   });
 });
 
@@ -115,7 +115,7 @@ test("without a database, the fallback lists still carry kind", async () => {
     assert.ok(projects.length > 0);
     assert.deepEqual(
       projects.filter(isClientProject).map((p) => p.slug).sort(),
-      ["aylani-parfums", "luxury-copro", "terrene"].filter((s) => projects.some((p) => p.slug === s)).sort(),
+      ["aylani-parfums", "dandana-cabaret", "luxury-copro", "terrene"].filter((s) => projects.some((p) => p.slug === s)).sort(),
     );
   }
   fake.available = true;

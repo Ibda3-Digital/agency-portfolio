@@ -211,7 +211,7 @@ export const SD: Record<SdLocale, Copy> = {
         },
         faq: [
           { q: "How much does a website cost in Marrakech?", a: "From 2,500 MAD for a business website, 3,500 MAD with online booking and 5,000 MAD for an e-commerce store. The final price depends on the scope; domain name, hosting and advanced features are not included." },
-          { q: "How long does it take to build a website?", a: "As an indication: 5–10 days for a business website, 7–14 days with online booking, 10–21 days for an e-commerce store. The timeline depends on the scope and when your content is ready." },
+          { q: "How long does it take to build a website?", a: "Typically 5–10 days for a business website, 7–14 days with online booking and 10–21 days for an e-commerce store, depending on the scope and when your content is ready." },
           { q: "Can you improve my existing website?", a: "Yes. We offer a free diagnosis to identify design, performance, SEO and user-experience issues." },
           { q: "Can you integrate WhatsApp and bookings?", a: "Yes. We can add WhatsApp buttons, forms and booking systems suited to your business." },
           { q: "Will my website be visible on Google?", a: "We build in the technical foundations of SEO. Rankings then depend on the competition, the content and ongoing optimisation." },

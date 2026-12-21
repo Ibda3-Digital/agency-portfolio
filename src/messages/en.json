@@ -92,7 +92,7 @@
     "faq1_q": "How much does a website cost?",
     "faq1_a": "From 2,500 MAD for a business website, 3,500 MAD for a website with online booking and 5,000 MAD for an e-commerce store. Custom apps and AI automation are quoted on request, and the website diagnosis is free. The final price depends on the scope; domain name, hosting and advanced features are not included.",
     "faq2_q": "How long does it take to build a website?",
-    "faq2_a": "As an indication: 5–10 days for a business website, 7–14 days with online booking and 10–21 days for an e-commerce store. Custom apps are scheduled with their quote. The timeline depends on the scope and when your content is ready.",
+    "faq2_a": "Typically 5–10 days for a business website, 7–14 days with online booking and 10–21 days for an e-commerce store, depending on the scope and when your content is ready. Custom apps are scheduled with their quote.",
     "faq3_q": "Will the site be responsive and mobile-optimized?",
     "faq3_a": "Yes. Our sites are designed mobile-first and tested on phones, tablets and computers. Mobile optimisation is included in every project.",
     "faq4_q": "Do you offer maintenance after delivery?",
@@ -337,7 +337,11 @@
     "project15_title": "Megarama Marrakech",
     "project15_eyebrow": "Concept Project — Unofficial, not affiliated with Megarama",
     "project15_desc": "Unofficial cinematic website concept for a Marrakech cinema: an immersive 3D hero, scroll-driven cinematic animations and dedicated movie showcase pages.",
-    "project15_tags": "Next.js,React,Three.js,GSAP,Tailwind CSS"
+    "project15_tags": "Next.js,React,Three.js,GSAP,Tailwind CSS",
+    "project16_title": "Dandana Cabaret",
+    "project16_eyebrow": "Restaurant",
+    "project16_desc": "Dandana – Palm Plaza Hôtel & Spa, Marrakech",
+    "project16_tags": ""
   },
   "Blog": {
     "title": "Our Blog",
@@ -496,6 +500,9 @@
     "diagnostic": "Free website audit"
   },
   "CaseStudy": {
+    "dandana-cabaret_title": "Dandana Cabaret",
+    "dandana-cabaret_meta_desc": "Restaurant website for Dandana Cabaret in Marrakech by Ibda3 Digital: immersive, mobile-friendly site showcasing its shows, with easy online booking.",
+    "dandana-cabaret_industry": "Restaurant",
     "back_to_portfolio": "All Projects",
     "challenge_label": "The Challenge",
     "solution_label": "Our Solution",

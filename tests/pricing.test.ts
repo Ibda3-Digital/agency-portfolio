@@ -10,6 +10,7 @@ import { breadcrumbJsonLd } from "../src/lib/json-ld";
 
 const LOCALES = ["fr", "en", "ar"] as const;
 const msgs = Object.fromEntries(LOCALES.map((l) => [l, JSON.parse(readFileSync(`src/messages/${l}.json`, "utf8"))]));
+const all = (o: unknown): string[] => (typeof o === "string" ? [o] : o && typeof o === "object" ? Object.values(o).flatMap(all) : []);
 const norm = (s: string) => s.replace(/[\s\u202f\u00a0,]/g, "");
 const APPROVED = new Set(Object.values(OFFERS).map((o) => String(o.mad)));
 
@@ -57,4 +58,17 @@ test("breadcrumb JSON-LD lists localized absolute URLs in order", () => {
   const b = breadcrumbJsonLd("ar", [["الرئيسية", ""], ["x", "/diagnostic-gratuit"]]);
   assert.equal(b["@type"], "BreadcrumbList");
   assert.deepEqual(b.itemListElement.map((i) => [i.position, i.item]), [[1, "https://www.ibda3digital.com/ar"], [2, "https://www.ibda3digital.com/ar/diagnostic-gratuit"]]);
+});
+
+test("wording: Arabic counted noun agrees (أيام ≤ 10, يوماً above); English timelines say 'Typically'", () => {
+  assert.match(offerLine("ar", "vitrine"), /من 5 إلى 10 أيام/);
+  assert.match(offerLine("ar", "booking"), /من 7 إلى 14 يوماً/);
+  assert.match(offerLine("en", "vitrine"), /typically 5–10 days/);
+  assert.match(msgs.en.Services.faq2_a, /^Typically 5–10 days/);
+  for (const t of [...all(msgs.ar), ...Object.values(SX.ar).flatMap((p) => p.faq.map((f) => f.a))]) assert.doesNotMatch(t, /إلى (\d|10) يوماً/, t);
+});
+
+test("without a database the static list mirrors production's listed projects (9, Dandana and Luxury Copro included)", async () => {
+  const { FALLBACK_SLUGS } = await import("../src/lib/fallback-projects");
+  assert.deepEqual([...FALLBACK_SLUGS].sort(), ["asrar-lalla", "aylani-parfums", "dandana-cabaret", "goudoukh", "hammam-nour", "luxury-copro", "tannour", "terrene", "victory-path"]);
 });

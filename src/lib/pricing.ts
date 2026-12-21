@@ -32,7 +32,7 @@ const COPY = {
     names: { vitrine: "Site vitrine", booking: "Site avec réservation en ligne", ecommerce: "Boutique e-commerce" },
     from: "À partir de",
     days: (a: number, b: number) => `${a} à ${b} jours`,
-    delay: "délai indicatif",
+    delay: (d: string) => `délai indicatif : ${d}`,
     price: "Tarif",
     quote: "Sur devis",
     note: "Prix de départ : le tarif final dépend du périmètre du projet et les délais sont indicatifs. Nom de domaine, hébergement et fonctionnalités avancées non inclus.",
@@ -42,7 +42,7 @@ const COPY = {
     names: { vitrine: "Business website", booking: "Website with online booking", ecommerce: "E-commerce store" },
     from: "From",
     days: (a: number, b: number) => `${a}–${b} days`,
-    delay: "indicative timeline",
+    delay: (d: string) => `typically ${d}`,
     price: "Price",
     quote: "Quoted on request",
     note: "Starting prices: the final price depends on the project scope, and timelines are indicative. Domain name, hosting and advanced features are not included.",
@@ -51,11 +51,12 @@ const COPY = {
     title: "الأسعار",
     names: { vitrine: "موقع تعريفي", booking: "موقع مع حجز عبر الإنترنت", ecommerce: "متجر إلكتروني" },
     from: "ابتداءً من",
-    days: (a: number, b: number) => `من ${a} إلى ${b} يوماً`,
-    delay: "مدة تقديرية",
+    // Arabic counted noun: أيام after 3–10, يوماً after 11 and more (agrees with the last number).
+    days: (a: number, b: number) => `من ${a} إلى ${b} ${b <= 10 ? "أيام" : "يوماً"}`,
+    delay: (d: string) => `مدة تقديرية: ${d}`,
     price: "السعر",
     quote: "حسب عرض السعر",
-    note: "أسعار انطلاق: يتوقف السعر النهائي على نطاق المشروع، والمدد تقديرية. اسم النطاق والاستضافة والوظائف المتقدمة غير مشمولة.",
+    note: "أسعار ابتدائية: يتوقف السعر النهائي على نطاق المشروع، والمدد المذكورة تقديرية. ولا تشمل هذه الأسعار اسم النطاق والاستضافة والوظائف المتقدمة.",
   },
 } as const;
 
@@ -65,8 +66,7 @@ export const pricingCopy = (l: PriceLocale) => COPY[l];
 export function offerLine(l: PriceLocale, id: OfferId): string {
   const c = COPY[l];
   const o = OFFERS[id];
-  const colon = l === "fr" ? " : " : ": ";
-  return `${c.from} ${formatMad(l, o.mad)} · ${c.delay}${colon}${c.days(o.days[0], o.days[1])}`;
+  return `${c.from} ${formatMad(l, o.mad)} · ${c.delay(c.days(o.days[0], o.days[1]))}`;
 }
 
 /** Fact rows (label + value) for a service page, or none when the page has no public price. */
@@ -96,11 +96,11 @@ export const PRICE_FAQ: Record<PriceLocale, Partial<Record<DetailPageId, Faq[]>>
   en: {
     booking: [
       { q: "How much does a website with online booking cost?", a: "From 3,500 MAD. The final price depends on the scope (services, booking rules, languages); domain name, hosting and advanced features are not included." },
-      { q: "How long does it take?", a: "7–14 days, as an indication, depending on the scope and when your content is ready." },
+      { q: "How long does it take?", a: "Typically 7–14 days, depending on the scope and when your content is ready." },
     ],
     ecommerce: [
       { q: "How much does an e-commerce store cost?", a: "From 5,000 MAD. The final price depends on the scope (catalogue, payment, delivery); domain name, hosting and advanced features are not included." },
-      { q: "How long does it take?", a: "10–21 days, as an indication, depending on the scope and when your content is ready." },
+      { q: "How long does it take?", a: "Typically 10–21 days, depending on the scope and when your content is ready." },
     ],
     "ai-automation": [
       { q: "How much does an automation or AI solution cost?", a: "Quoted on request: the price depends on the tasks to automate and the tools to connect. The free diagnosis frames the need before the quote." },

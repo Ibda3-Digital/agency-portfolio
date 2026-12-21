@@ -337,7 +337,11 @@
     "project15_title": "Megarama Marrakech",
     "project15_eyebrow": "مشروع مفهوم — غير رسمي، ولا علاقة له بـ Megarama",
     "project15_desc": "مفهوم غير رسمي لموقع سينمائي لقاعة سينما في مراكش: واجهة ثلاثية الأبعاد غامرة، حركات سينمائية مع التمرير وصفحات مخصصة لعرض الأفلام.",
-    "project15_tags": "Next.js,React,Three.js,GSAP,Tailwind CSS"
+    "project15_tags": "Next.js,React,Three.js,GSAP,Tailwind CSS",
+    "project16_title": "Dandana Cabaret",
+    "project16_eyebrow": "مطعم",
+    "project16_desc": "Dandana – Palm Plaza Hôtel & Spa، مراكش",
+    "project16_tags": ""
   },
   "Blog": {
     "title": "مدونتنا",
@@ -496,6 +500,9 @@
     "diagnostic": "تشخيص مجاني"
   },
   "CaseStudy": {
+    "dandana-cabaret_title": "Dandana Cabaret",
+    "dandana-cabaret_meta_desc": "موقع مطعم Dandana Cabaret في مراكش من تصميم Ibda3 Digital: تجربة بصرية جذابة ومتوافقة مع الهاتف لعرض السهرات والعروض وتسهيل الحجز عبر الإنترنت.",
+    "dandana-cabaret_industry": "مطعم",
     "back_to_portfolio": "جميع المشاريع",
     "challenge_label": "التحدي",
     "solution_label": "حلّنا",

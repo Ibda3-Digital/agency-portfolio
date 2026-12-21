@@ -1,5 +1,5 @@
 import { prisma, hasPrisma } from "../prisma";
-import { FALLBACK_PROJECTS, FALLBACK_SLUGS } from "../fallback-projects";
+import { FALLBACK_PROJECTS, FALLBACK_SLUGS, FALLBACK_UNLISTED } from "../fallback-projects";
 import { getTranslations } from "next-intl/server";
 import { DEFAULT_PROJECT_KIND } from "../project-kind";
 import { CANONICAL_LOCALE, type SavePlan, type TestimonialState } from "../testimonial-approval";
@@ -49,6 +49,7 @@ async function getFallbackProjects(locale: string) {
     "luxury-copro": "project13",
     "asrar-lalla": "project14",
     megarama: "project15",
+    "dandana-cabaret": "project16",
   };
 
   return FALLBACK_PROJECTS.map((p) => {
@@ -68,7 +69,7 @@ function safeT(t: (key: string) => string, key: string): string | null {
 }
 
 export async function getVisibleProjects(locale: string) {
-  const fallback = async () => (await getFallbackProjects(locale)).filter((p) => !FALLBACK_HIDDEN.has(p.slug));
+  const fallback = async () => (await getFallbackProjects(locale)).filter((p) => !FALLBACK_UNLISTED.has(p.slug));
   if (!hasPrisma()) return fallback();
   const projects = await prisma.project.findMany({
     where: { visible: true },
@@ -95,8 +96,6 @@ export async function getVisibleProjects(locale: string) {
   }));
 }
 
-// Hidden in the database; the static fallback list predates the visibility flag.
-const FALLBACK_HIDDEN = new Set(["luxury-copro"]);
 
 export type HomepageProject = {
   slug: string;
@@ -111,7 +110,7 @@ export type HomepageProject = {
 export async function getHomepageProjects(locale: string): Promise<HomepageProject[]> {
   const fallback = async () =>
     (await getFallbackProjects(locale))
-      .filter((p) => !FALLBACK_HIDDEN.has(p.slug))
+      .filter((p) => !FALLBACK_UNLISTED.has(p.slug))
       .map((p) => ({
         slug: p.slug, url: p.url, image: p.image, title: p.title, sector: p.tag, kind: p.kind,
       }));
@@ -206,7 +205,7 @@ export async function getPortfolioProjects(locale: string): Promise<PortfolioCar
   const split = (tags: string) => tags.split(",").map((s) => s.trim()).filter(Boolean);
   const fallback = async () =>
     (await getFallbackProjects(locale))
-      .filter((p) => !FALLBACK_HIDDEN.has(p.slug))
+      .filter((p) => !FALLBACK_UNLISTED.has(p.slug))
       .map((p) => ({ slug: p.slug, url: p.url, image: p.image, title: p.title, desc: p.desc, tags: split(p.tags), sector: p.tag, kind: p.kind }));
   if (!hasPrisma()) return fallback();
   try {
@@ -264,7 +263,6 @@ export async function getProjectBySlug(slug: string, locale: string) {
 }
 
 async function getFallbackSlug(slug: string, locale: string) {
-  if (FALLBACK_HIDDEN.has(slug)) return null;
   const fp = FALLBACK_PROJECTS.find((p) => p.slug === slug);
   if (!fp) return null;
 

@@ -1,7 +1,7 @@
 // Homepage V2 — sections 03–06 (solutions, work, approach, diagnosis + finale), server-rendered on real data.
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { getHomepageProjects } from "@/lib/dal";
+import { getHomepageProjects, getPortfolioProjects } from "@/lib/dal";
 import { isClientProject } from "@/lib/project-kind";
 import { isRenderableProjectImage } from "@/lib/project-image";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -53,6 +53,8 @@ export default async function HomeSections({ locale }: { locale: HV2Locale }) {
   const waUrl = buildWhatsAppUrl(wa("prefill_general"));
 
   const projects = (await getHomepageProjects(locale)).filter((p) => isRenderableProjectImage(p.image));
+  // Same count as /portfolio and About: every listed project, not only those with a homepage image.
+  const listed = (await getPortfolioProjects(locale)).length;
   const featured = [...projects.filter(isClientProject), ...projects.filter((p) => !isClientProject(p))].slice(0, 4);
 
   return (
@@ -130,7 +132,7 @@ export default async function HomeSections({ locale }: { locale: HV2Locale }) {
             <ul className={s.workStats} dir={rtl ? "rtl" : "ltr"} data-rv>
               <li>
                 <Svg size={30}><g><circle cx="16" cy="16" r="12" /><path d="M4 16h24M16 4c3.5 3.5 5 7.5 5 12s-1.5 8.5-5 12c-3.5-3.5-5-7.5-5-12s1.5-8.5 5-12Z" /></g></Svg>
-                <span><b>{projects.length}</b>{c.work.delivered}</span>
+                <span><b>{listed}</b>{c.work.delivered}</span>
               </li>
               <li>
                 <Svg size={30}><path d="M18 3 6 18h9l-2 11 12-15h-9l2-11Z" /></Svg>

@@ -93,7 +93,7 @@ export default async function CaseStudyPage({
 
       {/* Same box as the layout instance, which is a flex item of <body> (shrink-wrapped, centred). */}
       <div className="flex flex-col">
-        <Breadcrumbs projectTitle={tr.title} />
+        <Breadcrumbs childTitle={tr.title} />
       </div>
       <ProjectDetailV2 project={project} locale={locale} />
     </>
