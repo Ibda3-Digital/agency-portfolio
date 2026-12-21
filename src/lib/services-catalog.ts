@@ -52,6 +52,29 @@ export function serviceForProject(p: { category?: string | null; tag?: string | 
   return /commerce/i.test(p.tag ?? "") ? "ecommerce" : "web";
 }
 
+/** Booking has no project category of its own: the portfolio projects built around online booking. */
+const SERVICE_PROJECT_SLUGS: Partial<Record<DetailPageId, string[]>> = {
+  booking: ["hammam-nour"],
+};
+
+/**
+ * Portfolio projects to link from a service page (the reverse of serviceForProject), client work first,
+ * at most `max`. Services with no matching projects get none rather than loosely related ones.
+ */
+export function projectsForService<P extends { slug: string; category?: string | null; tag?: string | null; kind?: string | null }>(
+  slug: DetailPageId,
+  projects: P[],
+  max = 3,
+): P[] {
+  const explicit = SERVICE_PROJECT_SLUGS[slug];
+  const matches = explicit
+    ? projects.filter((p) => explicit.includes(p.slug))
+    : slug === "web" || slug === "ecommerce" || slug === "mobile"
+      ? projects.filter((p) => serviceForProject(p) === slug)
+      : [];
+  return [...matches.filter((p) => p.kind === "CLIENT"), ...matches.filter((p) => p.kind !== "CLIENT")].slice(0, max);
+}
+
 const pageOf = (s: Service): string => ("page" in s ? s.page : s.id);
 
 /** Detail page slugs (/services/<slug>), in Services-page order. */

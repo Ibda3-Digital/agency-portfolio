@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { SITE_URL, ORG_REF, pageMetadata } from "@/lib/site";
-import { DETAIL_PAGE_IDS, SERVICE_ARTICLE, contactHref, serviceForPage } from "@/lib/services-catalog";
+import { DETAIL_PAGE_IDS, SERVICE_ARTICLE, contactHref, projectsForService, serviceForPage } from "@/lib/services-catalog";
+import { getVisibleProjects } from "@/lib/dal";
 import { getPostBySlug } from "@/lib/blog";
 import { SD, type SdLocale } from "@/components/service-detail-v2/service-detail-copy";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -104,6 +105,10 @@ export default async function ServiceDetailPage({
   const articleSlug = SERVICE_ARTICLE[slug as Slug];
   const post = articleSlug ? await getPostBySlug(articleSlug, locale) : null;
   const article = post ? { href: `/blog/${articleSlug}`, label: post.title } : undefined;
+  const projects = projectsForService(slug as Slug, await getVisibleProjects(locale)).map((pr) => ({
+    href: `/portfolio/${pr.slug}`,
+    label: pr.title,
+  }));
 
   return (
     <>
@@ -118,9 +123,11 @@ export default async function ServiceDetailPage({
         faq={faq}
         related={related}
         article={article}
+        projects={projects}
         locale={locale}
         slug={slug as Slug}
         title={t(`${key}_title`)}
+        heading={t(`${key}_h1`)}
         tagline={t(`${key}_tagline`)}
         intro={t(`${key}_intro`)}
         featuresLabel={t("features_label")}

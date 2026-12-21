@@ -86,6 +86,7 @@ export async function getVisibleProjects(locale: string) {
     url: p.url,
     image: p.image,
     tag: p.tag,
+    kind: p.kind,
     sortOrder: p.sortOrder,
     title: p.translations[0]?.title ?? p.slug,
     desc: p.translations[0]?.desc ?? "",

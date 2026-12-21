@@ -615,6 +615,20 @@
 .waBtn:hover {
   background: rgba(255, 255, 255, 0.06);
 }
+/* Click-to-call under the WhatsApp button */
+.call {
+  margin: 14px 0 0;
+  text-align: center;
+  color: rgba(228, 235, 255, 0.85);
+  font-size: 15px;
+}
+.call a {
+  color: #fff;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  unicode-bidi: isolate;
+}
 .waIcon {
   display: grid;
   place-items: center;

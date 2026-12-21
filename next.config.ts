@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { DETAIL_PAGE_IDS } from "./src/lib/services-catalog";
+import { SITE_URL } from "./src/lib/site";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -29,6 +30,14 @@ const nextConfig: NextConfig = {
   async redirects() {
     const pages = ["/services", "/portfolio", "/blog", "/about", "/contact", "/privacy"];
     return [
+      // The old Vercel hostname still served full copies of the site (Google indexed some, shown as "Vercel").
+      // Pages move permanently to the real domain; API routes are left alone (webhooks, crons).
+      {
+        source: "/:path((?!api/).*)",
+        has: [{ type: "host" as const, value: "ibda3-digital.vercel.app" }],
+        destination: `${SITE_URL}/:path`,
+        permanent: true,
+      },
       ...pages.map((source) => ({ source, destination: `/fr${source}`, permanent: true })),
       { source: `/services/:slug(${DETAIL_PAGE_IDS.join("|")})`, destination: "/fr/services/:slug", permanent: true },
       { source: "/portfolio/:slug([a-z0-9-]+)", destination: "/fr/portfolio/:slug", permanent: true },

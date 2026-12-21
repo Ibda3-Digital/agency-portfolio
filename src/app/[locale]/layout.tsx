@@ -106,12 +106,16 @@ type Props = {
   params: Promise<{ locale: string }>;
 };
 
+// Verified public profiles: Instagram and TikTok are the ones listed on the Google Business Profile;
+// the Maps URL is the profile itself (cid of the verified "Ibda3 Digital" listing).
+const GOOGLE_BUSINESS_PROFILE = "https://www.google.com/maps?cid=15295037669437291083";
+const SAME_AS = [
+  "https://www.instagram.com/ibda3digital/",
+  "https://www.tiktok.com/@ibda3.digital",
+  GOOGLE_BUSINESS_PROFILE,
+];
+
 function JsonLd({ locale }: { locale: string }) {
-  const names: Record<string, string> = {
-    fr: "Ibda3 Digital — Agence Web Marrakech",
-    en: "Ibda3 Digital — Web Agency Marrakech",
-    ar: "إبداع ديجيتال — وكالة ويب مراكش",
-  };
   const descs: Record<string, string> = {
     fr: "Agence web à Marrakech spécialisée en création de sites web, applications mobiles et e-commerce.",
     en: "Web agency in Marrakech specializing in website creation, mobile apps and e-commerce.",
@@ -140,10 +144,13 @@ function JsonLd({ locale }: { locale: string }) {
       latitude: 31.6295,
       longitude: -7.9811,
     },
+    // Matches the Google Business Profile service areas (Marrakech, Marrakech-Safi); remote work nationwide.
     areaServed: [
-      { "@type": "Country", name: "Morocco" },
       { "@type": "City", name: "Marrakech" },
+      { "@type": "AdministrativeArea", name: "Marrakech-Safi" },
+      { "@type": "Country", name: "Morocco" },
     ],
+    hasMap: GOOGLE_BUSINESS_PROFILE,
     serviceType: SERVICES.map((svc) => svc.schemaName),
     priceRange: "$$",
     openingHoursSpecification: {
@@ -161,7 +168,7 @@ function JsonLd({ locale }: { locale: string }) {
       availableLanguage: ["French", "English", "Arabic"],
     },
     // Profiles only (a wa.me chat link is not one); contact details are in contactPoint.
-    sameAs: ["https://www.instagram.com/ibda3digital/"],
+    sameAs: SAME_AS,
     inLanguage: [locale],
   };
 
@@ -169,7 +176,9 @@ function JsonLd({ locale }: { locale: string }) {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${BASE_URL}/${locale}#website`,
-    name: names[locale] || names.fr,
+    // The site name Google shows above results: the brand alone, the same in every language.
+    name: "Ibda3 Digital",
+    alternateName: ["إبداع ديجيتال", "Ibda3"],
     url: `${BASE_URL}/${locale}`,
     publisher: ORG_REF,
     inLanguage: locale === "ar" ? "ar" : locale === "en" ? "en" : "fr",

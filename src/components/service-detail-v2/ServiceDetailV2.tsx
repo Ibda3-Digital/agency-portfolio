@@ -32,6 +32,8 @@ export type ServiceDetailProps = {
   locale: string;
   slug: DetailPageId;
   title: string;
+  /** Page H1: the service as people search for it (e.g. "Création de site web à Marrakech"). Falls back to `title`. */
+  heading?: string;
   tagline: string;
   intro: string;
   featuresLabel: string;
@@ -54,6 +56,8 @@ export type ServiceDetailProps = {
   faq: { q: string; a: string }[];
   related: { href: string; label: string }[];
   article?: { href: string; label: string };
+  /** Portfolio projects of this kind of service (client work and labelled concepts alike). */
+  projects?: { href: string; label: string }[];
 };
 
 const Arrow = () => (
@@ -117,7 +121,7 @@ export default function ServiceDetailV2(p: ServiceDetailProps) {
               </ol>
             </nav>
             <Eyebrow>{c.eyebrow}</Eyebrow>
-            <h1 id="sd-title" className={s.h1}><Accent text={p.title} /></h1>
+            <h1 id="sd-title" className={s.h1}><Accent text={p.heading ?? p.title} /></h1>
             <p className={s.lead}>{p.tagline}</p>
             <div className={s.ctas} data-wa-placement="service_hero" data-wa-service={p.slug}>
               <Link href={p.contactHref} className={s.btnBlue}>
@@ -261,6 +265,9 @@ export default function ServiceDetailV2(p: ServiceDetailProps) {
               </ul>
               <p className={s.relatedMore}>
                 {p.article && <Link href={p.article.href}>{c.brief.article} : {p.article.label}</Link>}
+                {p.projects?.map((pr) => (
+                  <Link key={pr.href} href={pr.href}>{c.brief.project} : {pr.label}</Link>
+                ))}
                 <Link href="/portfolio">{c.brief.portfolio}</Link>
               </p>
             </nav>

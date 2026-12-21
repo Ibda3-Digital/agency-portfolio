@@ -20,7 +20,7 @@ type Copy = {
 export const COPY: Record<HV2Locale, Copy> = {
   fr: {
     nav: { home: "Accueil", solutions: "Solutions", work: "Réalisations", about: "À propos", cta: "Parlons de votre projet", menu: "Ouvrir le menu" },
-    eyebrow: "Agence digitale & technologique",
+    eyebrow: "Agence web et digitale à Marrakech",
     title: ["Des solutions", "digitales qui", "font grandir", "votre"],
     highlight: "business.",
     lead: "Web, applications, IA et automatisation pour des entreprises plus performantes.",
@@ -34,7 +34,7 @@ export const COPY: Record<HV2Locale, Copy> = {
   },
   en: {
     nav: { home: "Home", solutions: "Solutions", work: "Work", about: "About", cta: "Let’s talk about your project", menu: "Open menu" },
-    eyebrow: "Digital & technology agency",
+    eyebrow: "Web & digital agency in Marrakech",
     title: ["Digital solutions", "that help", "your business", "keep"],
     highlight: "growing.",
     lead: "Web, apps, AI and automation for higher-performing companies.",
@@ -48,7 +48,7 @@ export const COPY: Record<HV2Locale, Copy> = {
   },
   ar: {
     nav: { home: "الرئيسية", solutions: "الحلول", work: "أعمالنا", about: "من نحن", cta: "لنتحدث عن مشروعك", menu: "فتح القائمة" },
-    eyebrow: "وكالة رقمية وتكنولوجية",
+    eyebrow: "وكالة ويب ورقمية في مراكش",
     title: ["حلول رقمية", "تساعد", "على نمو"],
     highlight: "أعمالك.",
     lead: "مواقع، تطبيقات، ذكاء اصطناعي وأتمتة لشركات أكثر أداءً.",
