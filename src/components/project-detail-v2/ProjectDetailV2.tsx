@@ -10,7 +10,7 @@ import { isRenderableProjectImage } from "@/lib/project-image";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { getService, serviceForProject, serviceHref } from "@/lib/services-catalog";
 import { VERIFIED_RESULTS, isWithheld, type CaseField } from "./content-policy";
-import { PD, HIRES, EXTRA_SHOTS, type PdLocale } from "./project-detail-copy";
+import { PD, HIRES, EXTRA_SHOTS, CASE_SERVICES, type PdLocale } from "./project-detail-copy";
 import s from "./detail.module.css";
 
 // Project Detail V2 — one case-study template for every project (design-references/project-detail-v2).
@@ -129,7 +129,7 @@ export default async function ProjectDetailV2({ project, locale }: { project: Pr
   const host = hostname(project.url);
   const image = isRenderableProjectImage(project.image) ? (HIRES[slug]?.src ?? project.image) : "";
   // Distinct screenshots only; the gallery layout follows how many there are.
-  const shots = image ? [...new Set([image, ...(EXTRA_SHOTS[slug] ?? []).filter(isRenderableProjectImage)])].slice(0, 3) : [];
+  const shots = image ? [...new Set([image, ...(EXTRA_SHOTS[slug] ?? []).filter(isRenderableProjectImage)])].slice(0, 4) : [];
   const lead = tr.desc || tr.tagline || "";
   const overviewTitle = tr.tagline || tr.title;
   // Never repeat the hero description in the overview.
@@ -289,6 +289,17 @@ export default async function ProjectDetailV2({ project, locale }: { project: Pr
                     ))}
                   </ul>
                 </>
+              )}
+              {CASE_SERVICES[slug] && (
+                <p className={s.text} data-pd-services="">
+                  {c.related}{" "}
+                  {CASE_SERVICES[slug].map((id, i) => (
+                    <span key={id}>
+                      {i > 0 && " · "}
+                      <Link href={serviceHref(id)} className={s.factLink}>{sv(`${getService(id).msg}_title`)}</Link>
+                    </span>
+                  ))}
+                </p>
               )}
               {results.length > 0 && (
                 <>

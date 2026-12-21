@@ -168,3 +168,10 @@
 - Next: tsc, npm test, build, 390px/RTL check; then commit/push/PR on approval. No merge/deploy.
 - Checks (2026-12-21): tsc + touched-file eslint clean; npm test 878: 787 pass / 0 fail / 91 skip; npm run build ok (route dynamic like /contact). Local prod :3215: FR/EN/AR 200, 1 H1, self canonical, 4 hreflang, FAQ visible == FAQPage JSON-LD (5), form present, placements diagnostic_page / diagnostic_page_cta; homepage #diagnostic + home_hero unchanged; footer link; sitemap 81 (+3); /diagnostic-gratuit -> 308 /fr. Shots E:\tmp\seo-p2\diag.
 - Open: FAQ states "24 à 48 h" (reuses homepage "Analyse rapide (24–48h)"); EN/AR wording needs user review. PR open, NOT merged/deployed.
+
+## SEO PHASE 2C DANDANA CASE STUDY (2026-12-21) — branch seo/phase2c-dandana, worktree E:\Development\worktrees\ibda3-seo-dandana, from main 8a852a0 (#95 merged); PR open, NOT merged/deployed
+- SEO <title> override per locale (`SEO_TITLE` in project-detail-copy.ts, used by portfolio/[slug]/page.tsx for client projects); H1, card, project title and DB description (metaDesc) unchanged.
+- Case study links to /services/web and /services/booking (`CASE_SERVICES`); booking page now lists dandana-cabaret + hammam-nour (SERVICE_PROJECT_SLUGS); web already listed it.
+- 3 real screenshots captured from live dandanacabaret.com (reserver, menu, nos-plats) → public/portfolio-v2/dandana-*-1920.webp (59–76 KB); gallery max 3→4 shots, 4-shot CSS layout (main full width + 3; 1 col ≤600px).
+- Tests: tsc/eslint clean; npm test 788 pass / 0 fail / 91 skip; build OK. Dandana is not in the offline fallback list, so no local render: check on the Vercel preview (SSO).
+- Next: user reviews preview (gallery, EN/AR titles), then approves merge/deploy.

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import ProjectDetailV2 from "@/components/project-detail-v2/ProjectDetailV2";
+import { SEO_TITLE, type PdLocale } from "@/components/project-detail-v2/project-detail-copy";
 import { getProjectBySlug } from "@/lib/dal";
 import { isClientProject } from "@/lib/project-kind";
 import { SITE_URL, ORG_REF, pageMetadata } from "@/lib/site";
@@ -36,7 +37,8 @@ type Project = NonNullable<Awaited<ReturnType<typeof getProjectBySlug>>>;
 async function seoText(project: Project, locale: string) {
   const tr = project.translation!;
   if (isClientProject(project)) {
-    return { title: `${tr.title} — Ibda3 Digital`, description: tr.metaDesc || tr.desc };
+    const seoTitle = SEO_TITLE[project.slug]?.[locale as PdLocale];
+    return { title: seoTitle ?? `${tr.title} — Ibda3 Digital`, description: tr.metaDesc || tr.desc };
   }
   const cs = await getTranslations({ locale, namespace: "CaseStudy" });
   const home = await getTranslations({ locale, namespace: "HomeV2" });

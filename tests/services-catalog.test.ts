@@ -238,3 +238,16 @@ test("project matching uses slug/category, not the translated tag label", () => 
   assert.deepEqual(projectsForService("booking", ar).map((p) => p.slug), ["hammam-nour"]);
   assert.deepEqual(projectsForService("seo", ar), []);
 });
+
+test("Dandana (restaurant booking site) is listed once on both the web and booking service pages", () => {
+  const list = [
+    { slug: "hammam-nour", category: "web", kind: "CONCEPT" },
+    { slug: "dandana-cabaret", category: "web", kind: "CLIENT" },
+    { slug: "terrene", category: "web", kind: "CLIENT" },
+  ];
+  for (const svc of ["web", "booking"] as const) {
+    const slugs = projectsForService(svc, list).map((p) => p.slug);
+    assert.equal(slugs.filter((x) => x === "dandana-cabaret").length, 1, svc);
+  }
+  assert.deepEqual(projectsForService("booking", list).map((p) => p.slug), ["dandana-cabaret", "hammam-nour"]);
+});

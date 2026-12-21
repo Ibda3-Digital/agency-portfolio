@@ -13,6 +13,7 @@ export const PD: Record<PdLocale, {
   type: string;
   service: string;
   next: string;
+  related: string;
 }> = {
   fr: {
     eyebrow: "Projet",
@@ -24,6 +25,7 @@ export const PD: Record<PdLocale, {
     type: "Type",
     service: "Service",
     next: "Projet suivant",
+    related: "Ce projet réunit deux de nos services :",
   },
   en: {
     eyebrow: "Project",
@@ -35,6 +37,7 @@ export const PD: Record<PdLocale, {
     type: "Type",
     service: "Service",
     next: "Next project",
+    related: "This project brings together two of our services:",
   },
   ar: {
     eyebrow: "مشروع",
@@ -46,6 +49,7 @@ export const PD: Record<PdLocale, {
     type: "النوع",
     service: "الخدمة",
     next: "المشروع التالي",
+    related: "هذا المشروع يجمع خدمتين:",
   },
 };
 
@@ -54,6 +58,23 @@ export const HIRES: Readonly<Record<string, { src: string; w: number; h: number 
   "dandana-cabaret": { src: "/portfolio-v2/dandana-1920.webp", w: 1920, h: 1200 },
 };
 
-/** Further distinct real screenshots per project (existing files in /public only). None in the repo yet:
- * with one screenshot the gallery shows it large; with 2+ it switches to the asymmetric layout. */
-export const EXTRA_SHOTS: Readonly<Record<string, readonly string[]>> = {};
+/** Further distinct real screenshots per project (existing files in /public only). With one screenshot the
+ * gallery shows it large; with 2+ it switches to the asymmetric layout. Dandana: captured from the live site
+ * (dandanacabaret.com, 2026-12-21): reservation flow, drinks menu, dishes. */
+export const EXTRA_SHOTS: Readonly<Record<string, readonly string[]>> = {
+  "dandana-cabaret": ["/portfolio-v2/dandana-reserver-1920.webp", "/portfolio-v2/dandana-menu-1920.webp", "/portfolio-v2/dandana-nos-plats-1920.webp"],
+};
+
+/** SEO <title> per case study and locale, where it targets a search (the H1, card and project title stay the data's). */
+export const SEO_TITLE: Readonly<Record<string, Record<PdLocale, string>>> = {
+  "dandana-cabaret": {
+    fr: "Dandana Cabaret : site de restaurant et réservation en ligne à Marrakech | Ibda3 Digital",
+    en: "Dandana Cabaret: restaurant website and online booking in Marrakech | Ibda3 Digital",
+    ar: "Dandana Cabaret: موقع مطعم مع حجز عبر الإنترنت في مراكش | Ibda3 Digital",
+  },
+};
+
+/** Service pages a case study links to in context (besides its own service in the information card). */
+export const CASE_SERVICES: Readonly<Record<string, readonly ("web" | "booking")[]>> = {
+  "dandana-cabaret": ["web", "booking"],
+};
