@@ -12,6 +12,7 @@ import { useLang } from "@/components/admin/lang";
 import type { TodayV2 } from "@/lib/dal/today-extras";
 import { salesStageOf } from "@/lib/sales-stages";
 import { cn } from "@/lib/utils";
+import { WebsiteDiagnostics } from "@/components/admin/website-diagnostics";
 
 type Data = Omit<TodayV2, never>;
 const mad = (n: number) => `${new Intl.NumberFormat("fr-MA", { maximumFractionDigits: 0 }).format(n)} MAD`;
@@ -108,6 +109,8 @@ export default function TodayPage() {
           </Link>
         ))}
       </div>
+
+      <WebsiteDiagnostics />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div id="todo" className="lg:col-span-2">

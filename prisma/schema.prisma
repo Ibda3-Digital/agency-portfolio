@@ -124,10 +124,39 @@ model Lead {
   createdAt      DateTime @default(now()) @map("created_at")
   updatedAt      DateTime @updatedAt @map("updated_at")
 
-  notes  LeadNote[]
-  aiRuns AiRun[]
+  notes            LeadNote[]
+  aiRuns           AiRun[]
+  websiteDiagnosis WebsiteDiagnosis?
 
   @@map("leads")
+}
+
+/// One row per free-diagnosis request (lead subject "Diagnostic gratuit"): the submitted site and the latest
+/// measured result. Score/findings come only from website-audit evidence; NOT_ANALYSED rows have no score.
+model WebsiteDiagnosis {
+  id            String    @id @default(cuid())
+  leadId        String    @unique @map("lead_id")
+  siteUrl       String    @map("site_url")
+  siteHost      String    @map("site_host")
+  locale        String    @default("fr")
+  source        String    @default("FORM") // FORM | BACKFILL
+  status        String    @default("NOT_ANALYSED") // NOT_ANALYSED | ANALYSED | INSUFFICIENT | UNREADABLE
+  auditOutcome  String?   @map("audit_outcome")
+  score         Int? // severity-weighted, 0-100, higher is better; null = no score
+  coverageKnown Int?      @map("coverage_known")
+  coverageTotal Int?      @map("coverage_total")
+  findings      Json? // [{ id, severity }]: check ids only, no page text
+  aiRunId       String?   @map("ai_run_id")
+  analysedAt    DateTime? @map("analysed_at")
+  submittedAt   DateTime  @map("submitted_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([siteHost, submittedAt])
+  @@index([submittedAt])
+  @@map("website_diagnoses")
 }
 
 model LeadNote {
