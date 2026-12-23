@@ -26,6 +26,10 @@ type ResultCopy = {
   notFoundText: string;
   topTitle: (n: number) => string;
   quality: { complete: string; partial: (known: number, total: number) => string; badge: string };
+  perf: {
+    labTitle: string; fieldTitle: string; separate: string; source: string; fieldSource: string; pending: string; unavailable: string; failed: string;
+    insufficient: string; origin: string; score: string; m: Record<"lcp" | "cls" | "tbt" | "fcp" | "inp", string>; cat: Record<"good" | "ni" | "poor", string>; until: (d: string) => string;
+  };
   legacyNote: string;
   offsiteText: (host: string | null) => string;
   tags: { heuristic: string; info: string; na: string };
@@ -77,6 +81,22 @@ export const RX: Record<DxLocale, ResultCopy> = {
       complete: "Résultat complet : tous les critères notés ont été mesurés.",
       partial: (k, t) => `Score partiel : calculé uniquement sur les ${k} critères mesurés (sur ${t}). ${t - k === 1 ? "Le critère non mesuré n'est pas inclus et pourrait modifier ce score." : `Les ${t - k} critères non mesurés ne sont pas inclus et pourraient modifier ce score.`}`,
       badge: "Score partiel",
+    },
+    perf: {
+      labTitle: "Performance mobile — test simulé (Lighthouse)",
+      fieldTitle: "Expérience réelle sur mobile (Chrome, 28 jours)",
+      separate: "Mesure séparée : elle ne change pas le score de santé technique.",
+      source: "Mesuré avec PageSpeed Insights (Google).",
+      fieldSource: "Données du rapport Chrome UX (Google), 75e percentile des visites.",
+      pending: "Mesure de la performance mobile en cours…",
+      unavailable: "Performance mobile indisponible pour le moment. Aucun chiffre n'est affiché plutôt qu'une estimation.",
+      failed: "La mesure de la performance mobile n'a pas abouti. Aucun chiffre n'est affiché.",
+      insufficient: "Pas assez de visites Chrome réelles pour publier ces données.",
+      origin: "Données de l'ensemble du site (pas assez de visites sur cette page seule).",
+      score: "Score Lighthouse",
+      m: { lcp: "Affichage du contenu principal (LCP)", cls: "Stabilité visuelle (CLS)", tbt: "Temps de blocage (TBT)", fcp: "Premier affichage (FCP)", inp: "Réactivité (INP)" },
+      cat: { good: "Bon", ni: "À améliorer", poor: "Lent" },
+      until: (d) => `Période jusqu'au ${d}`,
     },
     legacyNote: "Score calculé avec une version antérieure de nos critères.",
     offsiteText: (host) => `Cette adresse redirige vers un autre site web${host ? ` (${host})` : ""}. Nous n'attribuons pas son résultat à votre domaine : aucun score n'est affiché.`,
@@ -147,6 +167,22 @@ export const RX: Record<DxLocale, ResultCopy> = {
       partial: (k, t) => `Partial score: based only on the ${k} criteria that were measured (of ${t}). ${t - k === 1 ? "The unmeasured criterion is not included and could change this score." : `The ${t - k} unmeasured criteria are not included and could change this score.`}`,
       badge: "Partial score",
     },
+    perf: {
+      labTitle: "Mobile performance — simulated test (Lighthouse)",
+      fieldTitle: "Real mobile experience (Chrome, 28 days)",
+      separate: "Measured separately: it does not change the technical health score.",
+      source: "Measured with PageSpeed Insights (Google).",
+      fieldSource: "Chrome UX Report data (Google), 75th percentile of visits.",
+      pending: "Measuring mobile performance…",
+      unavailable: "Mobile performance is unavailable right now. No figure is shown rather than an estimate.",
+      failed: "The mobile performance measurement did not complete. No figure is shown.",
+      insufficient: "Not enough real Chrome visits to publish this data.",
+      origin: "Data for the whole site (not enough visits to this page alone).",
+      score: "Lighthouse score",
+      m: { lcp: "Main content display (LCP)", cls: "Visual stability (CLS)", tbt: "Blocking time (TBT)", fcp: "First display (FCP)", inp: "Responsiveness (INP)" },
+      cat: { good: "Good", ni: "Needs improvement", poor: "Poor" },
+      until: (d) => `Period ending ${d}`,
+    },
     legacyNote: "Scored with an earlier version of our criteria.",
     offsiteText: (host) => `This address redirects to another website${host ? ` (${host})` : ""}. We don't attribute its result to your domain, so no score is shown.`,
     tags: { heuristic: "Estimate", info: "Information", na: "Not applicable" },
@@ -215,6 +251,22 @@ export const RX: Record<DxLocale, ResultCopy> = {
       complete: "نتيجة كاملة: تم قياس جميع المعايير المحتسبة.",
       partial: (k, t) => `نتيجة جزئية: محسوبة فقط على ${k} من المعايير التي تم قياسها (من أصل ${t}). المعايير غير المقاسة (${t - k}) غير مشمولة وقد تغيّر هذه النتيجة.`,
       badge: "نتيجة جزئية",
+    },
+    perf: {
+      labTitle: "الأداء على الهاتف — اختبار محاكى (Lighthouse)",
+      fieldTitle: "التجربة الفعلية على الهاتف (Chrome، 28 يومًا)",
+      separate: "قياس منفصل: لا يغيّر نتيجة الصحة التقنية.",
+      source: "تم القياس باستخدام PageSpeed Insights (Google).",
+      fieldSource: "بيانات تقرير Chrome UX (Google)، المئين 75 من الزيارات.",
+      pending: "جارٍ قياس الأداء على الهاتف…",
+      unavailable: "الأداء على الهاتف غير متاح حاليًا. لا نعرض أي رقم بدل التقدير.",
+      failed: "لم يكتمل قياس الأداء على الهاتف. لا نعرض أي رقم.",
+      insufficient: "لا توجد زيارات Chrome فعلية كافية لنشر هذه البيانات.",
+      origin: "بيانات الموقع بأكمله (زيارات هذه الصفحة وحدها غير كافية).",
+      score: "نتيجة Lighthouse",
+      m: { lcp: "عرض المحتوى الرئيسي (LCP)", cls: "الثبات البصري (CLS)", tbt: "وقت الحظر (TBT)", fcp: "أول عرض (FCP)", inp: "سرعة الاستجابة (INP)" },
+      cat: { good: "جيد", ni: "يحتاج إلى تحسين", poor: "بطيء" },
+      until: (d) => `فترة تنتهي في ${d}`,
     },
     legacyNote: "محسوبة بنسخة سابقة من معاييرنا.",
     offsiteText: (host) => `هذا العنوان يُحوِّل إلى موقع آخر${host ? ` (${host})` : ""}. لا ننسب نتيجته إلى نطاقكم، لذلك لا تُعرض أي نتيجة.`,

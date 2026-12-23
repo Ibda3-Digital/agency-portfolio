@@ -9,6 +9,7 @@ import type { DxLocale } from "./diagnostic-copy";
 import { RX } from "./result-copy";
 import s from "@/components/service-detail-v2/service-detail.module.css";
 import r from "./result.module.css";
+import type { FieldMetric } from "@/lib/website-performance";
 
 const POLL_MS = 3000;
 const MAX_POLLS = 40; // ~2 minutes, then the "taking longer" note (the job keeps going server-side)
@@ -37,7 +38,7 @@ export default function DiagnosisResult({ token, locale }: { token: string; loca
       }
       if (stop) return;
       setLoad((prev) => (next.kind === "error" && prev.kind === "ok" ? prev : next));
-      const again = next.kind === "error" || (next.kind === "ok" && next.data.state === "pending");
+      const again = next.kind === "error" || (next.kind === "ok" && (next.data.state === "pending" || next.data.perf?.status === "pending"));
       if (again && n < MAX_POLLS) timer = setTimeout(tick, POLL_MS);
     };
     tick();
@@ -86,6 +87,7 @@ export default function DiagnosisResult({ token, locale }: { token: string; loca
           <p className={r.text}>{text}</p>
           {data.coverage && <p className={r.muted}>{c.coverage(data.coverage.known, data.coverage.total)}</p>}
         </div>
+        {data.perf && <Perf perf={data.perf} locale={locale} />}
         {data.checks.length > 0 && <Checks data={data} locale={locale} />}
       </>
     );
@@ -111,6 +113,7 @@ export default function DiagnosisResult({ token, locale }: { token: string; loca
             {date && <p className={r.muted}>{c.analysedOn(date)}</p>}
           </div>
         </div>
+        {data.perf && <Perf perf={data.perf} locale={locale} />}
         <section className={r.block} aria-labelledby="rx-top">
           <h2 id="rx-top" className={r.h2}>{c.topTitle(data.findings.length)}</h2>
           {data.findings.length === 0 ? (
@@ -181,5 +184,67 @@ function Checks({ data, locale }: { data: PublicResult; locale: DxLocale }) {
         ))}
       </ul>
     </section>
+  );
+}
+
+// Core Web Vitals thresholds (PageSpeed Insights): good ≤ first, poor > second.
+const LIMITS = { lcp: [2500, 4000], inp: [200, 500], cls: [0.1, 0.25] } as const;
+const ms = (v: number | null, locale: DxLocale) => (v === null ? "—" : v >= 1000 ? `${(v / 1000).toLocaleString(locale === "ar" ? "ar-MA" : locale, { maximumFractionDigits: 1 })} s` : `${Math.round(v)} ms`);
+const cls = (v: number | null) => (v === null ? "—" : (Math.round(v * 1000) / 1000).toString());
+
+/** Mobile performance, apart from the structure score: lab (Lighthouse) and field (CrUX). Numbers only when measured. */
+function Perf({ perf, locale }: { perf: NonNullable<PublicResult["perf"]>; locale: DxLocale }) {
+  const p = RX[locale].perf;
+  if (perf.status !== "done" || !perf.data) {
+    const text = perf.status === "pending" ? p.pending : perf.status === "unavailable" ? p.unavailable : p.failed;
+    return (
+      <div className={r.card} role="status" aria-live="polite">
+        <h2 className={r.h3}>{p.labTitle}</h2>
+        <p className={r.text}>{text}</p>
+        <p className={r.muted}>{p.separate}</p>
+      </div>
+    );
+  }
+  const { lab, field } = perf.data;
+  const tone = lab.score >= 90 ? r.good : lab.score >= 50 ? r.warn : r.bad;
+  const row = (k: keyof typeof LIMITS, m: FieldMetric | null) => {
+    if (!m) return null;
+    const cat = m.p75 <= LIMITS[k][0] ? "good" : m.p75 <= LIMITS[k][1] ? "ni" : "poor";
+    return (
+      <li key={k} className={r.metric}>
+        <span>{p.m[k]}</span>
+        <strong>{k === "cls" ? cls(m.p75) : ms(m.p75, locale)}</strong>
+        <span className={`${r.sev} ${r[`cat_${cat}`]}`}>{p.cat[cat]}</span>
+      </li>
+    );
+  };
+  return (
+    <div className={r.perfGrid}>
+      <section className={r.card} aria-labelledby="rx-lab">
+        <h2 id="rx-lab" className={r.h3}>{p.labTitle}</h2>
+        <p className={`${r.perfScore} ${tone}`} aria-label={`${p.score}: ${lab.score}/100`}>{lab.score}<small>/100</small></p>
+        <ul className={r.metrics}>
+          <li className={r.metric}><span>{p.m.lcp}</span><strong>{ms(lab.lcpMs, locale)}</strong></li>
+          <li className={r.metric}><span>{p.m.cls}</span><strong>{cls(lab.cls)}</strong></li>
+          <li className={r.metric}><span>{p.m.tbt}</span><strong>{ms(lab.tbtMs, locale)}</strong></li>
+          <li className={r.metric}><span>{p.m.fcp}</span><strong>{ms(lab.fcpMs, locale)}</strong></li>
+        </ul>
+        <p className={r.muted}>{p.separate}</p>
+        <p className={r.muted}>{p.source}{lab.lighthouseVersion ? ` Lighthouse ${lab.lighthouseVersion}.` : ""}</p>
+      </section>
+      <section className={r.card} aria-labelledby="rx-field">
+        <h2 id="rx-field" className={r.h3}>{p.fieldTitle}</h2>
+        {field.status === "ok" ? (
+          <>
+            {field.scope === "origin" && <p className={r.partialBadge}>{p.origin}</p>}
+            <ul className={r.metrics}>{[row("lcp", field.lcp), row("inp", field.inp), row("cls", field.cls)]}</ul>
+            {field.period && <p className={r.muted}>{p.until(new Intl.DateTimeFormat(locale === "ar" ? "ar-MA" : locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${field.period}T00:00:00Z`)))}</p>}
+          </>
+        ) : (
+          <p className={r.text}>{field.status === "insufficient" ? p.insufficient : p.unavailable}</p>
+        )}
+        <p className={r.muted}>{p.fieldSource}</p>
+      </section>
+    </div>
   );
 }

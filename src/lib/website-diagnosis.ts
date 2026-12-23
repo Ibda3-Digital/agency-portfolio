@@ -3,6 +3,7 @@
  * Writes are best-effort: a failure here (e.g. before the migration is applied) is logged and never
  * breaks lead intake or a staff diagnosis run. Results come only from stored audit evidence.
  */
+import { toPublicPerf, type PublicPerf } from "@/lib/website-performance";
 import { prisma } from "@/lib/prisma";
 import { DIAGNOSIS_SUBJECT, parseDiagnosisMessage } from "@/lib/diagnosis";
 import type { Evidence } from "@/lib/website-audit/checks";
@@ -128,6 +129,9 @@ export type DiagnosisListItem = {
   /** complete | partial | unverifiable; null = scored before V2. */
   quality: string | null;
   scoringVersion: number;
+  /** Mobile performance (separate from score) and why it has no numbers. */
+  perf: PublicPerf;
+  perfError: string | null;
   evidence: { id: string; check: string; status: string; observed: string; sourceUrl: string; kind: "verified" | "heuristic"; scored: boolean; na: boolean }[];
 };
 
@@ -137,6 +141,7 @@ type ListRow = {
   lead: { fullName: string; email: string; phone: string | null; status: string };
   repeatCount?: number; notifyStatus?: string; auditOutcome?: string | null; evidence?: unknown;
   resultQuality?: string | null; scoringVersion?: number | null;
+  perfStatus?: string | null; perfData?: unknown; perfError?: string | null;
 };
 
 /** A score is shown only for ANALYSED rows: anything else reads "Not analysed", never 0/100. */
@@ -160,6 +165,8 @@ export function toListItem(r: ListRow, now = Date.now()): DiagnosisListItem {
     auditOutcome: r.auditOutcome ?? null,
     quality: r.resultQuality ?? null,
     scoringVersion: r.scoringVersion ?? 1,
+    perf: toPublicPerf(r),
+    perfError: r.perfError ?? null,
     evidence: Array.isArray(r.evidence)
       ? (r.evidence as Evidence[]).map((e, _i, all) => ({ id: e.id, check: e.check, status: e.status, observed: e.observed, sourceUrl: e.sourceUrl, kind: checkKind(e.id), scored: scored(e, all), na: !!e.na }))
       : [],

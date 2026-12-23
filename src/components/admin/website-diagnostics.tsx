@@ -91,6 +91,11 @@ export function WebsiteDiagnostics() {
                       {x.quality === "partial" && <div className="text-[11.5px] font-medium text-[var(--os-warning-fg)]">{t("wd.partial")}</div>}
                       {x.auditOutcome === "OFFSITE_REDIRECT" && <div className="text-[11.5px] font-medium text-[var(--os-warning-fg)]">{t("wd.offsite")}</div>}
                       {x.score !== null && x.scoringVersion < 2 && <div className="text-[11.5px] text-[var(--os-text-faint)]">{t("wd.legacy")}</div>}
+                      {x.perf && (
+                        <div className="text-[11.5px] text-[var(--os-text-muted)]">
+                          {t("wd.perf")}: {x.perf.status === "done" && x.perf.data ? `${x.perf.data.lab.score}/100` : `${t(`wd.perf_${x.perf.status}`)}${x.perfError ? ` (${x.perfError})` : ""}`}
+                        </div>
+                      )}
                     </td>
                     <td className="max-w-[200px] px-2 py-2">
                       <div className="truncate text-[var(--os-text)]">{x.contact.name}</div>
