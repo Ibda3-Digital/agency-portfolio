@@ -197,6 +197,10 @@
 - Review fixes (2026-12-21): preview 404s (Dandana, Luxury Copro) = preview has no DATABASE_URL (Vercel env: Production only) → static fallback, which lacked Dandana and wrongly hid luxury-copro (FALLBACK_HIDDEN from Phase 1, false assumption). Not a PR regression; prod 200. Fallback now mirrors prod's 9 listed projects (Dandana added from public prod content, megarama unlisted but still served); homepage count uses getPortfolioProjects (same as /portfolio, About). AR « من 5 إلى 10 أيام » (أيام ≤10, يوماً above), EN "Typically…", AR disclaimer rewritten, service BreadcrumbList includes the service name (Breadcrumbs childTitle). README already HTTPS. Founder degree unchanged pending confirmation. npm test 800/0/91; build OK.
 - Tests: npm test 798 pass / 0 fail / 91 skip; build OK; local :3217 36 page checks OK (1 H1, canonical, 4 hreflang, no geo, founder ref, breadcrumbs, prices, hours), sitemap 90.
 
+### Telegram alerts LIVE (2026-12-23)
+- Bot @Ibda3DigitalAlertsBot; TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID set as Sensitive, Production only (owner typed the token in a hidden prompt; never printed/stored). Production redeployed same commit f8522a4: **dpl_41QNm7M7kzz9nMRiMm1DWoNKTqKQ = current production** (rollback dpl_RCM5cguCwkac8PmEXVWw76Sa9b5T = without Telegram).
+- Verified: test diagnosis → notify SENT, 1 attempt; identical resubmission = duplicate (repeat_count 1, no 2nd send); 5 polls no resend. Lead release-tg-test@ibda3digital.com marked TEST. To disable: remove the two env vars and redeploy.
+
 ### Diagnosis V3 Phase 2 — mobile performance (2026-12-23) — PR open, NOT MERGED, OFF by default
 - Branch feat/diagnosis-v3-p2 (from docs/handoff-v3-p1-release, includes that HANDOFF update). Worktree E:\Development\worktrees\ibda3-diag-p12.
 - New src/lib/website-performance.ts: PSI v5 (MOBILE, PERFORMANCE, 45 s) + CrUX queryRecord (PHONE, URL then origin, 8 s); atomic claim, 2 attempts, stale recovery on poll, PERF_DAILY_CAP (default 200/24 h). 429 → UNAVAILABLE QUOTA, 400/401/403 → KEY_REJECTED, timeout/5xx → retry then FAILED, bad JSON → FAILED; no numbers unless DONE. Key never logged/stored.
