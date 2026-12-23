@@ -2,6 +2,7 @@ import { z } from "zod";
 import { createLead, findRecentDuplicateLead, getLeastLoadedUser } from "@/lib/dal";
 import { dispatchWebhook } from "@/lib/webhooks";
 import { notifyNewLead } from "@/lib/notify";
+import { recordDiagnosisSubmission } from "@/lib/website-diagnosis";
 
 /** Where a contact lead is created, de-duplicated, assigned and announced. Used by the public form and by the internal API. */
 export const leadSchema = z.object({
@@ -55,6 +56,7 @@ export async function intakeLead(data: z.infer<typeof leadSchema>): Promise<Save
       assignedToName,
     });
 
+    await recordDiagnosisSubmission({ id: lead.id, subject, message, createdAt: lead.createdAt }); // best-effort
     await notifyNewLead({ id: lead.id, fullName, subject, assignedToId });
 
     // Fire webhook for new lead

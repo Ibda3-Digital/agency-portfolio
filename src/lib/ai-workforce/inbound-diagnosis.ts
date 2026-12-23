@@ -15,6 +15,7 @@
 import { prisma } from "@/lib/prisma";
 import { logAudit } from "@/lib/audit";
 import { DIAGNOSIS_SUBJECT, parseDiagnosisMessage } from "@/lib/diagnosis";
+import { recordAuditResult } from "@/lib/website-diagnosis";
 import { detectDuplicate } from "@/lib/discovery/duplicates";
 import { analyzeMessage, hasBlockingError } from "@/lib/message-quality";
 import { firstNameFrom, requiredDraftName } from "@/lib/ai-workforce/greeting";
@@ -453,6 +454,7 @@ export async function runInboundDiagnosis(leadId: string, actor: Actor, retryOfR
 
   try {
     const audit = await auditWebsite(parsed.siteUrl, { fetcher: deps.fetcher });
+    await recordAuditResult(lead, audit, runId); // best-effort, never throws
     const release = { reservedMicros: 0 };
 
     if (audit.outcome === "BLOCKED") {
