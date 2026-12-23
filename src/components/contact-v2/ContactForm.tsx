@@ -141,9 +141,12 @@ export default function ContactForm({ waUrl, initialService = null }: { waUrl: s
     if (!form || status === "sending") return;
     if (step < 3) return go(step + 1); // Enter on steps 1–2 means Continue
 
-    if (new FormData(form).get("cf_hp_7q")) {
-      setOutcome("success");
-      setStatus("success");
+    // Bot trap filled. Chrome autofill can fill it too, so never fake a success: clear it, show the error, let a retry go through.
+    const trap = form.elements.namedItem("cf_hp_7q") as HTMLInputElement | null;
+    if (trap?.value) {
+      trap.value = "";
+      setOutcome("error");
+      setStatus("error");
       return;
     }
 
@@ -254,7 +257,7 @@ export default function ContactForm({ waUrl, initialService = null }: { waUrl: s
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate className={s.form} data-step={step}>
       <div aria-hidden="true" className={s.hp}>
-        <input type="text" name="cf_hp_7q" tabIndex={-1} autoComplete="off" />
+        <input type="text" name="cf_hp_7q" tabIndex={-1} autoComplete="off" readOnly />
       </div>
       <input type="hidden" name="subject" value={subject} />
       <input type="hidden" name="message" value={message} />

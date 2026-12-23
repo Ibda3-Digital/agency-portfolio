@@ -100,9 +100,11 @@ export default function LegacyContact() {
     e.preventDefault();
     if (!formRef.current) return;
 
-    const honeypot = new FormData(formRef.current).get("cf_hp_7q") as string;
-    if (honeypot) {
-      setStatus("success");
+    // Bot trap filled. Chrome autofill can fill it too, so never fake a success: clear it, show the error, let a retry go through.
+    const trap = formRef.current.elements.namedItem("cf_hp_7q") as HTMLInputElement | null;
+    if (trap?.value) {
+      trap.value = "";
+      setStatus("error");
       return;
     }
 
@@ -242,7 +244,7 @@ export default function LegacyContact() {
                 ) : (
                   <form ref={formRef} onSubmit={handleSubmit} className="space-y-5" noValidate>
                     <div aria-hidden="true" style={{ position: "absolute", left: "-9999px" }}>
-                      <input type="text" name="cf_hp_7q" tabIndex={-1} autoComplete="off" />
+                      <input type="text" name="cf_hp_7q" tabIndex={-1} autoComplete="off" readOnly />
                     </div>
                     {status === "error" && (
                       <motion.div
