@@ -11,8 +11,11 @@ type Db = Pick<PrismaClient, "websiteDiagnosis">;
 
 export const PERF_MAX_ATTEMPTS = 2;
 export const PERF_STALE_MS = 90_000; // a RUNNING claim older than this crashed (PSI budget is 45 s)
-export const PSI_TIMEOUT_MS = 45_000;
-export const CRUX_TIMEOUT_MS = 8_000;
+// PSI + 2 CrUX calls = 50 s at most, inside the 60 s function limit (maintenance runs it inline).
+export const PSI_TIMEOUT_MS = 40_000;
+export const CRUX_TIMEOUT_MS = 5_000;
+/** Never kept longer than the result link (30 days), even when Google's cache header allows more. */
+export const PERF_KEEP_MAX_MS = 30 * 24 * 3600_000;
 const PSI_URL = "https://www.googleapis.com/pagespeedonline/v5/runPagespeed";
 const CRUX_URL = "https://chromeuxreport.googleapis.com/v1/records:queryRecord";
 
@@ -26,20 +29,39 @@ export type FieldData =
   | { status: "ok"; scope: "url" | "origin"; lcp: FieldMetric | null; inp: FieldMetric | null; cls: FieldMetric | null; period: string | null }
   | { status: "insufficient" }
   | { status: "unavailable" };
-export type PerfData = { lab: LabData; field: FieldData };
+/** cacheUntil: Google APIs Terms §5(e) — no copy kept longer than the responses' Cache-Control allows. */
+export type PerfData = { lab: LabData; field: FieldData; cacheUntil: string };
 
 /** Why a call gave no data. transient may be retried; the others never are (no retry storm). */
 export class PerfError extends Error {
-  constructor(readonly code: "NO_KEY" | "QUOTA" | "KEY_REJECTED" | "TIMEOUT" | "UPSTREAM" | "BAD_RESPONSE" | "DAILY_CAP", readonly transient = false) {
+  constructor(readonly code: "NO_KEY" | "QUOTA" | "KEY_REJECTED" | "TIMEOUT" | "UPSTREAM" | "BAD_RESPONSE" | "DAILY_CAP" | "NOT_CACHEABLE", readonly transient = false) {
     super(code);
   }
 }
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
 
-async function call(doFetch: typeof fetch, url: string, init: RequestInit, timeoutMs: number): Promise<Response> {
+/**
+ * How long the responses may be kept: the shortest Cache-Control max-age, capped at PERF_KEEP_MAX_MS.
+ * null = must not be stored (no-store, no-cache, max-age=0). A response with no Cache-Control at all gets the cap.
+ */
+export function cacheUntil(headers: (string | null)[], now = Date.now()): Date | null {
+  let ms = PERF_KEEP_MAX_MS;
+  for (const h of headers) {
+    if (h === null) continue;
+    const v = h.toLowerCase();
+    if (/(^|[\s,])(no-store|no-cache)\b/.test(v)) return null;
+    const m = v.match(/(?:^|[\s,])max-age=(\d+)/);
+    if (m) ms = Math.min(ms, Number(m[1]) * 1000);
+  }
+  return ms > 0 ? new Date(now + ms) : null;
+}
+
+async function call(doFetch: typeof fetch, url: string, init: RequestInit, timeoutMs: number, seen?: (string | null)[]): Promise<Response> {
   try {
-    return await doFetch(url, { ...init, cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
+    const res = await doFetch(url, { ...init, cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
+    if (res.ok) seen?.push(res.headers.get("cache-control"));
+    return res;
   } catch (e) {
     // The key is in the URL: never log or rethrow the request itself.
     throw new PerfError((e as Error)?.name === "TimeoutError" || (e as Error)?.name === "AbortError" ? "TIMEOUT" : "UPSTREAM", true);
@@ -53,9 +75,9 @@ function httpError(status: number): PerfError {
 }
 
 /** Lighthouse mobile lab run. Throws PerfError; never returns partial numbers. */
-export async function fetchLab(pageUrl: string, key: string, doFetch: typeof fetch = fetch): Promise<LabData> {
+export async function fetchLab(pageUrl: string, key: string, doFetch: typeof fetch = fetch, seen?: (string | null)[]): Promise<LabData> {
   const q = new URLSearchParams({ url: pageUrl, strategy: "MOBILE", category: "PERFORMANCE", key });
-  const res = await call(doFetch, `${PSI_URL}?${q}`, {}, PSI_TIMEOUT_MS);
+  const res = await call(doFetch, `${PSI_URL}?${q}`, {}, PSI_TIMEOUT_MS, seen);
   if (!res.ok) throw httpError(res.status);
   let j: { lighthouseResult?: { categories?: { performance?: { score?: unknown } }; audits?: Record<string, { numericValue?: unknown }>; lighthouseVersion?: unknown; fetchTime?: unknown } };
   try {
@@ -88,12 +110,12 @@ function metric(m: CruxMetric | undefined): FieldMetric | null {
 }
 
 /** CrUX phone data for the page, else for the whole origin (labelled). Never throws: no data is a state. */
-export async function fetchField(pageUrl: string, key: string, doFetch: typeof fetch = fetch): Promise<FieldData> {
+export async function fetchField(pageUrl: string, key: string, doFetch: typeof fetch = fetch, seen?: (string | null)[]): Promise<FieldData> {
   const metrics = ["largest_contentful_paint", "interaction_to_next_paint", "cumulative_layout_shift"];
   for (const [scope, target] of [["url", { url: pageUrl }], ["origin", { origin: new URL(pageUrl).origin }]] as const) {
     let res: Response;
     try {
-      res = await call(doFetch, `${CRUX_URL}?key=${encodeURIComponent(key)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...target, formFactor: "PHONE", metrics }) }, CRUX_TIMEOUT_MS);
+      res = await call(doFetch, `${CRUX_URL}?key=${encodeURIComponent(key)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...target, formFactor: "PHONE", metrics }) }, CRUX_TIMEOUT_MS, seen);
     } catch {
       return { status: "unavailable" };
     }
@@ -136,9 +158,12 @@ export async function runPerformanceJob(id: string, db: Db = prisma, doFetch: ty
       if (!key) throw new PerfError("NO_KEY");
       const used = await db.websiteDiagnosis.count({ where: { id: { not: id }, perfClaimedAt: { gte: new Date(now.getTime() - 24 * 3600_000) } } });
       if (used >= dailyCap()) throw new PerfError("DAILY_CAP");
-      const lab = await fetchLab(row.siteUrl, key, doFetch);
-      const field = await fetchField(row.siteUrl, key, doFetch);
-      await end("DONE", null, { lab, field });
+      const seen: (string | null)[] = [];
+      const lab = await fetchLab(row.siteUrl, key, doFetch, seen);
+      const field = await fetchField(row.siteUrl, key, doFetch, seen);
+      const until = cacheUntil(seen);
+      if (!until) throw new PerfError("NOT_CACHEABLE");
+      await end("DONE", null, { lab, field, cacheUntil: until.toISOString() });
     } catch (e) {
       const pe = e instanceof PerfError ? e : new PerfError("UPSTREAM", true);
       const retry = pe.transient && row.perfAttempts < PERF_MAX_ATTEMPTS;
@@ -165,8 +190,12 @@ export function toPublicPerf(r: { perfStatus?: string | null; perfData?: unknown
     case "PENDING":
     case "RUNNING":
       return { status: "pending", data: null };
-    case "DONE":
-      return r.perfData && typeof r.perfData === "object" ? { status: "done", data: r.perfData as PerfData } : { status: "failed", data: null };
+    case "DONE": {
+      // Past its cache window (maintenance clears it; this hides it until then): shown as unavailable, never stale.
+      const d = r.perfData as PerfData | null;
+      if (!d || typeof d !== "object") return { status: "failed", data: null };
+      return !d.cacheUntil || Date.parse(d.cacheUntil) > Date.now() ? { status: "done", data: d } : { status: "unavailable", data: null };
+    }
     case "UNAVAILABLE":
       return { status: "unavailable", data: null };
     case "FAILED":

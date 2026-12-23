@@ -197,10 +197,13 @@
 - Review fixes (2026-12-21): preview 404s (Dandana, Luxury Copro) = preview has no DATABASE_URL (Vercel env: Production only) → static fallback, which lacked Dandana and wrongly hid luxury-copro (FALLBACK_HIDDEN from Phase 1, false assumption). Not a PR regression; prod 200. Fallback now mirrors prod's 9 listed projects (Dandana added from public prod content, megarama unlisted but still served); homepage count uses getPortfolioProjects (same as /portfolio, About). AR « من 5 إلى 10 أيام » (أيام ≤10, يوماً above), EN "Typically…", AR disclaimer rewritten, service BreadcrumbList includes the service name (Breadcrumbs childTitle). README already HTTPS. Founder degree unchanged pending confirmation. npm test 800/0/91; build OK.
 - Tests: npm test 798 pass / 0 fail / 91 skip; build OK; local :3217 36 page checks OK (1 H1, canonical, 4 hreflang, no geo, founder ref, breadcrumbs, prices, hours), sitemap 90.
 
-### Maintenance plan (2026-12-23) — investigated, NOT implemented
-- Retention (applyRetention) only clears fields via updateMany; never deletes leads/notifications (eraseLead is separate, manual). Today run only by hand (scripts/redact-ai-runs.ts). No CRON_SECRET in Vercel; no vercel.json crons.
-- Plan: one /api/cron/maintenance (cronAuthorized/CRON_SECRET) = recoverStale (+ perf branch, 24 h window, 1 perf run inline) + daily applyRetention; triggered by GitHub Actions schedule (repo PUBLIC = free minutes; host-agnostic for next month's migration). Needs approval.
-- Admin dashboard check in real Chrome still pending (Claude in Chrome tools not enabled this session).
+### Maintenance + recovery (2026-12-24) — PR open (stacked on #106), NOT MERGED, not configured
+- Branch feat/diagnosis-maintenance (base feat/diagnosis-v3-p2). POST /api/cron/maintenance: HTTPS only (x-forwarded-proto), cronAuthorized (CRON_SECRET; unset = 401), maxDuration 60, work awaited inline.
+- src/lib/maintenance.ts: recoverStale (schedule injected) + new perf branch (flag-gated, 1 run/call, 24 h window, older pending → FAILED STALE); runDailyRetention = one tx: pg_try_advisory_xact_lock + audit_logs marker RETENTION_RUN/<UTC day> + applyRetentionTx (updates only; also clears perf_data past cacheUntil). Crash = rollback, next call retries.
+- Google Terms §5(e): keep API content no longer than its Cache-Control → perfData.cacheUntil = min max-age, capped 30 d; no-store/no-cache/max-age=0 → NOT_CACHEABLE, nothing stored. PSI 40 s + CrUX 2×5 s.
+- .github/workflows/maintenance.yml: cron 7,22,37,52; secret via stdin header; curl --proto =https --max-redirs 0; skips with warning if CRON_SECRET/MAINTENANCE_URL unset.
+- Tests: tests/maintenance.test.ts (8) + tests/maintenance-db.test.ts (4, real PG, added to CI). Full suite 865 pass / 0 fail / 95 skipped; build OK.
+- To enable (approval): CRON_SECRET in Vercel (Sensitive, prod) + same value as GitHub secret; MAINTENANCE_URL repo variable; merge #106 then this. After hosting move: set CRON_SECRET on the new host, update MAINTENANCE_URL.
 
 ### Telegram alerts LIVE (2026-12-23)
 - Bot @Ibda3DigitalAlertsBot; TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID set as Sensitive, Production only (owner typed the token in a hidden prompt; never printed/stored). Production redeployed same commit f8522a4: **dpl_41QNm7M7kzz9nMRiMm1DWoNKTqKQ = current production** (rollback dpl_RCM5cguCwkac8PmEXVWw76Sa9b5T = without Telegram).

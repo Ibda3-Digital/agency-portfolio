@@ -10,7 +10,7 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
 import { Prisma } from "@prisma/client";
-import { perfEnabled, perfRecovery, runPerformanceJob, toPublicPerf, type PublicPerf } from "@/lib/website-performance";
+import { PERF_STALE_MS, perfEnabled, perfRecovery, runPerformanceJob, toPublicPerf, type PublicPerf } from "@/lib/website-performance";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site";
 import { auditWebsite } from "@/lib/website-audit";
@@ -242,7 +242,7 @@ export function recoveryFor(r: JobRow, now = Date.now()): { run: boolean; alert:
  * Picks up jobs and alerts whose after() never ran or crashed. Called (cheaply) by the visitor's
  * result polling and the admin list, so no cron or paid scheduler is needed. Never throws.
  */
-export async function recoverStale(db: Db = prisma, limit = 3): Promise<void> {
+export async function recoverStale(db: Db = prisma, limit = 3, schedule: (task: () => Promise<unknown>) => void = runLater): Promise<void> {
   const now = Date.now();
   try {
     const rows = await db.websiteDiagnosis.findMany({
@@ -261,10 +261,33 @@ export async function recoverStale(db: Db = prisma, limit = 3): Promise<void> {
     for (const r of rows) {
       const todo = recoveryFor(r, now);
       if (todo.fail) await db.websiteDiagnosis.updateMany({ where: { id: r.id, status: "RUNNING", attempts: { gte: MAX_ATTEMPTS } }, data: { status: "FAILED", lastError: "STALE" } });
-      if (todo.run || todo.alert) runLater(() => Promise.allSettled([todo.alert ? sendDiagnosisAlert(r.id, db) : null, todo.run ? runDiagnosisJob(r.id, db) : null]));
+      if (todo.run || todo.alert) schedule(() => Promise.allSettled([todo.alert ? sendDiagnosisAlert(r.id, db) : null, todo.run ? runDiagnosisJob(r.id, db) : null]));
     }
+    if (perfEnabled()) await recoverPerf(db, now, schedule);
   } catch (e) {
     log("recovery skipped", e);
+  }
+}
+
+export const PERF_RECOVERY_WINDOW_MS = 24 * 3600_000;
+
+/**
+ * Performance runs nobody is waiting on: one per call (PSI is slow and quota-bound), only for requests from the
+ * last 24 h; older ones still pending are closed as FAILED/STALE. The run itself re-checks flag, key, attempts and cap.
+ */
+async function recoverPerf(db: Db, now: number, schedule: (task: () => Promise<unknown>) => void): Promise<void> {
+  const since = new Date(now - PERF_RECOVERY_WINDOW_MS);
+  await db.websiteDiagnosis.updateMany({ where: { perfStatus: { in: ["PENDING", "RUNNING"] }, submittedAt: { lt: since } }, data: { perfStatus: "FAILED", perfError: "STALE" } });
+  const rows = await db.websiteDiagnosis.findMany({
+    where: { submittedAt: { gte: since }, OR: [{ perfStatus: "PENDING", updatedAt: { lt: new Date(now - QUEUE_GRACE_MS) } }, { perfStatus: "RUNNING", perfClaimedAt: { lt: new Date(now - PERF_STALE_MS) } }] },
+    orderBy: { submittedAt: "asc" },
+    take: 1,
+    select: { id: true, perfStatus: true, perfAttempts: true, perfClaimedAt: true },
+  });
+  for (const r of rows) {
+    const todo = perfRecovery(r, now);
+    if (todo === "fail") await db.websiteDiagnosis.updateMany({ where: { id: r.id, perfStatus: { in: ["PENDING", "RUNNING"] } }, data: { perfStatus: "FAILED", perfError: "STALE" } });
+    if (todo === "run") schedule(() => runPerformanceJob(r.id, db));
   }
 }
 

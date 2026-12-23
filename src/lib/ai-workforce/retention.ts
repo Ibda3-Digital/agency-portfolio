@@ -127,6 +127,21 @@ export async function applyRetention(db: Db, opts: { now?: Date; apply?: boolean
 }
 
 /**
+ * The same clearing as applyRetention({ apply: true }), inside the caller's transaction (daily maintenance), plus
+ * performance data past its Google cache window. Only updates: never deletes a lead, note, notification or row.
+ */
+export async function applyRetentionTx(tx: Prisma.TransactionClient, now: Date): Promise<RetentionCounts & { diagnoses: number; perfExpired: number }> {
+  const where = retentionWhere(now);
+  const expired = await tx.aiRun.updateMany({ where: where.expire, data: { status: EXPIRED } });
+  const content = await tx.aiRun.updateMany({ where: where.content, data: CLEARED_CONTENT });
+  const unsent = await tx.aiRun.updateMany({ where: where.unsentWording, data: CLEARED_WORDING });
+  const sent = await tx.aiRun.updateMany({ where: where.sentWording, data: CLEARED_WORDING });
+  const diagnoses = await tx.websiteDiagnosis.updateMany({ where: diagnosisRetentionWhere(now), data: CLEARED_DIAGNOSIS });
+  const perfExpired = await tx.$executeRaw`UPDATE "website_diagnoses" SET "perf_data" = NULL WHERE "perf_data" IS NOT NULL AND ("perf_data"->>'cacheUntil') IS NOT NULL AND ("perf_data"->>'cacheUntil')::timestamptz < ${now}`;
+  return { expired: expired.count, contentCleared: content.count, unsentWordingCleared: unsent.count, sentWordingCleared: sent.count, diagnoses: diagnoses.count, perfExpired };
+}
+
+/**
  * Website diagnoses: separate from the AiRun transaction, so a database without the website_diagnoses
  * table (migration not applied yet) still runs the AiRun retention. Null = table not available.
  */
