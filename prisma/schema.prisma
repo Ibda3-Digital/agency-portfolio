@@ -134,23 +134,25 @@ model Lead {
 /// One row per free-diagnosis request (lead subject "Diagnostic gratuit"): the submitted site and the latest
 /// measured result. Score/findings come only from website-audit evidence; NOT_ANALYSED rows have no score.
 model WebsiteDiagnosis {
-  id            String    @id @default(cuid())
-  leadId        String    @unique @map("lead_id")
-  siteUrl       String    @map("site_url")
-  siteHost      String    @map("site_host")
-  locale        String    @default("fr")
-  source        String    @default("FORM") // FORM | BACKFILL
-  status        String    @default("NOT_ANALYSED") // NOT_ANALYSED | QUEUED | RUNNING | ANALYSED | INSUFFICIENT | UNREADABLE | FAILED
-  auditOutcome  String?   @map("audit_outcome")
-  score         Int? // severity-weighted, 0-100, higher is better; null = no score
-  coverageKnown Int?      @map("coverage_known")
-  coverageTotal Int?      @map("coverage_total")
-  findings      Json? // [{ id, severity }]: check ids only, no page text
-  aiRunId       String?   @map("ai_run_id")
-  analysedAt    DateTime? @map("analysed_at")
-  submittedAt   DateTime  @map("submitted_at")
-  createdAt     DateTime  @default(now()) @map("created_at")
-  updatedAt     DateTime  @updatedAt @map("updated_at")
+  id             String    @id @default(cuid())
+  leadId         String    @unique @map("lead_id")
+  siteUrl        String    @map("site_url")
+  siteHost       String    @map("site_host")
+  locale         String    @default("fr")
+  source         String    @default("FORM") // FORM | BACKFILL
+  status         String    @default("NOT_ANALYSED") // NOT_ANALYSED | QUEUED | RUNNING | ANALYSED | INSUFFICIENT | UNREADABLE | FAILED
+  auditOutcome   String?   @map("audit_outcome")
+  score          Int? // severity-weighted, 0-100, higher is better; null = no score
+  coverageKnown  Int?      @map("coverage_known")
+  coverageTotal  Int?      @map("coverage_total")
+  findings       Json? // [{ id, severity }]: check ids only, no page text
+  scoringVersion Int       @default(1) @map("scoring_version") // rules the score was computed with; never recomputed
+  resultQuality  String?   @map("result_quality") // complete | partial | unverifiable; null = scored before V2
+  aiRunId        String?   @map("ai_run_id")
+  analysedAt     DateTime? @map("analysed_at")
+  submittedAt    DateTime  @map("submitted_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
   // Phase 3-5 (20261223 migration): automatic run, Telegram alert, repeats.
   evidence       Json? // audit evidence of the public page (same shape as AiRun.evidence)
   attempts       Int       @default(0) // automatic audit attempts (bounded)

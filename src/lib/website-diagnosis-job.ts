@@ -14,6 +14,7 @@ import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site";
 import { auditWebsite } from "@/lib/website-audit";
 import type { Evidence } from "@/lib/website-audit/checks";
+import { checkKind, diagnosisEvidence, SCORING_VERSION, scored as isScored } from "@/lib/website-audit/severity";
 import { resultFields, siteHostOf } from "@/lib/website-diagnosis";
 import { parseDiagnosisMessage } from "@/lib/diagnosis";
 
@@ -136,13 +137,13 @@ export async function runDiagnosisJob(id: string, db: Db = prisma, audit = audit
     if (!row) return;
     try {
       const recent = await db.websiteDiagnosis.findFirst({
-        where: { siteHost: row.siteHost, id: { not: id }, status: { in: ["ANALYSED", "INSUFFICIENT", "UNREADABLE"] }, analysedAt: { gte: new Date(now.getTime() - REUSE_RESULT_MS) }, evidence: { not: Prisma.AnyNull } },
+        where: { siteHost: row.siteHost, id: { not: id }, status: { in: ["ANALYSED", "INSUFFICIENT", "UNREADABLE"] }, scoringVersion: SCORING_VERSION, analysedAt: { gte: new Date(now.getTime() - REUSE_RESULT_MS) }, evidence: { not: Prisma.AnyNull } },
         orderBy: { analysedAt: "desc" },
-        select: { status: true, auditOutcome: true, score: true, coverageKnown: true, coverageTotal: true, findings: true, evidence: true, analysedAt: true },
+        select: { status: true, auditOutcome: true, score: true, coverageKnown: true, coverageTotal: true, findings: true, evidence: true, analysedAt: true, scoringVersion: true, resultQuality: true },
       });
       const data = recent
         ? { ...recent, findings: recent.findings ?? undefined, evidence: recent.evidence ?? undefined, lastError: "REUSED" }
-        : await audit(row.siteUrl).then((a) => ({ ...resultFields(a, null, new Date()), evidence: a.evidence as unknown as object, lastError: a.code }));
+        : await audit(row.siteUrl).then((a) => ({ ...resultFields(a, null, new Date()), evidence: diagnosisEvidence(a.evidence) as unknown as object, lastError: a.code }));
       await db.websiteDiagnosis.update({ where: { id }, data });
     } catch (e) {
       log("audit failed", e);
@@ -275,20 +276,36 @@ export type PublicResult = {
   locale: string;
   score: number | null;
   coverage: { known: number; total: number } | null;
-  checks: { id: string; status: "pass" | "fail" | "unknown" }[];
+  checks: { id: string; status: "pass" | "fail" | "unknown"; kind: "verified" | "heuristic"; scored: boolean; na: boolean }[];
   findings: { id: string; severity: string }[];
   auditOutcome: string | null;
+  /** Only for OFFSITE_REDIRECT: the other website's host, so the visitor sees why there is no score. */
+  redirectHost: string | null;
+  /** complete | partial | unverifiable; null for results scored before V2. */
+  quality: string | null;
+  scoringVersion: number;
   analysedAt: string | null;
 };
 
 type PublicRow = {
   status: string; siteHost: string; locale: string; score: number | null; coverageKnown: number | null; coverageTotal: number | null;
   findings: unknown; evidence: unknown; auditOutcome: string | null; analysedAt: Date | null;
+  scoringVersion?: number | null; resultQuality?: string | null;
 };
 
 const STATE: Record<string, PublicState> = {
   QUEUED: "pending", RUNNING: "pending", ANALYSED: "analysed", INSUFFICIENT: "insufficient", UNREADABLE: "unreadable", FAILED: "failed", NOT_ANALYSED: "manual",
 };
+
+/** The other website's host from an OFFSITE_REDIRECT note (its sourceUrl is where the redirect ended). */
+function offsiteHost(evidence: unknown): string | null {
+  const first = Array.isArray(evidence) ? (evidence[0] as Evidence | undefined) : undefined;
+  try {
+    return first?.sourceUrl ? new URL(first.sourceUrl).hostname : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Only measured facts about the public site: no contact data, no page text, no score unless ANALYSED. */
 export function toPublicResult(r: PublicRow): PublicResult {
@@ -301,9 +318,12 @@ export function toPublicResult(r: PublicRow): PublicResult {
     locale: r.locale,
     score: state === "analysed" ? r.score : null,
     coverage: measured && r.coverageTotal ? { known: r.coverageKnown ?? 0, total: r.coverageTotal } : null,
-    checks: ev.map((e) => ({ id: e.id, status: e.status })),
+    checks: ev.map((e) => ({ id: e.id, status: e.status, kind: checkKind(e.id), scored: isScored(e, ev), na: !!e.na })),
     findings: state === "analysed" && Array.isArray(r.findings) ? (r.findings as { id: string; severity: string }[]) : [],
     auditOutcome: state === "unreadable" ? r.auditOutcome : null,
+    redirectHost: state === "unreadable" && r.auditOutcome === "OFFSITE_REDIRECT" ? offsiteHost(r.evidence) : null,
+    quality: measured ? (r.resultQuality ?? null) : state === "unreadable" ? "unverifiable" : null,
+    scoringVersion: r.scoringVersion ?? 1,
     analysedAt: measured ? (r.analysedAt?.toISOString() ?? null) : null,
   };
 }

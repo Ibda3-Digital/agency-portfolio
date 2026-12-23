@@ -8,7 +8,7 @@ Rule: the evidence keeps its check IDs; the diagnosis score changes live in seve
 
 ### 1.1 Cross-domain redirects
 - New `src/lib/registrable-domain.ts`: `sameSite(a, b)` compares registrable domains (eTLD+1) from the Public Suffix List.
-  - **Decision needed:** add `tldts` (MIT, no dependencies, bundled PSL, server-only), or a suffix-only fallback with no dependency. The fallback treats `a.example.com` and `example.com` as the same site, but it can't tell `brand.ma` from `brand.co.ma`.
+  - **Decided: `tldts`** (owner, 2026-12-23).
 - `website-audit/index.ts`: after the page fetch, if `!sameSite(target, page.finalUrl)`:
   - return a new outcome `OFFSITE_REDIRECT`, with only an `E_REACHABLE` note ("Redirects to another site: <final origin>");
   - no score, no `gapScore`, no content checks.

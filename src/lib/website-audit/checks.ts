@@ -19,6 +19,12 @@ export type Evidence = {
   observed: string;
   sourceUrl: string;
   fetchedAt: string;
+  /** The check doesn't apply to this page (no images; HSTS over http). Its status stays "unknown". */
+  na?: true;
+  /** The raw measurement where the diagnosis rules need it: H1 count, HTML bytes. */
+  value?: number;
+  /** E_CONTACT only: the page links to the site's own contact page (not read here). */
+  linksContactPage?: true;
 };
 
 const MAX_OBSERVED = 160;
@@ -256,7 +262,7 @@ function isContactPageLink(href: string, pageUrl?: string): boolean {
   return CONTACT_PAGE.test(path);
 }
 
-const FORM_NOT_CONTACT = /search|recherche|newsletter|subscribe|abonn|login|log-in|signin|sign-in|connexion|password|comment|cart|panier|checkout|coupon|availability|disponibilit/i;
+const FORM_NOT_CONTACT = /search|recherche|newsletter|subscribe|abonn|login|log-in|signin|sign-in|connexion|password|comment|cart|panier|checkout|coupon|availability|disponibilit|feedback|problem|signaler/i;
 const FORM_CONTACT_HINT = /contact|wpcf7|wpforms|gform|ninja-forms|fluentform|formspree|enquiry|inquiry|devis|quote/i;
 /** Forms per page, and tags per form, that are looked at: enough for any real page, bounded on a hostile one. */
 const MAX_FORMS = 50;
@@ -498,9 +504,9 @@ export type AuditInputs = {
 export function buildEvidence(input: AuditInputs): Evidence[] {
   const { page, fetchedAt } = input;
   const source = page.finalUrl;
-  const parsed = parsePage(page.body);
-  const add = (list: Evidence[], id: string, check: string, status: EvidenceStatus, observed: string, sourceUrl = source) =>
-    list.push({ id, check, status, observed: sanitizeObserved(observed), sourceUrl, fetchedAt });
+  const parsed = parsePage(page.body, source);
+  const add = (list: Evidence[], id: string, check: string, status: EvidenceStatus, observed: string, sourceUrl = source, extra: Partial<Evidence> = {}) =>
+    list.push({ id, check, status, observed: sanitizeObserved(observed), sourceUrl, fetchedAt, ...extra });
 
   // A missing tag proves nothing if the HTML is a JavaScript shell or was cut off at the size limit.
   const limited = parsed.isShell || page.truncated;
@@ -523,11 +529,11 @@ export function buildEvidence(input: AuditInputs): Evidence[] {
   } else {
     add(out, "E_HTTP_REDIRECT", "Plain http redirects to https", "unknown", "Plain http did not answer");
   }
-  add(out, "E_RESPONSE_TIME", "Response time, one sample from our server", page.ms <= SLOW_RESPONSE_MS ? "pass" : "fail", `${page.ms} ms`);
-  add(out, "E_PAGE_SIZE", "HTML size", page.truncated ? "fail" : "pass", page.truncated ? `Over ${Math.round(page.bytes / 1000)} KB` : `${Math.round(page.bytes / 1000)} KB`);
+  add(out, "E_RESPONSE_TIME", "Server response (one sample)", page.ms <= SLOW_RESPONSE_MS ? "pass" : "fail", `${page.ms} ms`);
+  add(out, "E_PAGE_SIZE", "HTML size", page.truncated ? "fail" : "pass", page.truncated ? `Over ${Math.round(page.bytes / 1000)} KB` : `${Math.round(page.bytes / 1000)} KB`, source, { value: page.bytes });
   const hsts = !!page.headers["strict-transport-security"];
   if (isHttps) add(out, "E_HSTS", "HSTS header", hsts ? "pass" : "fail", hsts ? "Present" : "Not sent");
-  else add(out, "E_HSTS", "HSTS header", "unknown", "Only applies over HTTPS");
+  else add(out, "E_HSTS", "HSTS header", "unknown", "Only applies over HTTPS", source, { na: true });
 
   if (!ok) return out; // an error page says nothing about the site's content
 
@@ -539,13 +545,13 @@ export function buildEvidence(input: AuditInputs): Evidence[] {
   add(out, "E_OPEN_GRAPH", "Social sharing tags", parsed.ogTags.length > 0 ? "pass" : absent("fail"), parsed.ogTags.length > 0 ? `${parsed.ogTags.length} found` : `None found${whyUnknown}`);
   add(out, "E_STRUCTURED_DATA", "Structured data", parsed.hasStructuredData ? "pass" : absent("fail"), parsed.hasStructuredData ? "Present" : `None found${whyUnknown}`);
 
-  add(out, "E_H1", "Main heading (H1)", parsed.h1Count === 1 ? "pass" : absent("fail"), parsed.h1Count === 0 ? `None found${whyUnknown}` : `${parsed.h1Count} found`);
+  add(out, "E_H1", "Main heading (H1)", parsed.h1Count === 1 ? "pass" : absent("fail"), parsed.h1Count === 0 ? `None found${whyUnknown}` : `${parsed.h1Count} found`, source, { value: parsed.h1Count });
   if (parsed.imgTotal > 0) {
     add(out, "E_IMAGE_ALT", "Images with alt text", parsed.imgMissingAlt === 0 ? "pass" : absent("fail"), `${parsed.imgMissingAlt} of ${parsed.imgTotal} without alt`);
   } else {
-    add(out, "E_IMAGE_ALT", "Images with alt text", "unknown", "No images in the HTML");
+    add(out, "E_IMAGE_ALT", "Images with alt text", "unknown", "No images in the HTML", source, limited ? {} : { na: true });
   }
-  add(out, "E_CONTACT", "Contact link or form on the page", parsed.contactKinds.length > 0 ? "pass" : absent("fail"), parsed.contactKinds.length > 0 ? parsed.contactKinds.join(", ") : `None found${whyUnknown}`);
+  add(out, "E_CONTACT", "Contact link or form on the page", parsed.contactKinds.length > 0 ? "pass" : absent("fail"), parsed.contactKinds.length > 0 ? parsed.contactKinds.join(", ") : `None found${whyUnknown}`, source, parsed.hasContactPageLink ? { linksContactPage: true } : {});
 
   if (input.robotsFound === null) add(out, "E_ROBOTS", "robots.txt", "unknown", "Could not check", input.robotsUrl);
   else add(out, "E_ROBOTS", "robots.txt", input.robotsFound ? "pass" : "fail", input.robotsFound ? "Found" : "Not found", input.robotsUrl);

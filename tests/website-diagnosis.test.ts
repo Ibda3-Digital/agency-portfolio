@@ -33,7 +33,8 @@ test("severityScore: 100 when all pass, weighted by severity, unknown excluded a
   assert.ok(critical < low, `${critical} < ${low}`);
   const unknown = severityScore(withStatus(allPass(), "E_SITEMAP", "unknown"));
   assert.equal(unknown.score, 100, "an unmeasured check is not a failure");
-  assert.deepEqual(unknown.coverage, { known: 17, total: 18 });
+  // E_ROBOTS is information only (scoring v2): it counts on neither side of the coverage.
+  assert.deepEqual(unknown.coverage, { known: 16, total: 17 });
 });
 
 test("severityScore: no score (null, never 0) when the page gave too little evidence", () => {

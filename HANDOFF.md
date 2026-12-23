@@ -197,7 +197,10 @@
 - Review fixes (2026-12-21): preview 404s (Dandana, Luxury Copro) = preview has no DATABASE_URL (Vercel env: Production only) → static fallback, which lacked Dandana and wrongly hid luxury-copro (FALLBACK_HIDDEN from Phase 1, false assumption). Not a PR regression; prod 200. Fallback now mirrors prod's 9 listed projects (Dandana added from public prod content, megarama unlisted but still served); homepage count uses getPortfolioProjects (same as /portfolio, About). AR « من 5 إلى 10 أيام » (أيام ≤10, يوماً above), EN "Typically…", AR disclaimer rewritten, service BreadcrumbList includes the service name (Breadcrumbs childTitle). README already HTTPS. Founder degree unchanged pending confirmation. npm test 800/0/91; build OK.
 - Tests: npm test 798 pass / 0 fail / 91 skip; build OK; local :3217 36 page checks OK (1 H1, canonical, 4 hreflang, no geo, founder ref, breadcrumbs, prices, hours), sitemap 90.
 
-### Diagnosis V3 plan (2026-12-23) — PLANNED, NOT IMPLEMENTED
+### Diagnosis V3 Phase 1 (2026-12-23) — PR open, NOT MERGED
+- Branch feat/diagnosis-v3-p1. tldts registrable domains -> OFFSITE_REDIRECT (never scored); result_quality complete/partial/unverifiable; scoring_version (old rows = 1, new = 2, reuse only same version); v2 rules in severity.ts diagnosisEvidence() so prospecting raw evidence/gapScore unchanged (H1>=1, HTML>500KB heuristic, contact-page link = not measured); robots info-only; no HTTPS double penalty; contact form excludes problem/feedback forms (shared). Migration prisma/sql/20261224_website_diagnoses_scoring_v2.sql NOT applied (apply before deploy). Benchmark v2: ibda3 100 complete; monsite null offsite; gov.uk 97 partial; cern 36 complete; excalidraw 100 partial (14/17); 3/3 identical. Tests 846/0/91 + build OK. Phase 2 (PSI/CrUX) deferred.
+
+### Diagnosis V3 plan (2026-12-23) — PLANNED
 - Accuracy audit done (5 sites x 3 runs: consistent; offsite redirect monsite.com->xoilac scored 91; no perf signal; JS shell partial shown as 100). Plan: docs/diagnosis-v3-plan.md on branch docs/diagnosis-v3-plan (uncommitted). Open decisions: tldts vs suffix fallback; free Google API key (PSI+CrUX); cache lifetime per response headers. Keyless PSI returned 429 (daily quota).
 
 ### Website diagnostics RELEASED (2026-12-23) — LIVE IN PRODUCTION

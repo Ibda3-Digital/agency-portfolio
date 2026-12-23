@@ -14,6 +14,7 @@ const OUTCOME_TEXT: Record<QualificationResult["outcome"], string> = {
   UNREADABLE: "The site didn't answer properly, so nothing about it can be judged.",
   ROBOTS_DISALLOWED: "The site asks automated tools not to read this page, so it wasn't read.",
   ROBOTS_UNREACHABLE: "The site's robots.txt answered with an error, so the page wasn't read.",
+  OFFSITE_REDIRECT: "The address redirects to another website, so nothing was scored for this one.",
   BLOCKED: "This address isn't allowed (not a public website), so nothing was read.",
 };
 
