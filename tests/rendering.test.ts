@@ -166,11 +166,11 @@ test("homepage hero: the diagnosis card holds the kicker, headline, three trust 
 test("homepage hero: the honeypot is separate from the address field, hidden and out of the tab order", async () => {
   const markup = await renderHome("fr");
   const fields = inputs(markup);
-  const trap = fields.filter((a) => attr(a, "name") === "website");
+  const trap = fields.filter((a) => attr(a, "name") === "dg_hp_7q");
   assert.equal(trap.length, 1, "one honeypot");
   assert.equal(attr(trap[0], "tabindex"), "-1");
   assert.notEqual(attr(trap[0], "type"), "url");
-  assert.match(markup, /<div aria-hidden="true" class="srOnly"><input type="text"[^>]*name="website"/, "inside an aria-hidden wrapper");
+  assert.match(markup, /<div aria-hidden="true" class="srOnly"><input type="text"[^>]*name="dg_hp_7q"/, "inside an aria-hidden wrapper");
   assert.equal(fields.filter((a) => attr(a, "name") === "siteUrl").length, 1);
 });
 
