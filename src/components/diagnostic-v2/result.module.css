@@ -34,6 +34,8 @@
 .chip_pass { background: #dcfae6; color: #067647; }
 .chip_fail { background: #fee4e2; color: #b42318; }
 .chip_unknown { background: #eef2f6; color: #4a5468; }
+.partialBadge { display: inline-block; margin: 6px 0 0; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #fef0c7; color: #93370d; }
+.tag { display: inline-block; margin-inline-start: 8px; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid #d0d5dd; color: #4a5468; vertical-align: middle; }
 .limits { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
 .cta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; background: var(--navy); border-radius: 22px; padding: clamp(22px, 3vw, 34px); }
 .cta .h2 { color: #fff; }

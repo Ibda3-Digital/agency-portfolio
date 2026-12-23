@@ -74,7 +74,8 @@ export default function DiagnosisResult({ token, locale }: { token: string; loca
   } else if (data && data.state !== "analysed") {
     const [title, text] =
       data.state === "insufficient" ? [c.insufficientTitle, c.insufficientText]
-      : data.state === "unreadable" ? [c.unreadableTitle, c.unreadableText[data.auditOutcome ?? ""] ?? c.unreadableText.default]
+      : data.state === "unreadable"
+        ? [c.unreadableTitle, data.auditOutcome === "OFFSITE_REDIRECT" ? c.offsiteText(data.redirectHost) : (c.unreadableText[data.auditOutcome ?? ""] ?? c.unreadableText.default)]
       : data.state === "failed" ? [c.failedTitle, c.failedText]
       : [c.manualTitle, c.manualText];
     body = (
@@ -91,22 +92,27 @@ export default function DiagnosisResult({ token, locale }: { token: string; loca
   } else if (data) {
     const score = data.score ?? 0;
     const tone = score >= 80 ? r.good : score >= 50 ? r.warn : r.bad;
+    const partial = data.quality === "partial";
     body = (
       <>
         <div className={`${r.card} ${r.scoreCard}`}>
-          <div className={`${r.ring} ${tone}`} style={{ "--p": score } as React.CSSProperties} role="img" aria-label={`${c.scoreLabel}: ${score}/100`}>
+          <div className={`${r.ring} ${tone}`} style={{ "--p": score } as React.CSSProperties} role="img" aria-label={`${partial ? `${c.quality.badge} · ` : ""}${c.scoreLabel}: ${score}/100`}>
             <span className={r.ringValue}>{score}<small>/100</small></span>
           </div>
           <div>
             <p className={r.host}>{host}</p>
             <h2 className={r.h2}>{c.scoreLabel}</h2>
+            {partial && <p className={r.partialBadge}>{c.quality.badge}</p>}
             {data.coverage && <p className={r.coverage}>{c.coverage(data.coverage.known, data.coverage.total)}</p>}
+            {partial && data.coverage && <p className={r.text}>{c.quality.partial(data.coverage.known, data.coverage.total)}</p>}
+            {data.quality === "complete" && <p className={r.muted}>{c.quality.complete}</p>}
+            {data.scoringVersion < 2 && <p className={r.muted}>{c.legacyNote}</p>}
             <p className={r.muted}>{c.scoreNote}</p>
             {date && <p className={r.muted}>{c.analysedOn(date)}</p>}
           </div>
         </div>
         <section className={r.block} aria-labelledby="rx-top">
-          <h2 id="rx-top" className={r.h2}>{c.topTitle}</h2>
+          <h2 id="rx-top" className={r.h2}>{c.topTitle(data.findings.length)}</h2>
           {data.findings.length === 0 ? (
             <p className={r.text}>{c.noIssues}</p>
           ) : (
@@ -165,8 +171,12 @@ function Checks({ data, locale }: { data: PublicResult; locale: DxLocale }) {
       <ul className={r.checks}>
         {data.checks.map((x) => (
           <li key={x.id} className={r.check}>
-            <span>{c.checks[x.id]?.label ?? x.id}</span>
-            <span className={`${r.chip} ${r[`chip_${x.status}`]}`}>{c.status[x.status]}</span>
+            <span>
+              {c.checks[x.id]?.label ?? x.id}
+              {x.kind === "heuristic" && <span className={r.tag}>{c.tags.heuristic}</span>}
+              {!x.scored && <span className={r.tag}>{c.tags.info}</span>}
+            </span>
+            <span className={`${r.chip} ${r[`chip_${x.na ? "unknown" : x.status}`]}`}>{x.na ? c.tags.na : c.status[x.status]}</span>
           </li>
         ))}
       </ul>

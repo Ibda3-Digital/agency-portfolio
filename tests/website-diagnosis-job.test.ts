@@ -85,7 +85,7 @@ test("public result: score only when analysed, no contact data, checks only when
   const a = toPublicResult({ ...base, status: "ANALYSED" });
   assert.equal(a.state, "analysed");
   assert.equal(a.score, 72);
-  assert.deepEqual(a.checks, [{ id: "E_HTTPS", status: "pass" }]);
+  assert.deepEqual(a.checks, [{ id: "E_HTTPS", status: "pass", kind: "verified", scored: true, na: false }]);
   for (const [status, state] of [["NOT_ANALYSED", "manual"], ["QUEUED", "pending"], ["RUNNING", "pending"], ["FAILED", "failed"], ["UNREADABLE", "unreadable"], ["INSUFFICIENT", "insufficient"], ["WHATEVER", "manual"]]) {
     const p = toPublicResult({ ...base, status });
     assert.equal(p.state, state, status);
@@ -93,7 +93,7 @@ test("public result: score only when analysed, no contact data, checks only when
     assert.deepEqual(p.findings, []);
   }
   assert.deepEqual(toPublicResult({ ...base, status: "NOT_ANALYSED" }).checks, []);
-  assert.deepEqual(Object.keys(a).sort(), ["analysedAt", "auditOutcome", "checks", "coverage", "findings", "locale", "score", "siteHost", "state"]);
+  assert.deepEqual(Object.keys(a).sort(), ["analysedAt", "auditOutcome", "checks", "coverage", "findings", "locale", "quality", "redirectHost", "score", "scoringVersion", "siteHost", "state"]);
 });
 
 test("job: one runner wins the claim; the audit runs once and stores the result", async () => {

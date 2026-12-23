@@ -88,6 +88,9 @@ export function WebsiteDiagnostics() {
                         <span className="font-semibold" style={{ color: scoreTone(x.score) }}>{x.score}/100</span>
                       )}
                       {x.coverage && <div className="text-[11.5px] text-[var(--os-text-faint)]">{x.coverage.known}/{x.coverage.total} {t("wd.coverage")}</div>}
+                      {x.quality === "partial" && <div className="text-[11.5px] font-medium text-[var(--os-warning-fg)]">{t("wd.partial")}</div>}
+                      {x.auditOutcome === "OFFSITE_REDIRECT" && <div className="text-[11.5px] font-medium text-[var(--os-warning-fg)]">{t("wd.offsite")}</div>}
+                      {x.score !== null && x.scoringVersion < 2 && <div className="text-[11.5px] text-[var(--os-text-faint)]">{t("wd.legacy")}</div>}
                     </td>
                     <td className="max-w-[200px] px-2 py-2">
                       <div className="truncate text-[var(--os-text)]">{x.contact.name}</div>
@@ -113,8 +116,12 @@ export function WebsiteDiagnostics() {
                           <tbody>
                             {x.evidence.map((e) => (
                               <tr key={e.id} className="border-t border-[var(--os-border)]">
-                                <td className="px-2 py-1 text-[var(--os-text)]">{e.check}</td>
-                                <td className="px-2 py-1" style={{ color: e.status === "pass" ? "var(--os-success-fg)" : e.status === "fail" ? "var(--os-danger-fg)" : "var(--os-text-faint)" }}>{t(`wd.${e.status}`)}</td>
+                                <td className="px-2 py-1 text-[var(--os-text)]">
+                                  {e.check}
+                                  {e.kind === "heuristic" && <span className="ms-1.5 text-[11px] text-[var(--os-text-faint)]">· {t("wd.heuristic")}</span>}
+                                  {!e.scored && <span className="ms-1.5 text-[11px] text-[var(--os-text-faint)]">· {t("wd.notScored")}</span>}
+                                </td>
+                                <td className="px-2 py-1" style={{ color: e.status === "pass" ? "var(--os-success-fg)" : e.status === "fail" ? "var(--os-danger-fg)" : "var(--os-text-faint)" }}>{t(e.na ? "wd.na" : `wd.${e.status}`)}</td>
                                 <td className="max-w-[420px] truncate px-2 py-1 text-[var(--os-text-muted)]" dir="ltr" title={e.observed}>{e.observed}</td>
                               </tr>
                             ))}

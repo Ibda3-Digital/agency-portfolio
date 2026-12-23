@@ -24,7 +24,11 @@ type ResultCopy = {
   failedText: string;
   notFoundTitle: string;
   notFoundText: string;
-  topTitle: string;
+  topTitle: (n: number) => string;
+  quality: { complete: string; partial: (known: number, total: number) => string; badge: string };
+  legacyNote: string;
+  offsiteText: (host: string | null) => string;
+  tags: { heuristic: string; info: string; na: string };
   noIssues: string;
   impact: string;
   action: string;
@@ -68,7 +72,15 @@ export const RX: Record<DxLocale, ResultCopy> = {
     failedText: "Votre demande est bien enregistrée. Notre équipe examinera votre site manuellement.",
     notFoundTitle: "Lien invalide ou expiré",
     notFoundText: "Ce lien de résultat n'existe pas ou a expiré (30 jours). Vous pouvez demander un nouveau diagnostic.",
-    topTitle: "Les 3 points prioritaires",
+    topTitle: (n) => (n === 0 ? "Points prioritaires" : n === 1 ? "Le point prioritaire" : `Les ${n} points prioritaires`),
+    quality: {
+      complete: "Résultat complet : tous les critères notés ont été mesurés.",
+      partial: (k, t) => `Score partiel : calculé uniquement sur les ${k} critères mesurés (sur ${t}). ${t - k === 1 ? "Le critère non mesuré n'est pas inclus et pourrait modifier ce score." : `Les ${t - k} critères non mesurés ne sont pas inclus et pourraient modifier ce score.`}`,
+      badge: "Score partiel",
+    },
+    legacyNote: "Score calculé avec une version antérieure de nos critères.",
+    offsiteText: (host) => `Cette adresse redirige vers un autre site web${host ? ` (${host})` : ""}. Nous n'attribuons pas son résultat à votre domaine : aucun score n'est affiché.`,
+    tags: { heuristic: "Estimation", info: "Information", na: "Non applicable" },
     noIssues: "Aucun problème détecté parmi les vérifications mesurées.",
     impact: "Impact possible",
     action: "Action recommandée",
@@ -90,9 +102,9 @@ export const RX: Record<DxLocale, ResultCopy> = {
       E_TITLE: { label: "Titre de la page", impact: "Le titre est souvent repris dans les résultats de recherche ; absent, la page est moins claire.", action: "Ajoutez une balise title décrivant votre activité." },
       E_DESCRIPTION: { label: "Meta description", impact: "Sans description, les moteurs choisissent eux-mêmes l'extrait affiché.", action: "Rédigez une meta description courte et précise." },
       E_HTTP_REDIRECT: { label: "Redirection http → https", impact: "Les visiteurs arrivant en http peuvent rester sur la version non sécurisée.", action: "Redirigez toutes les adresses http vers https (301)." },
-      E_RESPONSE_TIME: { label: "Temps de réponse (une mesure)", impact: "Une mesure depuis notre serveur a dépassé 3 secondes ; une page lente peut décourager les visiteurs.", action: "Vérifiez l'hébergement, le cache et le poids de la page." },
-      E_H1: { label: "Titre principal (H1)", impact: "La page n'a pas exactement un titre H1, ce qui rend sa structure moins claire.", action: "Utilisez un seul titre H1 décrivant le sujet de la page." },
-      E_PAGE_SIZE: { label: "Taille du HTML", impact: "Un HTML très lourd peut ralentir le chargement.", action: "Allégez le code de la page (scripts et contenus intégrés)." },
+      E_RESPONSE_TIME: { label: "Réponse du serveur (une mesure)", impact: "Une mesure depuis notre serveur a dépassé 3 secondes ; une page lente peut décourager les visiteurs.", action: "Vérifiez l'hébergement, le cache et le poids de la page." },
+      E_H1: { label: "Titre principal (H1)", impact: "La page n'a aucun titre H1, ce qui rend sa structure moins claire.", action: "Ajoutez un titre H1 décrivant le sujet de la page." },
+      E_PAGE_SIZE: { label: "Taille du HTML", impact: "Le HTML dépasse 500 Ko. C'est un indice, pas une preuve de lenteur : seule une mesure de performance peut le confirmer.", action: "Vérifiez si le code intégré à la page (scripts, données) peut être allégé." },
       E_HSTS: { label: "En-tête HSTS", impact: "Sans HSTS, le navigateur n'impose pas automatiquement HTTPS.", action: "Activez l'en-tête Strict-Transport-Security." },
       E_CANONICAL: { label: "Lien canonique", impact: "Sans lien canonique, des versions en double de la page peuvent coexister.", action: "Ajoutez une balise link rel=\"canonical\"." },
       E_SITEMAP: { label: "Sitemap", impact: "Sans sitemap, les moteurs découvrent vos pages moins facilement.", action: "Publiez un sitemap.xml et déclarez-le dans robots.txt." },
@@ -129,7 +141,15 @@ export const RX: Record<DxLocale, ResultCopy> = {
     failedText: "Your request is saved. Our team will review your site manually.",
     notFoundTitle: "Invalid or expired link",
     notFoundText: "This result link does not exist or has expired (30 days). You can request a new diagnosis.",
-    topTitle: "Top 3 priorities",
+    topTitle: (n) => (n === 0 ? "Priorities" : n === 1 ? "Top priority" : `Top ${n} priorities`),
+    quality: {
+      complete: "Complete result: every scored criterion was measured.",
+      partial: (k, t) => `Partial score: based only on the ${k} criteria that were measured (of ${t}). ${t - k === 1 ? "The unmeasured criterion is not included and could change this score." : `The ${t - k} unmeasured criteria are not included and could change this score.`}`,
+      badge: "Partial score",
+    },
+    legacyNote: "Scored with an earlier version of our criteria.",
+    offsiteText: (host) => `This address redirects to another website${host ? ` (${host})` : ""}. We don't attribute its result to your domain, so no score is shown.`,
+    tags: { heuristic: "Estimate", info: "Information", na: "Not applicable" },
     noIssues: "No issue found among the checks that were measured.",
     impact: "Possible impact",
     action: "Recommended action",
@@ -151,9 +171,9 @@ export const RX: Record<DxLocale, ResultCopy> = {
       E_TITLE: { label: "Page title", impact: "The title is often shown in search results; without it the page is less clear.", action: "Add a title tag describing your business." },
       E_DESCRIPTION: { label: "Meta description", impact: "Without a description, search engines pick the snippet themselves.", action: "Write a short, precise meta description." },
       E_HTTP_REDIRECT: { label: "http → https redirect", impact: "Visitors arriving over http can stay on the insecure version.", action: "Redirect every http address to https (301)." },
-      E_RESPONSE_TIME: { label: "Response time (one sample)", impact: "One sample from our server took over 3 seconds; a slow page can put visitors off.", action: "Check the hosting, caching and page weight." },
-      E_H1: { label: "Main heading (H1)", impact: "The page does not have exactly one H1 heading, which makes its structure less clear.", action: "Use a single H1 that describes the page." },
-      E_PAGE_SIZE: { label: "HTML size", impact: "Very heavy HTML can slow loading down.", action: "Reduce inline scripts and content in the page." },
+      E_RESPONSE_TIME: { label: "Server response (one sample)", impact: "One sample from our server took over 3 seconds; a slow page can put visitors off.", action: "Check the hosting, caching and page weight." },
+      E_H1: { label: "Main heading (H1)", impact: "The page has no H1 heading, which makes its structure less clear.", action: "Add an H1 heading that describes the page." },
+      E_PAGE_SIZE: { label: "HTML size", impact: "The HTML is over 500 KB. This is a hint, not proof of a slow page: only a performance measurement can confirm it.", action: "Check whether inline scripts and data in the page can be reduced." },
       E_HSTS: { label: "HSTS header", impact: "Without HSTS, the browser does not enforce HTTPS automatically.", action: "Enable the Strict-Transport-Security header." },
       E_CANONICAL: { label: "Canonical link", impact: "Without a canonical link, duplicate versions of the page can coexist.", action: "Add a link rel=\"canonical\" tag." },
       E_SITEMAP: { label: "Sitemap", impact: "Without a sitemap, search engines find your pages less easily.", action: "Publish a sitemap.xml and declare it in robots.txt." },
@@ -190,7 +210,15 @@ export const RX: Record<DxLocale, ResultCopy> = {
     failedText: "طلبكم مسجَّل. سيراجع فريقنا موقعكم يدوياً.",
     notFoundTitle: "رابط غير صالح أو منتهي الصلاحية",
     notFoundText: "رابط النتيجة هذا غير موجود أو انتهت صلاحيته (30 يوماً). يمكنكم طلب تشخيص جديد.",
-    topTitle: "أهم 3 أولويات",
+    topTitle: (n) => (n === 0 ? "الأولويات" : n === 1 ? "الأولوية الأهم" : n === 2 ? "أهم أولويتين" : `أهم ${n} أولويات`),
+    quality: {
+      complete: "نتيجة كاملة: تم قياس جميع المعايير المحتسبة.",
+      partial: (k, t) => `نتيجة جزئية: محسوبة فقط على ${k} من المعايير التي تم قياسها (من أصل ${t}). المعايير غير المقاسة (${t - k}) غير مشمولة وقد تغيّر هذه النتيجة.`,
+      badge: "نتيجة جزئية",
+    },
+    legacyNote: "محسوبة بنسخة سابقة من معاييرنا.",
+    offsiteText: (host) => `هذا العنوان يُحوِّل إلى موقع آخر${host ? ` (${host})` : ""}. لا ننسب نتيجته إلى نطاقكم، لذلك لا تُعرض أي نتيجة.`,
+    tags: { heuristic: "تقدير", info: "للمعلومة", na: "غير منطبق" },
     noIssues: "لم نرصد أي مشكلة ضمن الفحوصات التي تم قياسها.",
     impact: "الأثر المحتمل",
     action: "الإجراء المقترح",
@@ -212,9 +240,9 @@ export const RX: Record<DxLocale, ResultCopy> = {
       E_TITLE: { label: "عنوان الصفحة", impact: "يظهر العنوان غالباً في نتائج البحث؛ وغيابه يجعل الصفحة أقل وضوحاً.", action: "أضيفوا وسم title يصف نشاطكم." },
       E_DESCRIPTION: { label: "الوصف التعريفي", impact: "بدون وصف، تختار محركات البحث المقتطف المعروض بنفسها.", action: "اكتبوا وصفاً تعريفياً قصيراً ودقيقاً." },
       E_HTTP_REDIRECT: { label: "تحويل http إلى https", impact: "قد يبقى الزوار القادمون عبر http على النسخة غير الآمنة.", action: "حوّلوا كل عناوين http إلى https ‏(301)." },
-      E_RESPONSE_TIME: { label: "زمن الاستجابة (قياس واحد)", impact: "تجاوز قياس واحد من خادمنا 3 ثوانٍ؛ والصفحة البطيئة قد تُنفّر الزوار.", action: "تحققوا من الاستضافة والتخزين المؤقت وحجم الصفحة." },
-      E_H1: { label: "العنوان الرئيسي (H1)", impact: "لا تحتوي الصفحة على عنوان H1 واحد بالضبط، مما يجعل بنيتها أقل وضوحاً.", action: "استعملوا عنوان H1 واحداً يصف موضوع الصفحة." },
-      E_PAGE_SIZE: { label: "حجم HTML", impact: "قد يُبطئ ملف HTML الثقيل جداً تحميل الصفحة.", action: "خفّفوا الشيفرة المدمجة في الصفحة." },
+      E_RESPONSE_TIME: { label: "استجابة الخادم (قياس واحد)", impact: "تجاوز قياس واحد من خادمنا 3 ثوانٍ؛ والصفحة البطيئة قد تُنفّر الزوار.", action: "تحققوا من الاستضافة والتخزين المؤقت وحجم الصفحة." },
+      E_H1: { label: "العنوان الرئيسي (H1)", impact: "لا تحتوي الصفحة على أي عنوان H1، مما يجعل بنيتها أقل وضوحاً.", action: "أضيفوا عنوان H1 يصف موضوع الصفحة." },
+      E_PAGE_SIZE: { label: "حجم HTML", impact: "يتجاوز HTML حجم 500 كيلوبايت. هذا مؤشر وليس دليلاً على بطء الصفحة؛ وحده قياس الأداء يمكنه تأكيد ذلك.", action: "تحقّقوا مما إذا كان يمكن تخفيف الشيفرة والبيانات المدمجة في الصفحة." },
       E_HSTS: { label: "ترويسة HSTS", impact: "بدون HSTS لا يفرض المتصفح HTTPS تلقائياً.", action: "فعّلوا ترويسة Strict-Transport-Security." },
       E_CANONICAL: { label: "الرابط المرجعي (canonical)", impact: "بدون رابط مرجعي قد تتعايش نسخ مكررة من الصفحة.", action: "أضيفوا وسم link rel=\"canonical\"." },
       E_SITEMAP: { label: "خريطة الموقع", impact: "بدون خريطة موقع تكتشف محركات البحث صفحاتكم بصعوبة أكبر.", action: "انشروا ملف sitemap.xml وصرّحوا به في robots.txt." },

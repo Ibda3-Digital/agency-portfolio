@@ -3,6 +3,7 @@
  * Never throws for anything the site does, and respects robots.txt before reading the page.
  */
 import { buildEvidence, fitLabelFor, gapScore, hasEnoughContentEvidence, notARealPage, robotsAllows, robotsSitemaps, type AuditInputs, type Evidence } from "./checks";
+import { sameSite } from "@/lib/registrable-domain";
 import { safeFetch as defaultFetch, SafeFetchError, SSRF_CODES, TOTAL_BUDGET_MS, type SafeFetch, type SafeResponse } from "./safe-fetch";
 
 export type { Evidence } from "./checks";
@@ -13,7 +14,8 @@ export type AuditOutcome =
   | "UNREADABLE"           // site down, broken or answering with an error
   | "ROBOTS_DISALLOWED"    // the site asks automated tools not to read this page
   | "ROBOTS_UNREACHABLE"   // robots.txt answered 5xx, which RFC 9309 treats as disallow
-  | "BLOCKED";             // refused for safety (SSRF rules); nothing was read
+  | "BLOCKED"              // refused for safety (SSRF rules); nothing was read
+  | "OFFSITE_REDIRECT";    // the address redirects to another website: its page is never scored as this one
 
 export type AuditResult = {
   outcome: AuditOutcome;
@@ -82,6 +84,10 @@ export async function auditWebsite(
   }
 
   // Stop here: a site that is challenging us gets no further requests, and this answer proves nothing about it.
+  // Another registrable domain answered (e.g. a sold or hijacked domain): nothing about it belongs to the submitted site.
+  if (!sameSite(targetUrl, page.finalUrl)) {
+    return finish({ ...base, finalUrl: page.finalUrl, outcome: "OFFSITE_REDIRECT", code: "OFFSITE_REDIRECT", evidence: [note("E_REACHABLE", "Page responds", `Redirects to another website: ${new URL(page.finalUrl).origin}`, page.finalUrl)] });
+  }
   const notPage = notARealPage(page);
   if (notPage) {
     return finish({ ...base, finalUrl: page.finalUrl, outcome: "UNVERIFIED", code: notPage.code, evidence: [note("E_REACHABLE", "Page responds", notPage.observed, page.finalUrl)] });

@@ -6,7 +6,7 @@
 import { prisma } from "@/lib/prisma";
 import { DIAGNOSIS_SUBJECT, parseDiagnosisMessage } from "@/lib/diagnosis";
 import type { Evidence } from "@/lib/website-audit/checks";
-import { priorityFindings, severityScore, type PriorityFinding } from "@/lib/website-audit/severity";
+import { checkKind, diagnosisEvidence, priorityFindings, resultQuality, scored, SCORING_VERSION, severityScore, type PriorityFinding } from "@/lib/website-audit/severity";
 
 export const DIAGNOSIS_STATUSES = ["NOT_ANALYSED", "QUEUED", "RUNNING", "ANALYSED", "INSUFFICIENT", "UNREADABLE", "FAILED"] as const;
 export type DiagnosisStatus = (typeof DIAGNOSIS_STATUSES)[number];
@@ -21,15 +21,19 @@ export function siteHostOf(siteUrl: string): string {
 
 /** The result columns for one audit. No evidence of the page = no score, never 0. */
 export function resultFields(audit: { outcome: string; evidence: Evidence[] }, aiRunId: string | null, at: Date) {
-  const { score, coverage } = severityScore(audit.evidence);
+  const evidence = diagnosisEvidence(audit.evidence);
+  const { score, coverage } = severityScore(evidence);
   const status: DiagnosisStatus = audit.outcome !== "COMPLETE" ? "UNREADABLE" : score === null ? "INSUFFICIENT" : "ANALYSED";
+  const shown = status === "ANALYSED" ? score : null;
   return {
     status,
     auditOutcome: audit.outcome,
-    score: status === "ANALYSED" ? score : null,
+    score: shown,
+    scoringVersion: SCORING_VERSION,
+    resultQuality: resultQuality(evidence, shown),
     coverageKnown: coverage.known,
     coverageTotal: coverage.total,
-    findings: priorityFindings(audit.evidence) as unknown as object,
+    findings: priorityFindings(evidence) as unknown as object,
     aiRunId,
     analysedAt: at,
   };
@@ -121,7 +125,10 @@ export type DiagnosisListItem = {
   repeatCount: number;
   notifyStatus: string;
   auditOutcome: string | null;
-  evidence: { id: string; check: string; status: string; observed: string; sourceUrl: string }[];
+  /** complete | partial | unverifiable; null = scored before V2. */
+  quality: string | null;
+  scoringVersion: number;
+  evidence: { id: string; check: string; status: string; observed: string; sourceUrl: string; kind: "verified" | "heuristic"; scored: boolean; na: boolean }[];
 };
 
 type ListRow = {
@@ -129,6 +136,7 @@ type ListRow = {
   coverageKnown: number | null; coverageTotal: number | null; findings: unknown; submittedAt: Date; analysedAt: Date | null;
   lead: { fullName: string; email: string; phone: string | null; status: string };
   repeatCount?: number; notifyStatus?: string; auditOutcome?: string | null; evidence?: unknown;
+  resultQuality?: string | null; scoringVersion?: number | null;
 };
 
 /** A score is shown only for ANALYSED rows: anything else reads "Not analysed", never 0/100. */
@@ -150,8 +158,10 @@ export function toListItem(r: ListRow, now = Date.now()): DiagnosisListItem {
     repeatCount: r.repeatCount ?? 0,
     notifyStatus: r.notifyStatus ?? "NONE",
     auditOutcome: r.auditOutcome ?? null,
+    quality: r.resultQuality ?? null,
+    scoringVersion: r.scoringVersion ?? 1,
     evidence: Array.isArray(r.evidence)
-      ? (r.evidence as Evidence[]).map((e) => ({ id: e.id, check: e.check, status: e.status, observed: e.observed, sourceUrl: e.sourceUrl }))
+      ? (r.evidence as Evidence[]).map((e, _i, all) => ({ id: e.id, check: e.check, status: e.status, observed: e.observed, sourceUrl: e.sourceUrl, kind: checkKind(e.id), scored: scored(e, all), na: !!e.na }))
       : [],
   };
 }
