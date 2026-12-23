@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { resultToken, verifyResultToken, hashIp, telegramText, toPublicResult, recoveryFor, runDiagnosisJob, sendDiagnosisAlert, initialJobState, findRepeat, MAX_ATTEMPTS, STALE_MS } from "../src/lib/website-diagnosis-job";
+import { resultToken, verifyResultToken, hashIp, telegramText, toPublicResult, recoveryFor, runDiagnosisJob, sendDiagnosisAlert, initialJobState, findRepeat, MAX_ATTEMPTS, STALE_MS, NOTIFY_STALE_MS } from "../src/lib/website-diagnosis-job";
 
 process.env.DIAGNOSIS_TOKEN_SECRET = "test-secret-for-diagnosis-tokens-0123456789"; // read at call time
 
@@ -44,7 +44,7 @@ function fakeDb(rows: Row[], reuse: Row | null = null) {
   };
   return { websiteDiagnosis: wd } as never;
 }
-const row = (o: Row = {}): Row => ({ id: "wd1abcdefghij", leadId: "lead1", siteUrl: "https://riad.ma", siteHost: "riad.ma", locale: "fr", status: "QUEUED", attempts: 0, claimedAt: null, createdAt: new Date(), notifyStatus: "PENDING", notifyAttempts: 0, ...o });
+const row = (o: Row = {}): Row => ({ id: "wd1abcdefghij", leadId: "lead1", siteUrl: "https://riad.ma", siteHost: "riad.ma", locale: "fr", status: "QUEUED", attempts: 0, claimedAt: null, createdAt: new Date(), updatedAt: new Date(), notifyStatus: "PENDING", notifyAttempts: 0, ...o });
 const pass = (id: string) => ({ id, check: id, status: "pass", observed: "x", sourceUrl: "https://riad.ma", fetchedAt: "" });
 
 test("result token: verifies, rejects tampering and other ids, null without a secret", () => {
@@ -217,4 +217,47 @@ test("intake wiring: repeats and IP limit are checked before a lead is created; 
   const pub = readFileSync("src/app/api/diagnosis/[token]/route.ts", "utf8");
   assert.match(pub, /no-store/);
   assert.doesNotMatch(readFileSync("src/lib/website-diagnosis-job.ts", "utf8"), /groq|openai|anthropic|runInboundDiagnosis/i);
+});
+
+test("missed alert: a SENDING claim left by a crash is retried after NOTIFY_STALE_MS, never while fresh, bounded", async () => {
+  process.env.TELEGRAM_BOT_TOKEN = "123:abc";
+  process.env.TELEGRAM_CHAT_ID = "-100";
+  const now = Date.now();
+  const old = new Date(now - 60_000);
+  assert.equal(recoveryFor(row({ status: "ANALYSED", createdAt: old, notifyStatus: "SENDING", notifyAttempts: 1, updatedAt: new Date(now - 1000) }) as never, now).alert, false);
+  assert.equal(recoveryFor(row({ status: "ANALYSED", createdAt: old, notifyStatus: "SENDING", notifyAttempts: 1, updatedAt: new Date(now - NOTIFY_STALE_MS - 1) }) as never, now).alert, true);
+  assert.equal(recoveryFor(row({ status: "ANALYSED", createdAt: old, notifyStatus: "SENDING", notifyAttempts: 3, updatedAt: new Date(now - NOTIFY_STALE_MS - 1) }) as never, now).alert, false);
+  let sent = 0;
+  const ok = (async () => { sent++; return new Response("{}", { status: 200 }); }) as typeof fetch;
+  const fresh = [row({ notifyStatus: "SENDING", notifyAttempts: 1, updatedAt: new Date() })];
+  await sendDiagnosisAlert("wd1abcdefghij", fakeDb(fresh), ok, 0);
+  assert.equal(sent, 0, "a fresh SENDING claim is another runner's: never sent twice");
+  const stale = [row({ notifyStatus: "SENDING", notifyAttempts: 1, updatedAt: new Date(now - NOTIFY_STALE_MS - 1) })];
+  await sendDiagnosisAlert("wd1abcdefghij", fakeDb(stale), ok, 0);
+  await sendDiagnosisAlert("wd1abcdefghij", fakeDb(stale), ok, 0);
+  assert.equal(sent, 1);
+  assert.equal(stale[0].notifyStatus, "SENT");
+  delete process.env.TELEGRAM_BOT_TOKEN;
+  delete process.env.TELEGRAM_CHAT_ID;
+});
+
+test("new submissions also run recovery (no cron needed)", () => {
+  const src = readFileSync("src/lib/website-diagnosis-job.ts", "utf8");
+  assert.match(src, /processNewDiagnosis[\s\S]{0,200}recoverStale\(\)/);
+});
+
+test("retention: diagnosis evidence/IP hash/repeat history cleared after 90 days; missing table never breaks AiRun retention", async () => {
+  const { applyRetention, diagnosisRetentionWhere } = await import("../src/lib/ai-workforce/retention");
+  const now = new Date("2027-04-01T00:00:00Z");
+  const w = diagnosisRetentionWhere(now) as { submittedAt: { lt: Date } };
+  assert.equal(w.submittedAt.lt.toISOString(), new Date(now.getTime() - 90 * 86400_000).toISOString());
+  let data: Record<string, unknown> | null = null;
+  const aiRun = { count: async () => 0, updateMany: async () => ({ count: 0 }) };
+  const base = { aiRun, $transaction: async (ops: Promise<unknown>[]) => Promise.all(ops) };
+  const ok = await applyRetention({ ...base, websiteDiagnosis: { updateMany: async (q: { data: Record<string, unknown> }) => { data = q.data; return { count: 2 }; }, count: async () => 2 } } as never, { now, apply: true });
+  assert.equal(ok.diagnoses, 2);
+  assert.deepEqual(Object.keys(data!).sort(), ["evidence", "ipHash", "repeatHistory"], "score/coverage/finding ids are kept");
+  const missing = await applyRetention({ ...base, websiteDiagnosis: { count: async () => { throw new Error("relation does not exist"); }, updateMany: async () => { throw new Error("x"); } } } as never, { now });
+  assert.equal(missing.diagnoses, null);
+  assert.deepEqual(missing.counts, { expired: 0, contentCleared: 0, unsentWordingCleared: 0, sentWordingCleared: 0 });
 });

@@ -27,6 +27,8 @@ export const IP_DAILY_MAX = 10; // diagnosis submissions per IP per 24 h (beyond
 export const IP_HOURLY_AUTO = 5; // automatic audits per IP per hour (beyond: team reviews it)
 const HOURLY_CAP_DEFAULT = 30; // automatic audits per hour, all visitors (DIAGNOSIS_HOURLY_CAP)
 const NOTIFY_MAX = 3;
+/** A SENDING claim untouched this long crashed mid-send: retried (bounded by NOTIFY_MAX), so a duplicate is possible but a silent miss is not. */
+export const NOTIFY_STALE_MS = 5 * 60_000;
 const TELEGRAM_TIMEOUT_MS = 8_000;
 
 type Db = typeof prisma;
@@ -161,9 +163,10 @@ export function telegramText(r: { siteUrl: string; locale: string; leadId: strin
 }
 
 /**
- * Sends the alert at most once per request: the row is claimed PENDING/FAILED → SENDING before the
- * call, so concurrent runners never both send. A crash mid-send leaves SENDING (no resend: a missed
- * alert is better than a duplicate; the admin list still shows the request). Never throws.
+ * Sends the alert once per request: the row is claimed PENDING/FAILED → SENDING before the call, so
+ * concurrent runners never both send. A crash mid-send leaves SENDING; after NOTIFY_STALE_MS recovery
+ * retries it (at most NOTIFY_MAX attempts in all), so a missed alert is recovered and a duplicate can
+ * only follow a crash between Telegram's answer and the SENT write. Never throws.
  */
 export async function sendDiagnosisAlert(id: string, db: Db = prisma, doFetch: typeof fetch = fetch, backoffMs = 1000): Promise<void> {
   const bot = process.env.TELEGRAM_BOT_TOKEN;
@@ -175,7 +178,7 @@ export async function sendDiagnosisAlert(id: string, db: Db = prisma, doFetch: t
     }
     for (let i = 0; i < NOTIFY_MAX; i++) {
       const claimed = await db.websiteDiagnosis.updateMany({
-        where: { id, notifyStatus: { in: ["PENDING", "FAILED"] }, notifyAttempts: { lt: NOTIFY_MAX } },
+        where: { id, notifyAttempts: { lt: NOTIFY_MAX }, OR: [{ notifyStatus: { in: ["PENDING", "FAILED"] } }, { notifyStatus: "SENDING", updatedAt: { lt: new Date(Date.now() - NOTIFY_STALE_MS) } }] },
         data: { notifyStatus: "SENDING", notifyAttempts: { increment: 1 } },
       });
       if (claimed.count !== 1) return;
@@ -213,12 +216,12 @@ export function runLater(task: () => Promise<unknown>): void {
   }
 }
 
-/** Alert first (immediate), audit alongside. */
+/** Alert first (immediate), audit alongside; each new request also picks up older stalled work. */
 export function processNewDiagnosis(id: string): void {
-  runLater(() => Promise.allSettled([sendDiagnosisAlert(id), runDiagnosisJob(id)]));
+  runLater(() => Promise.allSettled([sendDiagnosisAlert(id), runDiagnosisJob(id), recoverStale()]));
 }
 
-type JobRow = { id: string; status: string; attempts: number; claimedAt: Date | null; createdAt: Date; notifyStatus: string; notifyAttempts: number };
+type JobRow = { id: string; status: string; attempts: number; claimedAt: Date | null; createdAt: Date; updatedAt: Date; notifyStatus: string; notifyAttempts: number };
 
 /** What recovery should do for one row (pure; see recoverStale). */
 export function recoveryFor(r: JobRow, now = Date.now()): { run: boolean; alert: boolean; fail: boolean } {
@@ -227,7 +230,8 @@ export function recoveryFor(r: JobRow, now = Date.now()): { run: boolean; alert:
   return {
     run: (lateQueued || staleRunning) && r.attempts < MAX_ATTEMPTS,
     fail: staleRunning && r.attempts >= MAX_ATTEMPTS,
-    alert: (r.notifyStatus === "PENDING" || r.notifyStatus === "FAILED") && r.notifyAttempts < NOTIFY_MAX && r.createdAt.getTime() < now - QUEUE_GRACE_MS,
+    alert: r.notifyAttempts < NOTIFY_MAX && r.createdAt.getTime() < now - QUEUE_GRACE_MS
+      && (r.notifyStatus === "PENDING" || r.notifyStatus === "FAILED" || (r.notifyStatus === "SENDING" && r.updatedAt.getTime() < now - NOTIFY_STALE_MS)),
   };
 }
 
@@ -244,11 +248,12 @@ export async function recoverStale(db: Db = prisma, limit = 3): Promise<void> {
           { status: "QUEUED", createdAt: { lt: new Date(now - QUEUE_GRACE_MS) } },
           { status: "RUNNING", claimedAt: { lt: new Date(now - STALE_MS) } },
           { notifyStatus: { in: ["PENDING", "FAILED"] }, notifyAttempts: { lt: NOTIFY_MAX }, createdAt: { lt: new Date(now - QUEUE_GRACE_MS) } },
+          { notifyStatus: "SENDING", notifyAttempts: { lt: NOTIFY_MAX }, updatedAt: { lt: new Date(now - NOTIFY_STALE_MS) } },
         ],
       },
       orderBy: { createdAt: "asc" },
       take: limit,
-      select: { id: true, status: true, attempts: true, claimedAt: true, createdAt: true, notifyStatus: true, notifyAttempts: true },
+      select: { id: true, status: true, attempts: true, claimedAt: true, createdAt: true, updatedAt: true, notifyStatus: true, notifyAttempts: true },
     });
     for (const r of rows) {
       const todo = recoveryFor(r, now);
@@ -309,7 +314,7 @@ export async function publicResult(token: string, db: Db = prisma): Promise<Publ
   if (!id) return null;
   const r = await db.websiteDiagnosis.findUnique({ where: { id } });
   if (!r || r.submittedAt.getTime() < Date.now() - RESULT_TTL_MS) return null;
-  if (r.status === "QUEUED" || r.status === "RUNNING" || r.notifyStatus === "FAILED" || r.notifyStatus === "PENDING") {
+  if (r.status === "QUEUED" || r.status === "RUNNING" || r.notifyStatus !== "SENT") {
     const todo = recoveryFor(r);
     if (todo.fail) await db.websiteDiagnosis.updateMany({ where: { id, status: "RUNNING", attempts: { gte: MAX_ATTEMPTS } }, data: { status: "FAILED", lastError: "STALE" } }).catch(() => {});
     if (todo.run || todo.alert) runLater(() => Promise.allSettled([todo.alert ? sendDiagnosisAlert(id, db) : null, todo.run ? runDiagnosisJob(id, db) : null]));

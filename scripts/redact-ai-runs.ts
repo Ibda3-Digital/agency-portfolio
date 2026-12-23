@@ -32,13 +32,14 @@ const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: proc
 
 async function main() {
   try {
-    const { applied, counts, cutoffs } = await applyRetention(prisma, { apply });
+    const { applied, counts, cutoffs, diagnoses } = await applyRetention(prisma, { apply });
     console.log(`Content cutoff: before ${cutoffs.content.toISOString()} | SENT wording cutoff: before ${cutoffs.sentWording.toISOString()}`);
     const verb = applied ? "" : "would be ";
     console.log(`  ${counts.expired} actionable run(s) ${verb}expired`);
     console.log(`  ${counts.contentCleared} run(s) ${verb}cleared of content`);
     console.log(`  ${counts.unsentWordingCleared} unsent run(s) ${verb}cleared of approved wording`);
     console.log(`  ${counts.sentWordingCleared} SENT run(s) ${verb}cleared of approved wording`);
+    console.log(diagnoses === null ? "  website_diagnoses: table not available, skipped" : `  ${diagnoses} website diagnosis row(s) ${verb}cleared of evidence/IP hash/repeat history`);
     console.log(applied ? "Done." : "Dry run: nothing was written. Re-run with --apply to clear.");
   } finally {
     await prisma.$disconnect();
