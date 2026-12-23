@@ -10,6 +10,7 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { after } from "next/server";
 import { Prisma } from "@prisma/client";
+import { perfEnabled, perfRecovery, runPerformanceJob, toPublicPerf, type PublicPerf } from "@/lib/website-performance";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site";
 import { auditWebsite } from "@/lib/website-audit";
@@ -144,7 +145,8 @@ export async function runDiagnosisJob(id: string, db: Db = prisma, audit = audit
       const data = recent
         ? { ...recent, findings: recent.findings ?? undefined, evidence: recent.evidence ?? undefined, lastError: "REUSED" }
         : await audit(row.siteUrl).then((a) => ({ ...resultFields(a, null, new Date()), evidence: diagnosisEvidence(a.evidence) as unknown as object, lastError: a.code }));
-      await db.websiteDiagnosis.update({ where: { id }, data });
+      const measured = data.status === "ANALYSED" || data.status === "INSUFFICIENT";
+      await db.websiteDiagnosis.update({ where: { id }, data: measured && perfEnabled() ? { ...data, perfStatus: "PENDING" } : data });
     } catch (e) {
       log("audit failed", e);
       await db.websiteDiagnosis.update({ where: { id }, data: { status: row.attempts >= MAX_ATTEMPTS ? "FAILED" : "QUEUED", lastError: "JOB_ERROR" } });
@@ -285,12 +287,15 @@ export type PublicResult = {
   quality: string | null;
   scoringVersion: number;
   analysedAt: string | null;
+  /** Mobile performance (PSI + CrUX), separate from score; null when not requested. */
+  perf: PublicPerf;
 };
 
 type PublicRow = {
   status: string; siteHost: string; locale: string; score: number | null; coverageKnown: number | null; coverageTotal: number | null;
   findings: unknown; evidence: unknown; auditOutcome: string | null; analysedAt: Date | null;
   scoringVersion?: number | null; resultQuality?: string | null;
+  perfStatus?: string | null; perfData?: unknown;
 };
 
 const STATE: Record<string, PublicState> = {
@@ -325,6 +330,7 @@ export function toPublicResult(r: PublicRow): PublicResult {
     quality: measured ? (r.resultQuality ?? null) : state === "unreadable" ? "unverifiable" : null,
     scoringVersion: r.scoringVersion ?? 1,
     analysedAt: measured ? (r.analysedAt?.toISOString() ?? null) : null,
+    perf: measured ? toPublicPerf(r) : null,
   };
 }
 
@@ -339,6 +345,12 @@ export async function publicResult(token: string, db: Db = prisma): Promise<Publ
     if (todo.fail) await db.websiteDiagnosis.updateMany({ where: { id, status: "RUNNING", attempts: { gte: MAX_ATTEMPTS } }, data: { status: "FAILED", lastError: "STALE" } }).catch(() => {});
     if (todo.run || todo.alert) runLater(() => Promise.allSettled([todo.alert ? sendDiagnosisAlert(id, db) : null, todo.run ? runDiagnosisJob(id, db) : null]));
     if (todo.fail) return toPublicResult({ ...r, status: "FAILED" });
+  }
+  const perf = perfRecovery(r);
+  if (perf === "run") runLater(() => runPerformanceJob(id, db));
+  if (perf === "fail") {
+    await db.websiteDiagnosis.updateMany({ where: { id, perfStatus: { in: ["PENDING", "RUNNING"] } }, data: { perfStatus: "FAILED", perfError: "STALE" } }).catch(() => {});
+    return toPublicResult({ ...r, perfStatus: "FAILED" });
   }
   return toPublicResult(r);
 }

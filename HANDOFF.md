@@ -197,6 +197,16 @@
 - Review fixes (2026-12-21): preview 404s (Dandana, Luxury Copro) = preview has no DATABASE_URL (Vercel env: Production only) → static fallback, which lacked Dandana and wrongly hid luxury-copro (FALLBACK_HIDDEN from Phase 1, false assumption). Not a PR regression; prod 200. Fallback now mirrors prod's 9 listed projects (Dandana added from public prod content, megarama unlisted but still served); homepage count uses getPortfolioProjects (same as /portfolio, About). AR « من 5 إلى 10 أيام » (أيام ≤10, يوماً above), EN "Typically…", AR disclaimer rewritten, service BreadcrumbList includes the service name (Breadcrumbs childTitle). README already HTTPS. Founder degree unchanged pending confirmation. npm test 800/0/91; build OK.
 - Tests: npm test 798 pass / 0 fail / 91 skip; build OK; local :3217 36 page checks OK (1 H1, canonical, 4 hreflang, no geo, founder ref, breadcrumbs, prices, hours), sitemap 90.
 
+### Diagnosis V3 Phase 2 — mobile performance (2026-12-23) — PR open, NOT MERGED, OFF by default
+- Branch feat/diagnosis-v3-p2 (from docs/handoff-v3-p1-release, includes that HANDOFF update). Worktree E:\Development\worktrees\ibda3-diag-p12.
+- New src/lib/website-performance.ts: PSI v5 (MOBILE, PERFORMANCE, 45 s) + CrUX queryRecord (PHONE, URL then origin, 8 s); atomic claim, 2 attempts, stale recovery on poll, PERF_DAILY_CAP (default 200/24 h). 429 → UNAVAILABLE QUOTA, 400/401/403 → KEY_REJECTED, timeout/5xx → retry then FAILED, bad JSON → FAILED; no numbers unless DONE. Key never logged/stored.
+- Gates: DIAGNOSIS_PERF=on AND PAGESPEED_API_KEY. Unset (production today) = perf_status stays NONE, nothing shown, no call. Offsite/unread sites never measured. Structure score unchanged.
+- Migration prisma/sql/20261225_website_diagnoses_perf.sql (6 additive columns), verified on throwaway PG17 over main's schema: db:diff empty. NOT applied to production.
+- UI: separate lab + field cards (FR/EN/AR), origin badge, "insufficient"/"unavailable" states, PSI/CrUX attribution; admin line "Perf mobile". Retention clears perf_data at 90 days.
+- Tests: tests/website-performance.test.ts (mocked fetch, fixtures tests/fixtures/perf-test-data.ts = TEST DATA). Full suite 857 pass / 0 fail / 91 skipped; lint 0 errors; build OK. Local UI check with TEST rows: screenshots E:\tmp\diag-v3-p2\TEST-perf-*.png.
+- NOT done: no real PSI/CrUX call (no key; Google 2-step blocked); result cache/reuse deliberately skipped until response Cache-Control is checked (Terms §5(e)); no recoverStale perf branch (only a visitor poll restarts perf); admin UI not checked in a browser.
+- Release (each needs approval): key in Vercel (Sensitive) → backup → migration → merge → DIAGNOSIS_PERF=on.
+
 ### Diagnosis V3 Phase 1 RELEASED (2026-12-23) — LIVE
 - Backup: Neon branch backup-pre-wd-v2-20261223-1437 (br-long-smoke-apfsf8xz) + E:\Backups\ibda3\pre_wdv2_20261223-1437.dump (4.6 MB, sha256 1cd729993ababecb…), restore-verified (counts identical; only missing-role errors).
 - Migration 20261224_website_diagnoses_scoring_v2.sql APPLIED (diff = 2 ADD COLUMN; db:diff empty after). 9 historical rows unchanged (checksum), scoring_version 1, result_quality NULL.

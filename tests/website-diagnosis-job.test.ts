@@ -93,7 +93,7 @@ test("public result: score only when analysed, no contact data, checks only when
     assert.deepEqual(p.findings, []);
   }
   assert.deepEqual(toPublicResult({ ...base, status: "NOT_ANALYSED" }).checks, []);
-  assert.deepEqual(Object.keys(a).sort(), ["analysedAt", "auditOutcome", "checks", "coverage", "findings", "locale", "quality", "redirectHost", "score", "scoringVersion", "siteHost", "state"]);
+  assert.deepEqual(Object.keys(a).sort(), ["analysedAt", "auditOutcome", "checks", "coverage", "findings", "locale", "perf", "quality", "redirectHost", "score", "scoringVersion", "siteHost", "state"]);
 });
 
 test("job: one runner wins the claim; the audit runs once and stores the result", async () => {
@@ -111,6 +111,24 @@ test("job: one runner wins the claim; the audit runs once and stores the result"
   assert.equal(rows[0].attempts, 1);
   await runDiagnosisJob("wd1abcdefghij", db, audit); // finished: never re-run
   assert.equal(audits, 1);
+});
+
+test("job: performance is queued only when DIAGNOSIS_PERF=on and the site was measured", async () => {
+  const audit = async () => ({ outcome: "COMPLETE", evidence: ["E_TITLE", "E_H1"].map(pass), code: null }) as never;
+  const offsite = async () => ({ outcome: "OFFSITE_REDIRECT", evidence: [], code: "OFFSITE_REDIRECT" }) as never;
+  const prev = process.env.DIAGNOSIS_PERF;
+  try {
+    delete process.env.DIAGNOSIS_PERF;
+    const off = [row()]; await runDiagnosisJob("wd1abcdefghij", fakeDb(off), audit);
+    assert.equal(off[0].perfStatus, undefined, "default: column left at NONE");
+    process.env.DIAGNOSIS_PERF = "on";
+    const on = [row()]; await runDiagnosisJob("wd1abcdefghij", fakeDb(on), audit);
+    assert.equal(on[0].status, "INSUFFICIENT"); assert.equal(on[0].perfStatus, "PENDING", "measured (insufficient too)");
+    const away = [row()]; await runDiagnosisJob("wd1abcdefghij", fakeDb(away), offsite);
+    assert.equal(away[0].status, "UNREADABLE"); assert.equal(away[0].perfStatus, undefined, "another website is never measured");
+  } finally {
+    if (prev === undefined) delete process.env.DIAGNOSIS_PERF; else process.env.DIAGNOSIS_PERF = prev;
+  }
 });
 
 test("job: a recent result for the same site is reused without fetching", async () => {
@@ -256,7 +274,7 @@ test("retention: diagnosis evidence/IP hash/repeat history cleared after 90 days
   const base = { aiRun, $transaction: async (ops: Promise<unknown>[]) => Promise.all(ops) };
   const ok = await applyRetention({ ...base, websiteDiagnosis: { updateMany: async (q: { data: Record<string, unknown> }) => { data = q.data; return { count: 2 }; }, count: async () => 2 } } as never, { now, apply: true });
   assert.equal(ok.diagnoses, 2);
-  assert.deepEqual(Object.keys(data!).sort(), ["evidence", "ipHash", "repeatHistory"], "score/coverage/finding ids are kept");
+  assert.deepEqual(Object.keys(data!).sort(), ["evidence", "ipHash", "perfData", "repeatHistory"], "score/coverage/finding ids are kept");
   const missing = await applyRetention({ ...base, websiteDiagnosis: { count: async () => { throw new Error("relation does not exist"); }, updateMany: async () => { throw new Error("x"); } } } as never, { now });
   assert.equal(missing.diagnoses, null);
   assert.deepEqual(missing.counts, { expired: 0, contentCleared: 0, unsentWordingCleared: 0, sentWordingCleared: 0 });

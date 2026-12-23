@@ -93,11 +93,11 @@ type Db = Pick<PrismaClient, "aiRun" | "$transaction"> & Partial<Pick<PrismaClie
 export function diagnosisRetentionWhere(now: Date): Prisma.WebsiteDiagnosisWhereInput {
   return {
     submittedAt: { lt: retentionCutoffs(now).content },
-    OR: [{ evidence: { not: Prisma.AnyNull } }, { ipHash: { not: null } }, { repeatHistory: { not: Prisma.AnyNull } }],
+    OR: [{ evidence: { not: Prisma.AnyNull } }, { ipHash: { not: null } }, { repeatHistory: { not: Prisma.AnyNull } }, { perfData: { not: Prisma.AnyNull } }],
   };
 }
 /** Score, coverage and finding ids (no page text) stay, so the admin list keeps its history. */
-const CLEARED_DIAGNOSIS = { evidence: Prisma.DbNull, ipHash: null, repeatHistory: Prisma.DbNull } satisfies Prisma.WebsiteDiagnosisUpdateManyMutationInput;
+const CLEARED_DIAGNOSIS = { evidence: Prisma.DbNull, ipHash: null, repeatHistory: Prisma.DbNull, perfData: Prisma.DbNull } satisfies Prisma.WebsiteDiagnosisUpdateManyMutationInput;
 
 /**
  * Clears content that has passed its retention period. Dry run unless `apply` is true: then it only counts.

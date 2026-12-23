@@ -60,6 +60,7 @@ const D: Record<string, [string, string]> = {
   "wd.notifyFailed": ["Telegram alert failed", "Alerte Telegram échouée"], "wd.check": ["Check", "Vérification"], "wd.observed": ["Observed", "Observé"],
   "wd.pass": ["Pass", "OK"], "wd.fail": ["Fail", "À corriger"], "wd.unknown": ["Not measured", "Non mesuré"],
   "wd.partial": ["Partial score", "Score partiel"], "wd.offsite": ["Redirects to another site", "Redirige vers un autre site"], "wd.legacy": ["Scoring v1", "Barème v1"],
+  "wd.perf": ["Mobile perf", "Perf mobile"], "wd.perf_pending": ["measuring", "mesure en cours"], "wd.perf_unavailable": ["unavailable", "indisponible"], "wd.perf_failed": ["failed", "échec"], "wd.perf_done": ["done", "mesuré"],
   "wd.heuristic": ["estimate", "estimation"], "wd.notScored": ["not scored", "non noté"], "wd.na": ["Not applicable", "Non applicable"],
   "lead.NEW": ["New", "Nouveau"], "lead.CONTACTED": ["Contacted", "Contacté"], "lead.QUALIFIED": ["Qualified", "Qualifié"], "lead.CLOSED": ["Closed", "Clôturé"],
   "t.nothing": ["Nothing here. You're up to date.", "Rien ici. Vous êtes à jour."], "t.followUps": ["Follow-ups due", "Relances à faire"],

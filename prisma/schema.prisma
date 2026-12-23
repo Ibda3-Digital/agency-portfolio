@@ -147,6 +147,12 @@ model WebsiteDiagnosis {
   coverageTotal  Int?      @map("coverage_total")
   findings       Json? // [{ id, severity }]: check ids only, no page text
   scoringVersion Int       @default(1) @map("scoring_version") // rules the score was computed with; never recomputed
+  perfStatus     String    @default("NONE") @map("perf_status") // NONE | PENDING | RUNNING | DONE | UNAVAILABLE | FAILED (mobile performance, separate from score)
+  perfAttempts   Int       @default(0) @map("perf_attempts")
+  perfClaimedAt  DateTime? @map("perf_claimed_at")
+  perfFetchedAt  DateTime? @map("perf_fetched_at")
+  perfError      String?   @map("perf_error")
+  perfData       Json?     @map("perf_data")
   resultQuality  String?   @map("result_quality") // complete | partial | unverifiable; null = scored before V2
   aiRunId        String?   @map("ai_run_id")
   analysedAt     DateTime? @map("analysed_at")
