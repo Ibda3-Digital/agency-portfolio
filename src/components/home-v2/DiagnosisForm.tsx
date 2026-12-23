@@ -118,11 +118,12 @@ export default function DiagnosisForm({ waUrl, pageType = "home" }: { waUrl: str
       return;
     }
 
-    // Bots fill the hidden field: pretend it worked, send nothing.
+    // Bot trap filled. Chrome autofill can fill it too, so never fake a success: clear it, show the error, let a retry go through.
     if (honeypot.current?.value) {
-      setStatus("success");
-      setOutcome("success");
-      focusNext.current = "done";
+      honeypot.current.value = "";
+      setOutcome("error");
+      setStatus("error");
+      focusNext.current = "alert";
       return;
     }
     if (!check(2)) return;
@@ -186,8 +187,8 @@ export default function DiagnosisForm({ waUrl, pageType = "home" }: { waUrl: str
   return (
     <form className={s.dg} onSubmit={onSubmit} noValidate aria-label={t("start")}>
       <div aria-hidden="true" className={s.srOnly}>
-        {/* Bot trap. A non-semantic name: Chrome autofills fields named "website" (ignoring autoComplete="off"), which silently dropped real requests. */}
-        <input type="text" name="dg_hp_7q" tabIndex={-1} autoComplete="off" ref={honeypot} defaultValue="" />
+        {/* Bot trap: non-semantic name and readOnly, because Chrome autofill ignores autoComplete="off". */}
+        <input type="text" name="dg_hp_7q" tabIndex={-1} autoComplete="off" readOnly ref={honeypot} defaultValue="" />
       </div>
 
       {step === 1 ? (
