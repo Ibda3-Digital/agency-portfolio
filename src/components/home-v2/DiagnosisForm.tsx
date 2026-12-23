@@ -186,7 +186,8 @@ export default function DiagnosisForm({ waUrl, pageType = "home" }: { waUrl: str
   return (
     <form className={s.dg} onSubmit={onSubmit} noValidate aria-label={t("start")}>
       <div aria-hidden="true" className={s.srOnly}>
-        <input type="text" name="website" tabIndex={-1} autoComplete="off" ref={honeypot} defaultValue="" />
+        {/* Bot trap. A non-semantic name: Chrome autofills fields named "website" (ignoring autoComplete="off"), which silently dropped real requests. */}
+        <input type="text" name="dg_hp_7q" tabIndex={-1} autoComplete="off" ref={honeypot} defaultValue="" />
       </div>
 
       {step === 1 ? (
