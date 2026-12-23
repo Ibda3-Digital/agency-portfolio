@@ -87,14 +87,25 @@ function retentionWhere(now: Date) {
 }
 
 export type RetentionCounts = { expired: number; contentCleared: number; unsentWordingCleared: number; sentWordingCleared: number };
-type Db = Pick<PrismaClient, "aiRun" | "$transaction">;
+type Db = Pick<PrismaClient, "aiRun" | "$transaction"> & Partial<Pick<PrismaClient, "websiteDiagnosis">>;
+
+/** website_diagnoses rows past the content cutoff that still hold page evidence, an IP hash or repeat history. */
+export function diagnosisRetentionWhere(now: Date): Prisma.WebsiteDiagnosisWhereInput {
+  return {
+    submittedAt: { lt: retentionCutoffs(now).content },
+    OR: [{ evidence: { not: Prisma.AnyNull } }, { ipHash: { not: null } }, { repeatHistory: { not: Prisma.AnyNull } }],
+  };
+}
+/** Score, coverage and finding ids (no page text) stay, so the admin list keeps its history. */
+const CLEARED_DIAGNOSIS = { evidence: Prisma.DbNull, ipHash: null, repeatHistory: Prisma.DbNull } satisfies Prisma.WebsiteDiagnosisUpdateManyMutationInput;
 
 /**
  * Clears content that has passed its retention period. Dry run unless `apply` is true: then it only counts.
  * Expiry runs first, so nothing can be approved or sent between being expired and being cleared.
  */
-export async function applyRetention(db: Db, opts: { now?: Date; apply?: boolean } = {}): Promise<{ applied: boolean; counts: RetentionCounts; cutoffs: ReturnType<typeof retentionCutoffs> }> {
+export async function applyRetention(db: Db, opts: { now?: Date; apply?: boolean } = {}): Promise<{ applied: boolean; counts: RetentionCounts; cutoffs: ReturnType<typeof retentionCutoffs>; diagnoses: number | null }> {
   const now = opts.now ?? new Date();
+  const diagnoses = await diagnosisRetention(db, now, !!opts.apply);
   const where = retentionWhere(now);
   const cutoffs = retentionCutoffs(now);
   if (!opts.apply) {
@@ -104,7 +115,7 @@ export async function applyRetention(db: Db, opts: { now?: Date; apply?: boolean
       db.aiRun.count({ where: where.unsentWording }),
       db.aiRun.count({ where: where.sentWording }),
     ]);
-    return { applied: false, cutoffs, counts: { expired, contentCleared, unsentWordingCleared, sentWordingCleared } };
+    return { applied: false, cutoffs, diagnoses, counts: { expired, contentCleared, unsentWordingCleared, sentWordingCleared } };
   }
   const [expired, content, unsent, sent] = await db.$transaction([
     db.aiRun.updateMany({ where: where.expire, data: { status: EXPIRED } }),
@@ -112,7 +123,21 @@ export async function applyRetention(db: Db, opts: { now?: Date; apply?: boolean
     db.aiRun.updateMany({ where: where.unsentWording, data: CLEARED_WORDING }),
     db.aiRun.updateMany({ where: where.sentWording, data: CLEARED_WORDING }),
   ]);
-  return { applied: true, cutoffs, counts: { expired: expired.count, contentCleared: content.count, unsentWordingCleared: unsent.count, sentWordingCleared: sent.count } };
+  return { applied: true, cutoffs, diagnoses, counts: { expired: expired.count, contentCleared: content.count, unsentWordingCleared: unsent.count, sentWordingCleared: sent.count } };
+}
+
+/**
+ * Website diagnoses: separate from the AiRun transaction, so a database without the website_diagnoses
+ * table (migration not applied yet) still runs the AiRun retention. Null = table not available.
+ */
+async function diagnosisRetention(db: Db, now: Date, apply: boolean): Promise<number | null> {
+  if (!db.websiteDiagnosis) return null;
+  const where = diagnosisRetentionWhere(now);
+  try {
+    return apply ? (await db.websiteDiagnosis.updateMany({ where, data: CLEARED_DIAGNOSIS })).count : await db.websiteDiagnosis.count({ where });
+  } catch {
+    return null;
+  }
 }
 
 /* ───────────────── Erasure ───────────────── */

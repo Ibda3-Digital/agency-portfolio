@@ -140,7 +140,7 @@ model WebsiteDiagnosis {
   siteHost      String    @map("site_host")
   locale        String    @default("fr")
   source        String    @default("FORM") // FORM | BACKFILL
-  status        String    @default("NOT_ANALYSED") // NOT_ANALYSED | ANALYSED | INSUFFICIENT | UNREADABLE
+  status        String    @default("NOT_ANALYSED") // NOT_ANALYSED | QUEUED | RUNNING | ANALYSED | INSUFFICIENT | UNREADABLE | FAILED
   auditOutcome  String?   @map("audit_outcome")
   score         Int? // severity-weighted, 0-100, higher is better; null = no score
   coverageKnown Int?      @map("coverage_known")
@@ -151,11 +151,25 @@ model WebsiteDiagnosis {
   submittedAt   DateTime  @map("submitted_at")
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
+  // Phase 3-5 (20261223 migration): automatic run, Telegram alert, repeats.
+  evidence       Json? // audit evidence of the public page (same shape as AiRun.evidence)
+  attempts       Int       @default(0) // automatic audit attempts (bounded)
+  claimedAt      DateTime? @map("claimed_at")
+  lastError      String?   @map("last_error") // error/skip code only, never page or visitor text
+  ipHash         String?   @map("ip_hash") // keyed SHA-256 of the submitter IP, for DB rate limits
+  notifyStatus   String    @default("NONE") @map("notify_status") // NONE | PENDING | SENDING | SENT | FAILED | DISABLED
+  notifyAttempts Int       @default(0) @map("notify_attempts")
+  notifiedAt     DateTime? @map("notified_at")
+  repeatCount    Int       @default(0) @map("repeat_count")
+  repeatHistory  Json?     @map("repeat_history") // [{ at, locale }], last 20 repeat submissions
+  lastRepeatAt   DateTime? @map("last_repeat_at")
 
   lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
 
   @@index([siteHost, submittedAt])
   @@index([submittedAt])
+  @@index([ipHash, createdAt])
+  @@index([status, claimedAt])
   @@map("website_diagnoses")
 }
 

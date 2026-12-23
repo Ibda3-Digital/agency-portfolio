@@ -97,7 +97,7 @@ test("backfillWebsiteDiagnoses: dry run writes nothing; apply uses createMany sk
   } as never;
   const dry = await backfillWebsiteDiagnoses(db, { apply: false });
   assert.deepEqual([dry.candidates, dry.rows, dry.unparsable, dry.created, calls.length], [3, 2, 1, 0, 0]);
-  assert.deepEqual(dry.byStatus, { NOT_ANALYSED: 1, ANALYSED: 1, INSUFFICIENT: 0, UNREADABLE: 0 });
+  assert.deepEqual(dry.byStatus, { NOT_ANALYSED: 1, QUEUED: 0, RUNNING: 0, ANALYSED: 1, INSUFFICIENT: 0, UNREADABLE: 0, FAILED: 0 });
   const applied = await backfillWebsiteDiagnoses(db, { apply: true });
   assert.equal(applied.created, 2);
   assert.equal((calls[0] as { skipDuplicates: boolean }).skipDuplicates, true);
@@ -115,7 +115,8 @@ test("admin list item: a score is shown only for ANALYSED rows", () => {
 
 test("admin section renders 'Not analysed' for a missing score, never 0/100", () => {
   const src = readFileSync("src/components/admin/website-diagnostics.tsx", "utf8");
-  assert.match(src, /x\.score === null \?[\s\S]{0,160}"NOT_ANALYSED" \? "wd\.NOT_ANALYSED" : "wd\.noScore"/);
+  assert.match(src, /x\.score === null \?[\s\S]{0,160}NO_RESULT\.has\(x\.status\) \? "wd\.NOT_ANALYSED" : "wd\.noScore"/);
+  assert.match(src, /const NO_RESULT = new Set\(\["NOT_ANALYSED", "QUEUED", "RUNNING", "FAILED"\]\)/);
   assert.doesNotMatch(src, /\?\? 0\}\/100|score \|\| 0/);
   assert.match(src, /href=\{`\/admin\/leads\/\$\{x\.leadId\}`\}/);
 });
