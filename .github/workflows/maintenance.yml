@@ -1,0 +1,35 @@
+name: maintenance
+
+# Calls the site's protected maintenance endpoint: recovery of stalled diagnosis jobs, alerts and performance runs,
+# plus the 90-day retention once per UTC day. Host-agnostic: only MAINTENANCE_URL changes after a hosting move.
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *" # every 15 min, away from :00/:15/:30/:45 peaks; GitHub may still delay runs
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: maintenance
+  cancel-in-progress: false
+
+jobs:
+  call:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Call maintenance endpoint
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          MAINTENANCE_URL: ${{ vars.MAINTENANCE_URL }}
+        run: |
+          if [ -z "$CRON_SECRET" ] || [ -z "$MAINTENANCE_URL" ]; then
+            echo "::warning::CRON_SECRET or MAINTENANCE_URL not configured; skipping."
+            exit 0
+          fi
+          case "$MAINTENANCE_URL" in https://*) ;; *) echo "::error::MAINTENANCE_URL must be https://"; exit 1 ;; esac
+          # The secret goes in a header read from stdin, so it never appears in the process list or the log.
+          # --proto =https and no redirects: the header can never be sent over plain HTTP or to another host.
+          printf 'Authorization: Bearer %s\n' "$CRON_SECRET" | curl --proto '=https' --tlsv1.2 --max-redirs 0 -fsS -m 75 \
+            -X POST -H @- -o response.json -w '%{http_code}\n' "$MAINTENANCE_URL"
+          cat response.json; echo
