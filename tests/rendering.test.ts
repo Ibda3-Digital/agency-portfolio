@@ -372,7 +372,7 @@ test("contact configurator: six project types, four goals, four budgets (FR/EN/A
 
 test("contact form: field names are the EmailJS params the diagnosis form sends too", async () => {
   const { emailParams } = await import("../src/lib/contact-submit");
-  const names = new Set(inputs(await renderForm("fr", null)).map((a) => attr(a, "name")).filter((n) => n && n !== "website"));
+  const names = new Set(inputs(await renderForm("fr", null)).map((a) => attr(a, "name")).filter((n) => n && n !== "cf_hp_7q"));
   const diag = Object.keys(emailParams({ fullName: "A", email: "a@b.ma", subject: "S", message: "M" }));
   assert.deepEqual([...names].sort(), [...diag].sort());
 });

@@ -100,7 +100,7 @@ export default function LegacyContact() {
     e.preventDefault();
     if (!formRef.current) return;
 
-    const honeypot = new FormData(formRef.current).get("website") as string;
+    const honeypot = new FormData(formRef.current).get("cf_hp_7q") as string;
     if (honeypot) {
       setStatus("success");
       return;
@@ -242,7 +242,7 @@ export default function LegacyContact() {
                 ) : (
                   <form ref={formRef} onSubmit={handleSubmit} className="space-y-5" noValidate>
                     <div aria-hidden="true" style={{ position: "absolute", left: "-9999px" }}>
-                      <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+                      <input type="text" name="cf_hp_7q" tabIndex={-1} autoComplete="off" />
                     </div>
                     {status === "error" && (
                       <motion.div
