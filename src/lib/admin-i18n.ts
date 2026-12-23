@@ -51,7 +51,7 @@ const D: Record<string, [string, string]> = {
   "wd.title": ["Website diagnostics", "Diagnostics de sites"], "wd.all": ["All", "Tous"],
   "wd.NOT_ANALYSED": ["Not analysed", "Non analysé"], "wd.ANALYSED": ["Analysed", "Analysé"],
   "wd.INSUFFICIENT": ["Not enough evidence", "Données insuffisantes"], "wd.UNREADABLE": ["Site not readable", "Site illisible"],
-  "wd.site": ["Website", "Site"], "wd.contact": ["Contact", "Contact"], "wd.score": ["Score", "Score"],
+  "wd.site": ["Website", "Site"], "wd.contact": ["Contact", "Contact"], "wd.score": ["Technical Health Score", "Score de santé technique"],
   "wd.diag": ["Diagnosis", "Diagnostic"], "wd.lead": ["Lead", "Contact (statut)"], "wd.date": ["Submitted", "Reçu le"],
   "wd.coverage": ["checks measured", "vérifications mesurées"], "wd.noScore": ["No score", "Pas de score"], "wd.empty": ["No diagnosis requests yet.", "Aucune demande de diagnostic pour l'instant."],
   "wd.unavailable": ["Website diagnostics are not available yet (database update pending).", "Diagnostics indisponibles pour l'instant (mise à jour de la base en attente)."],

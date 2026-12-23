@@ -20,6 +20,12 @@ test("every check buildEvidence emits has a severity and an action", () => {
   }
 });
 
+test("viewport wording never claims verified mobile usability; score is labelled Technical Health Score", () => {
+  assert.match(CHECK_ACTION.E_VIEWPORT, /not tested/);
+  assert.doesNotMatch(CHECK_ACTION.E_VIEWPORT, /fits|mobile-friendly|responsive/i);
+  assert.match(readFileSync("src/lib/admin-i18n.ts", "utf8"), /"wd\.score": \["Technical Health Score", "Score de santé technique"\]/);
+});
+
 test("severityScore: 100 when all pass, weighted by severity, unknown excluded and reported as coverage", () => {
   assert.equal(severityScore(allPass()).score, 100);
   const critical = severityScore(withStatus(allPass(), "E_HTTPS", "fail")).score!;

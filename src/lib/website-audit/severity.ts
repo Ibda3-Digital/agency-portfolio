@@ -38,7 +38,7 @@ export const severityOf = (id: string): Severity => CHECK_SEVERITY[id] ?? "low";
 export const CHECK_ACTION: Record<string, string> = {
   E_REACHABLE: "Make the home page answer with a normal page (HTTP 200).",
   E_HTTPS: "Serve the site over HTTPS with a valid certificate.",
-  E_VIEWPORT: "Add a mobile viewport meta tag so the page fits phone screens.",
+  E_VIEWPORT: "Add a mobile viewport meta tag (width=device-width). Only the tag is checked; mobile usability is not tested.",
   E_CONTACT: "Add a visible contact link, phone, WhatsApp or form on the home page.",
   E_TITLE: "Give the page a descriptive <title>.",
   E_DESCRIPTION: "Add a meta description that summarises the business.",
