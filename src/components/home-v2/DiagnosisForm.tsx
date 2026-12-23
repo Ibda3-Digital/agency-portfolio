@@ -42,6 +42,7 @@ export default function DiagnosisForm({ waUrl, pageType = "home" }: { waUrl: str
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+  const [resultToken, setResultToken] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const honeypot = useRef<HTMLInputElement>(null);
   const urlRef = useRef<HTMLInputElement>(null);
@@ -129,12 +130,13 @@ export default function DiagnosisForm({ waUrl, pageType = "home" }: { waUrl: str
 
     setStatus("sending");
     const inquiry = buildDiagnosisInquiry({ ...values, locale });
-    const { outcome: result, track } = await submitInquiry(inquiry, (cfg) =>
+    const { outcome: result, track, api } = await submitInquiry(inquiry, (cfg) =>
       // Same template params as the contact form (see emailParams).
       emailjs.send(cfg.serviceId, cfg.templateId, emailParams(inquiry), { publicKey: cfg.publicKey }),
     );
     if (track) trackEvent("generate_lead", { method: "diagnosis_form", service: "website-repair", locale, page_type: pageType });
     setOutcome(result);
+    setResultToken(api.kind === "stored" ? (api.resultToken ?? null) : null);
     if (result === "success" || result === "email_only") {
       setStatus("success");
       setValues(EMPTY_DIAGNOSIS);
@@ -172,6 +174,9 @@ export default function DiagnosisForm({ waUrl, pageType = "home" }: { waUrl: str
         <p className={s.dgNote}>{t("success_body")}</p>
         {outcome === "email_only" && <p className={s.dgNote}>{c("form_success_email_only")}</p>}
         <div className={s.dgActions}>
+          {resultToken && (
+            <Link href={`/diagnostic-gratuit/resultat/${resultToken}`} className={`${s.pill} ${s.pillGrad}`}>{t("see_results")}</Link>
+          )}
           <button type="button" className={s.dgText} onClick={cancel}>{t("again")}</button>
         </div>
       </div>

@@ -4,7 +4,7 @@
  * Today page: free website-diagnosis requests (table website_diagnoses). Loads on its own so a failure here
  * never blocks the rest of Today. A request without a measured result shows "Not analysed", never 0/100.
  */
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { Globe } from "lucide-react";
 import { useLang } from "@/components/admin/lang";
@@ -13,7 +13,8 @@ import { EmptyState } from "@/components/admin/empty-state";
 import type { DiagnosisListItem, DiagnosisStatus } from "@/lib/website-diagnosis";
 
 type Data = { items: DiagnosisListItem[]; counts: Record<DiagnosisStatus | "ALL", number> };
-const FILTERS = ["ALL", "NOT_ANALYSED", "ANALYSED", "INSUFFICIENT", "UNREADABLE"] as const;
+const FILTERS = ["ALL", "NOT_ANALYSED", "QUEUED", "RUNNING", "ANALYSED", "INSUFFICIENT", "UNREADABLE", "FAILED"] as const;
+const NO_RESULT = new Set(["NOT_ANALYSED", "QUEUED", "RUNNING", "FAILED"]);
 
 const scoreTone = (n: number) => (n >= 80 ? "var(--os-success-fg)" : n >= 50 ? "var(--os-warning-fg)" : "var(--os-danger-fg)");
 
@@ -22,6 +23,7 @@ export function WebsiteDiagnostics() {
   const [d, setD] = useState<Data | null>(null);
   const [failed, setFailed] = useState(false);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("ALL");
+  const [open, setOpen] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/admin/website-diagnoses")
@@ -42,7 +44,7 @@ export function WebsiteDiagnostics() {
         {d && d.counts.ALL > 0 && (
           <FilterTabs
             className="ml-auto"
-            items={FILTERS.map((f) => ({ value: f, label: f === "ALL" ? t("wd.all") : t(`wd.${f}`), count: d.counts[f] }))}
+            items={FILTERS.filter((f) => f === "ALL" || d.counts[f] > 0).map((f) => ({ value: f, label: f === "ALL" ? t("wd.all") : t(`wd.${f}`), count: d.counts[f] }))}
             active={filter}
             onChange={(v) => setFilter(v as (typeof FILTERS)[number])}
           />
@@ -65,14 +67,23 @@ export function WebsiteDiagnostics() {
               </thead>
               <tbody>
                 {items.map((x) => (
-                  <tr key={x.id} className="border-t border-[var(--os-border)] align-top hover:bg-[var(--os-hover)]">
+                  <Fragment key={x.id}>
+                  <tr data-new={x.isNew || undefined} className={`border-t border-[var(--os-border)] align-top hover:bg-[var(--os-hover)] ${x.isNew ? "bg-[var(--os-info-bg)]" : ""}`}>
                     <td className="max-w-[220px] px-2 py-2">
-                      <Link href={`/admin/leads/${x.leadId}`} className="block truncate font-medium text-[var(--os-text)] hover:underline">{x.siteHost || x.siteUrl}</Link>
+                      <div className="flex items-center gap-1.5">
+                        <Link href={`/admin/leads/${x.leadId}`} className="truncate font-medium text-[var(--os-text)] hover:underline">{x.siteHost || x.siteUrl}</Link>
+                        {x.isNew && <span className="shrink-0 rounded-full border border-[var(--os-info-border)] px-1.5 text-[10.5px] font-semibold text-[var(--os-info-fg)]">{t("wd.new")}</span>}
+                      </div>
                       <div className="truncate text-[12px] text-[var(--os-text-faint)]" dir="ltr">{x.siteUrl}</div>
+                      {x.evidence.length > 0 && (
+                        <button type="button" aria-expanded={open === x.id} onClick={() => setOpen(open === x.id ? null : x.id)} className="mt-0.5 text-[12px] text-[var(--os-text-muted)] underline-offset-2 hover:underline">
+                          {t("wd.evidence")} ({x.evidence.length})
+                        </button>
+                      )}
                     </td>
                     <td className="px-2 py-2 tabular-nums">
                       {x.score === null ? (
-                        <span className="text-[var(--os-text-faint)]">{t(x.status === "NOT_ANALYSED" ? "wd.NOT_ANALYSED" : "wd.noScore")}</span>
+                        <span className="text-[var(--os-text-faint)]">{t(NO_RESULT.has(x.status) ? "wd.NOT_ANALYSED" : "wd.noScore")}</span>
                       ) : (
                         <span className="font-semibold" style={{ color: scoreTone(x.score) }}>{x.score}/100</span>
                       )}
@@ -82,10 +93,37 @@ export function WebsiteDiagnostics() {
                       <div className="truncate text-[var(--os-text)]">{x.contact.name}</div>
                       <div className="truncate text-[12px] text-[var(--os-text-muted)]" dir="ltr">{x.contact.email}{x.contact.phone ? ` · ${x.contact.phone}` : ""}</div>
                     </td>
-                    <td className="px-2 py-2 text-[var(--os-text-muted)]">{t(`wd.${x.status}`)}</td>
+                    <td className="px-2 py-2 text-[var(--os-text-muted)]">
+                      {t(`wd.${x.status}`)}
+                      {x.notifyStatus === "FAILED" && <div className="text-[11.5px] text-[var(--os-danger-fg)]">{t("wd.notifyFailed")}</div>}
+                    </td>
                     <td className="px-2 py-2 text-[var(--os-text-muted)]">{label(`lead.${x.leadStatus}`)}</td>
-                    <td className="whitespace-nowrap px-2 py-2 text-[var(--os-text-muted)]">{date(x.submittedAt)}</td>
+                    <td className="whitespace-nowrap px-2 py-2 text-[var(--os-text-muted)]">
+                      {date(x.submittedAt)}
+                      {x.repeatCount > 0 && <div className="text-[11.5px] text-[var(--os-text-faint)]">+{x.repeatCount} {t("wd.repeats")}</div>}
+                    </td>
                   </tr>
+                  {open === x.id && (
+                    <tr className="border-t border-[var(--os-border)] bg-[var(--os-surface-2,var(--os-surface))]">
+                      <td colSpan={6} className="px-2 py-2">
+                        <table className="w-full text-[12px]">
+                          <thead className="text-[var(--os-text-muted)]">
+                            <tr><th className="px-2 py-1 font-medium">{t("wd.check")}</th><th className="px-2 py-1 font-medium">{t("wd.diag")}</th><th className="px-2 py-1 font-medium">{t("wd.observed")}</th></tr>
+                          </thead>
+                          <tbody>
+                            {x.evidence.map((e) => (
+                              <tr key={e.id} className="border-t border-[var(--os-border)]">
+                                <td className="px-2 py-1 text-[var(--os-text)]">{e.check}</td>
+                                <td className="px-2 py-1" style={{ color: e.status === "pass" ? "var(--os-success-fg)" : e.status === "fail" ? "var(--os-danger-fg)" : "var(--os-text-faint)" }}>{t(`wd.${e.status}`)}</td>
+                                <td className="max-w-[420px] truncate px-2 py-1 text-[var(--os-text-muted)]" dir="ltr" title={e.observed}>{e.observed}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </td>
+                    </tr>
+                  )}
+                  </Fragment>
                 ))}
               </tbody>
             </table>

@@ -197,6 +197,17 @@
 - Review fixes (2026-12-21): preview 404s (Dandana, Luxury Copro) = preview has no DATABASE_URL (Vercel env: Production only) → static fallback, which lacked Dandana and wrongly hid luxury-copro (FALLBACK_HIDDEN from Phase 1, false assumption). Not a PR regression; prod 200. Fallback now mirrors prod's 9 listed projects (Dandana added from public prod content, megarama unlisted but still served); homepage count uses getPortfolioProjects (same as /portfolio, About). AR « من 5 إلى 10 أيام » (أيام ≤10, يوماً above), EN "Typically…", AR disclaimer rewritten, service BreadcrumbList includes the service name (Breadcrumbs childTitle). README already HTTPS. Founder degree unchanged pending confirmation. npm test 800/0/91; build OK.
 - Tests: npm test 798 pass / 0 fail / 91 skip; build OK; local :3217 36 page checks OK (1 H1, canonical, 4 hreflang, no geo, founder ref, breadcrumbs, prices, hours), sitemap 90.
 
+### Website diagnostics Phase 3-5 (2026-12-23) — STACKED PR on #100, NOT MERGED
+- Branch `feat/diagnosis-p3-p5` (from 8c45e05, PR #100 CI green). Not merged/deployed; prod migrations NOT applied.
+- Auto-run: `src/lib/website-diagnosis-job.ts` — `after()` from /api/contact (or /api/internal/leads in split mode), atomic claim (updateMany QUEUED→RUNNING), MAX_ATTEMPTS 2, stale 90 s, recovery on result polling + admin list (no cron), reuse same-host result < 24 h. OFF unless `DIAGNOSIS_AUTORUN=on`. No AI calls.
+- Limits (DB): 10 diagnosis requests/IP/24 h (429, no lead), 5 auto audits/IP/h, `DIAGNOSIS_HOURLY_CAP` (30) global; IP stored only as keyed hash.
+- Repeats: same normalized host + email within 30 days → no new lead/audit/alert; `repeat_count`/`repeat_history` on the first row; same result link.
+- Visitor: `/[locale]/diagnostic-gratuit/resultat/[token]` (HMAC token `<id>.<mac>`, 30-day TTL, noindex), API `/api/diagnosis/[token]` (proxied to admin in split mode). FR/EN/AR copy `src/components/diagnostic-v2/result-copy.ts`.
+- Telegram: `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` (+ `ADMIN_BASE_URL`); site + admin link only; claim PENDING/FAILED→SENDING, max 3 attempts, SENDING never resent.
+- Migration `prisma/sql/20261223_website_diagnoses_jobs.sql` (additive; needs 20261222 first). Verified on throwaway Postgres: both SQL files applied, db:diff empty; e2e auto-run (example.com → UNREADABLE/UNVERIFIED; ibda3digital.com → 93/100, 18/18), tampered token 404, repeat → same token, 1 lead. Screenshots E:\tmp\diag-p35.
+- Tests: targeted 26/26; npm test 827/0/91; tsc, eslint, build OK.
+- Next (approval each): merge #100 then this PR; backup → apply 20261222 + 20261223 → backfill; set Telegram vars; then `DIAGNOSIS_AUTORUN=on`.
+
 ### Website diagnostics Phase 1+2 (2026-12-22/23) — PR OPEN, NOT MERGED
 - Worktree `E:\Development\worktrees\ibda3-diag-p12`, branch `feat/diagnosis-p1-p2` from d657373. Pushed + PR opened 2026-12-23 (technical review passed). Not merged, not deployed, prod migration/backfill NOT run.
 - 12-23: score labelled "Technical Health Score" / "Score de santé technique"; E_VIEWPORT action says only the tag is checked, mobile usability not tested; SQL runbook commands made exact (Docker pg tools, --allow-remote-host for backfill). Prod backfill size not counted (no authorised read-only prod access).

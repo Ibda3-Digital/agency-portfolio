@@ -8,7 +8,7 @@
  */
 
 export type ApiResult =
-  | { kind: "stored"; leadId: string | null; duplicate: boolean }
+  | { kind: "stored"; leadId: string | null; duplicate: boolean; resultToken?: string | null }
   | { kind: "not_stored" } // server or database failure: the inquiry is not in the CRM
   | { kind: "rate_limited" }
   | { kind: "rejected" }; // server-side validation refused the data
@@ -23,12 +23,13 @@ export async function parseApiResponse(res: Response | null): Promise<ApiResult>
   if (res.status === 429) return { kind: "rate_limited" };
   if (res.status === 400) return { kind: "rejected" };
   if (!res.ok) return { kind: "not_stored" };
-  const body = (await res.json().catch(() => null)) as { stored?: unknown; leadId?: unknown; duplicate?: unknown } | null;
+  const body = (await res.json().catch(() => null)) as { stored?: unknown; leadId?: unknown; duplicate?: unknown; resultToken?: unknown } | null;
   if (body?.stored !== true) return { kind: "not_stored" };
   return {
     kind: "stored",
     leadId: typeof body.leadId === "string" ? body.leadId : null,
     duplicate: body.duplicate === true,
+    ...(typeof body.resultToken === "string" ? { resultToken: body.resultToken } : {}),
   };
 }
 

@@ -8,7 +8,7 @@ import { DIAGNOSIS_SUBJECT, parseDiagnosisMessage } from "@/lib/diagnosis";
 import type { Evidence } from "@/lib/website-audit/checks";
 import { priorityFindings, severityScore, type PriorityFinding } from "@/lib/website-audit/severity";
 
-export const DIAGNOSIS_STATUSES = ["NOT_ANALYSED", "ANALYSED", "INSUFFICIENT", "UNREADABLE"] as const;
+export const DIAGNOSIS_STATUSES = ["NOT_ANALYSED", "QUEUED", "RUNNING", "ANALYSED", "INSUFFICIENT", "UNREADABLE", "FAILED"] as const;
 export type DiagnosisStatus = (typeof DIAGNOSIS_STATUSES)[number];
 
 export function siteHostOf(siteUrl: string): string {
@@ -59,18 +59,31 @@ export function backfillRow(lead: LeadLike, run: RunLike | null) {
   return { ...base, ...resultFields({ outcome, evidence }, run.id, run.createdAt), auditOutcome: run.status === "BLOCKED" ? "BLOCKED" : null };
 }
 
-/** Called by intakeLead for a new diagnosis lead. */
-export async function recordDiagnosisSubmission(lead: LeadLike): Promise<void> {
+/**
+ * Called by intakeLead for a new diagnosis lead. Returns the row id, or null (not a diagnosis, or not
+ * recorded). `job` is the initial automatic-run state (see website-diagnosis-job initialJobState).
+ */
+export async function recordDiagnosisSubmission(
+  lead: LeadLike,
+  extra: { ipHash?: string | null; job?: () => Promise<{ status: string; lastError: string | null }> } = {},
+): Promise<string | null> {
   const parsed = lead.subject === DIAGNOSIS_SUBJECT ? parseDiagnosisMessage(lead.message) : null;
-  if (!parsed) return;
+  if (!parsed) return null;
   try {
-    await prisma.websiteDiagnosis.upsert({
+    const job = extra.job ? await extra.job() : { status: "NOT_ANALYSED", lastError: null };
+    const row = await prisma.websiteDiagnosis.upsert({
       where: { leadId: lead.id },
-      create: { leadId: lead.id, siteUrl: parsed.siteUrl, siteHost: siteHostOf(parsed.siteUrl), locale: parsed.locale, source: "FORM", submittedAt: lead.createdAt },
+      create: {
+        leadId: lead.id, siteUrl: parsed.siteUrl, siteHost: siteHostOf(parsed.siteUrl), locale: parsed.locale, source: "FORM", submittedAt: lead.createdAt,
+        ipHash: extra.ipHash ?? null, notifyStatus: "PENDING", ...job,
+      },
       update: {},
+      select: { id: true },
     });
+    return row.id;
   } catch (e) {
     console.error("[website-diagnosis] submission not recorded:", e instanceof Error ? e.name : typeof e);
+    return null;
   }
 }
 
@@ -103,16 +116,23 @@ export type DiagnosisListItem = {
   analysedAt: string | null;
   contact: { name: string; email: string; phone: string | null };
   leadStatus: string;
+  /** Submitted in the last 24 h and the lead is still NEW. */
+  isNew: boolean;
+  repeatCount: number;
+  notifyStatus: string;
+  auditOutcome: string | null;
+  evidence: { id: string; check: string; status: string; observed: string; sourceUrl: string }[];
 };
 
 type ListRow = {
   id: string; leadId: string; siteUrl: string; siteHost: string; status: string; score: number | null;
   coverageKnown: number | null; coverageTotal: number | null; findings: unknown; submittedAt: Date; analysedAt: Date | null;
   lead: { fullName: string; email: string; phone: string | null; status: string };
+  repeatCount?: number; notifyStatus?: string; auditOutcome?: string | null; evidence?: unknown;
 };
 
 /** A score is shown only for ANALYSED rows: anything else reads "Not analysed", never 0/100. */
-export function toListItem(r: ListRow): DiagnosisListItem {
+export function toListItem(r: ListRow, now = Date.now()): DiagnosisListItem {
   return {
     id: r.id,
     leadId: r.leadId,
@@ -126,6 +146,13 @@ export function toListItem(r: ListRow): DiagnosisListItem {
     analysedAt: r.analysedAt?.toISOString() ?? null,
     contact: { name: r.lead.fullName, email: r.lead.email, phone: r.lead.phone },
     leadStatus: r.lead.status,
+    isNew: r.lead.status === "NEW" && r.submittedAt.getTime() > now - 24 * 3600_000,
+    repeatCount: r.repeatCount ?? 0,
+    notifyStatus: r.notifyStatus ?? "NONE",
+    auditOutcome: r.auditOutcome ?? null,
+    evidence: Array.isArray(r.evidence)
+      ? (r.evidence as Evidence[]).map((e) => ({ id: e.id, check: e.check, status: e.status, observed: e.observed, sourceUrl: e.sourceUrl }))
+      : [],
   };
 }
 
@@ -141,12 +168,12 @@ export async function listWebsiteDiagnoses(take = 20): Promise<{ items: Diagnosi
     }),
     prisma.websiteDiagnosis.groupBy({ by: ["status"], where, _count: { _all: true } }),
   ]);
-  const counts = { ALL: 0, NOT_ANALYSED: 0, ANALYSED: 0, INSUFFICIENT: 0, UNREADABLE: 0 } as Record<DiagnosisStatus | "ALL", number>;
+  const counts = Object.fromEntries(["ALL", ...DIAGNOSIS_STATUSES].map((k) => [k, 0])) as Record<DiagnosisStatus | "ALL", number>;
   for (const g of grouped) {
     if (g.status in counts) counts[g.status as DiagnosisStatus] = g._count._all;
     counts.ALL += g._count._all;
   }
-  return { items: rows.map(toListItem), counts };
+  return { items: rows.map((r) => toListItem(r)), counts };
 }
 
 type BackfillDb = Pick<import("@prisma/client").PrismaClient, "lead" | "websiteDiagnosis">;

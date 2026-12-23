@@ -8,19 +8,20 @@ const TIMEOUT_MS = 8_000;
  * Throws when the admin cannot be reached or does not confirm, so the form reports "not stored"
  * exactly as it does when the local save fails.
  */
-export async function forwardLead(data: z.infer<typeof leadSchema>): Promise<Saved> {
+export async function forwardLead(data: z.infer<typeof leadSchema>, ipHash: string | null = null): Promise<Saved> {
   const base = process.env.ADMIN_API_URL;
   const key = process.env.INTERNAL_API_KEY;
   if (!base || !key) throw new Error("ADMIN_API_URL / INTERNAL_API_KEY are not configured");
   const res = await fetch(new URL("/api/internal/leads", base), {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-    body: JSON.stringify(data),
+    body: JSON.stringify(ipHash ? { ...data, ipHash } : data),
     signal: AbortSignal.timeout(TIMEOUT_MS),
     cache: "no-store",
   });
+  if (res.status === 429) return { leadId: null, duplicate: false, limited: true };
   if (!res.ok) throw new Error(`admin answered ${res.status}`);
   const body = (await res.json()) as Partial<Saved>;
   if (typeof body.duplicate !== "boolean") throw new Error("unexpected admin answer");
-  return { leadId: body.leadId ?? null, duplicate: body.duplicate };
+  return { leadId: body.leadId ?? null, duplicate: body.duplicate, resultToken: typeof body.resultToken === "string" ? body.resultToken : null };
 }

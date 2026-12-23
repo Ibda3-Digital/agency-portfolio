@@ -55,6 +55,10 @@ const D: Record<string, [string, string]> = {
   "wd.diag": ["Diagnosis", "Diagnostic"], "wd.lead": ["Lead", "Contact (statut)"], "wd.date": ["Submitted", "Reçu le"],
   "wd.coverage": ["checks measured", "vérifications mesurées"], "wd.noScore": ["No score", "Pas de score"], "wd.empty": ["No diagnosis requests yet.", "Aucune demande de diagnostic pour l'instant."],
   "wd.unavailable": ["Website diagnostics are not available yet (database update pending).", "Diagnostics indisponibles pour l'instant (mise à jour de la base en attente)."],
+  "wd.QUEUED": ["In progress", "En cours"], "wd.RUNNING": ["In progress", "En cours"], "wd.FAILED": ["Check failed", "Échec de l'analyse"],
+  "wd.new": ["New", "Nouveau"], "wd.evidence": ["Evidence", "Preuves"], "wd.repeats": ["repeat requests", "demandes répétées"],
+  "wd.notifyFailed": ["Telegram alert failed", "Alerte Telegram échouée"], "wd.check": ["Check", "Vérification"], "wd.observed": ["Observed", "Observé"],
+  "wd.pass": ["Pass", "OK"], "wd.fail": ["Fail", "À corriger"], "wd.unknown": ["Not measured", "Non mesuré"],
   "lead.NEW": ["New", "Nouveau"], "lead.CONTACTED": ["Contacted", "Contacté"], "lead.QUALIFIED": ["Qualified", "Qualifié"], "lead.CLOSED": ["Closed", "Clôturé"],
   "t.nothing": ["Nothing here. You're up to date.", "Rien ici. Vous êtes à jour."], "t.followUps": ["Follow-ups due", "Relances à faire"],
   // money / settings

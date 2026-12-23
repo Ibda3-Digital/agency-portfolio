@@ -1,0 +1,50 @@
+/* Diagnosis result page: service-detail V2 tokens (.wrap) + only what that sheet doesn't cover. */
+.hero { padding-block: clamp(96px, 12vw, 140px) clamp(40px, 6vw, 64px); }
+.h1 { font-size: clamp(34px, 4vw, 56px); margin-top: 12px; }
+.section { background: var(--light); padding-block: clamp(32px, 5vw, 64px) clamp(56px, 8vw, 96px); }
+.inner { display: grid; gap: 24px; max-width: 980px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: clamp(22px, 3vw, 34px); box-shadow: 0 18px 40px -30px rgba(7, 14, 38, 0.35); }
+.scoreCard { display: grid; grid-template-columns: auto 1fr; gap: clamp(20px, 4vw, 40px); align-items: center; }
+.h2 { margin: 0 0 8px; font-size: clamp(20px, 2vw, 26px); font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+.h3 { margin: 0; font-size: 17px; font-weight: 700; color: var(--ink); }
+.text { margin: 6px 0 0; color: var(--muted); line-height: 1.6; max-width: 70ch; }
+.text strong { color: var(--ink); }
+.muted { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+.host { margin: 0 0 4px; color: var(--blue); font-weight: 700; font-size: 14px; letter-spacing: 0.02em; word-break: break-all; }
+.coverage { margin: 4px 0 0; font-weight: 700; color: var(--ink); }
+.ring { --p: 0; --c: var(--blue); width: clamp(132px, 18vw, 168px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(closest-side, #fff 78%, transparent 79% 100%), conic-gradient(var(--c) calc(var(--p) * 1%), #e7ecf6 0); }
+.ringValue { font-size: clamp(34px, 4vw, 46px); font-weight: 800; color: var(--ink); letter-spacing: -0.03em; }
+.ringValue small { font-size: 0.4em; color: var(--muted); font-weight: 600; margin-inline-start: 2px; }
+.good { --c: #12b76a; }
+.warn { --c: #f79009; }
+.bad { --c: #d92d20; }
+.block { display: grid; gap: 12px; }
+.findings { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.finding { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px; border-inline-start: 4px solid var(--blue); }
+.findingHead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.num { font-weight: 800; color: var(--blue); font-size: 14px; }
+.sev { margin-inline-start: auto; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #eef2fb; color: var(--ink); }
+.sev_critical { background: #fee4e2; color: #b42318; }
+.sev_high { background: #fef0c7; color: #93370d; }
+.sev_medium { background: #e0ecff; color: #0047b3; }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 8px; }
+.check { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 15px; color: var(--ink); }
+.chip { flex: none; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.chip_pass { background: #dcfae6; color: #067647; }
+.chip_fail { background: #fee4e2; color: #b42318; }
+.chip_unknown { background: #eef2f6; color: #4a5468; }
+.limits { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
+.cta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px; background: var(--navy); border-radius: 22px; padding: clamp(22px, 3vw, 34px); }
+.cta .h2 { color: #fff; }
+.cta .text { color: rgba(235, 241, 255, 0.8); }
+.ctaBtns { display: flex; flex-wrap: wrap; gap: 12px; }
+.btnLine { color: #fff; border-color: rgba(255, 255, 255, 0.4); }
+.spinner { display: block; width: 34px; height: 34px; border-radius: 50%; border: 3px solid #dbe5ff; border-top-color: var(--blue); animation: spin 0.9s linear infinite; margin-bottom: 14px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+@media (max-width: 560px) {
+  .scoreCard { grid-template-columns: 1fr; justify-items: start; }
+  .cta { flex-direction: column; align-items: stretch; }
+  .ctaBtns > * { justify-content: center; }
+}
