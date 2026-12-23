@@ -75,7 +75,7 @@ export const RX: Record<DxLocale, ResultCopy> = {
     topTitle: (n) => (n === 0 ? "Points prioritaires" : n === 1 ? "Le point prioritaire" : `Les ${n} points prioritaires`),
     quality: {
       complete: "Résultat complet : tous les critères notés ont été mesurés.",
-      partial: (k, t) => `Score partiel : calculé uniquement sur les ${k} critères mesurés (sur ${t}). Les ${t - k} critères non mesurés ne sont pas inclus et pourraient modifier ce score.`,
+      partial: (k, t) => `Score partiel : calculé uniquement sur les ${k} critères mesurés (sur ${t}). ${t - k === 1 ? "Le critère non mesuré n'est pas inclus et pourrait modifier ce score." : `Les ${t - k} critères non mesurés ne sont pas inclus et pourraient modifier ce score.`}`,
       badge: "Score partiel",
     },
     legacyNote: "Score calculé avec une version antérieure de nos critères.",
@@ -144,7 +144,7 @@ export const RX: Record<DxLocale, ResultCopy> = {
     topTitle: (n) => (n === 0 ? "Priorities" : n === 1 ? "Top priority" : `Top ${n} priorities`),
     quality: {
       complete: "Complete result: every scored criterion was measured.",
-      partial: (k, t) => `Partial score: based only on the ${k} criteria that were measured (of ${t}). The ${t - k} unmeasured criteria are not included and could change this score.`,
+      partial: (k, t) => `Partial score: based only on the ${k} criteria that were measured (of ${t}). ${t - k === 1 ? "The unmeasured criterion is not included and could change this score." : `The ${t - k} unmeasured criteria are not included and could change this score.`}`,
       badge: "Partial score",
     },
     legacyNote: "Scored with an earlier version of our criteria.",

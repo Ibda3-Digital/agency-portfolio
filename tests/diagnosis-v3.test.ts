@@ -168,6 +168,8 @@ test("copy: priority heading follows the count; partial score is explicit; heuri
     assert.match(c.offsiteText("other.io"), /other\.io/);
     assert.ok(c.tags.heuristic && c.tags.info && c.tags.na);
   }
+  assert.match(RX.fr.quality.partial(16, 17), /Le critère non mesuré n'est pas inclus/, "singular in French");
+  assert.match(RX.en.quality.partial(16, 17), /The unmeasured criterion is not included/, "singular in English");
   assert.equal(RX.en.checks.E_RESPONSE_TIME.label, "Server response (one sample)");
   assert.equal(RX.fr.checks.E_RESPONSE_TIME.label, "Réponse du serveur (une mesure)");
   assert.match(RX.fr.checks.E_PAGE_SIZE.impact, /pas une preuve/);
