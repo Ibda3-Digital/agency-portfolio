@@ -33,7 +33,7 @@ const L = {
     h1: { x: 151, y: 212, fs: 86, lh: 86 },
     lead: { x: 155, y: 575, w: 500, fs: 22.5, lh: 29 },
     primary: { x: 152, y: 674, w: 244, h: 52, fs: 17 },
-    secondary: { x: 438, y: 674, d: 50, gap: 18, fs: 17, wrap: 0 },
+    secondary: { x: 432, y: 674, h: 52, pad: 22, gap: 10, icon: 19, fs: 17 },
     scroll: { x: 90, y: 823, show: true },
     heroZoom: { s: 0.8, ox: 395, oy: -180 },
     // canvas placement in reference px (LTR / RTL x), pull-back about the reference-02 origin, then lift
@@ -55,7 +55,7 @@ const L = {
     h1: { x: 22, y: 110, fs: 45, lh: 45 },
     lead: { x: 24, y: 298, w: 320, fs: 16, lh: 22 },
     primary: { x: 22, y: 362, w: 186, h: 48, fs: 15 },
-    secondary: { x: 220, y: 363, d: 46, gap: 10, fs: 13.5, wrap: 100 },
+    secondary: { x: 218, y: 362, h: 48, pad: 12, gap: 7, icon: 16, fs: 13.5 },
     scroll: { x: 0, y: 0, show: false },
     heroZoom: { s: 0.82, ox: 195, oy: -120 },
     art: { x: -138.5, xr: -103.5, y: 320.8, w: 632, h: 848, zoom: { s: 0.8, ox: 390, oy: 380, dx: 0, dy: -150 }, par: 0 },
@@ -330,12 +330,13 @@ export default function HomepageV2({ locale, embedded = false }: { locale: HV2Lo
                 <span>{c.primary}</span>
                 <Arrow size={kv(D.primary.fs, M.primary.fs)} />
               </a>
-              <a href="#approche" className={s.secondary} style={{ ...at2((l) => l.secondary), ...fs2((l) => l.secondary), gap: kv(D.secondary.gap, M.secondary.gap) }}>
-                <span className={s.circle} data-mag style={{ width: kv(D.secondary.d, M.secondary.d), height: kv(D.secondary.d, M.secondary.d) }}>
-                  <svg width={k(16)} height={k(16)} viewBox="0 0 16 16" aria-hidden style={{ transform: rtl ? "scaleX(-1)" : undefined }}>
-                    <path d="M5 3.2v9.6L12.6 8 5 3.2Z" fill="#0a0a0b" />
-                  </svg>
-                </span>
+              {/* #diagnostic is in HomeSections; html[data-scroll-behavior="smooth"] makes the jump smooth (auto under reduced motion) */}
+              <a href="#diagnostic" className={s.secondary} data-mag style={{ ...at2((l) => l.secondary), ...fs2((l) => l.secondary), gap: kv(D.secondary.gap, M.secondary.gap), paddingInline: kv(D.secondary.pad, M.secondary.pad) }}>
+                <svg width={kv(D.secondary.icon, M.secondary.icon)} height={kv(D.secondary.icon, M.secondary.icon)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden style={{ flex: "none" }}>
+                  <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
+                  <circle cx="11" cy="11" r="3.5" />
+                  <path d="m16 16-2.5-2.5" />
+                </svg>
                 <span className={s.secWrap}>{c.secondary}</span>
               </a>
               {/* desktop grid only (hidden by CSS on mobile) */}
