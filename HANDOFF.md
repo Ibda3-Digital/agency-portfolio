@@ -289,3 +289,10 @@
 - Text: "Nouvelle demande (site web)" + Type (subject, e-mails/phone numbers masked, 60 chars) + admin link. No name, email, phone or message.
 - Tests: tests/lead-alert.test.ts 6/6; maintenance-db.test.ts 5/5 on isolated local PG (incl. a real-DB race); full suite 871 pass / 0 fail / 96 skipped; tsc + eslint clean; migration on main schema + db:diff empty.
 - Known limit: identical submissions hitting two instances at once can still create two leads (pre-existing), so two alerts are possible.
+
+### Admin lead detail vs V3 (2026-12-24) — fix in PR (branch feat/admin-lead-v3-card), NOT deployed
+- On the lead detail page, `DiagnosisPanel` (`src/components/admin/diagnosis-panel.tsx`) shows only the legacy AI Workforce run (`ai_runs`, started manually with "Run check"). It shows raw audit evidence and never V3 (`website_diagnoses`).
+- gov.uk TEST lead cmy0v01o6…: ai_run started 2026-12-24 01:09Z, status FAILED (AI_VALIDATION), 18 raw checks with E_STRUCTURED_DATA and E_CONTACT failed. V3: 97, partial, 16/17. V3 turns E_CONTACT into "unknown" (contact page linked but not read) and does not score E_ROBOTS (18 − 1 = 17).
+- Customer page and admin dashboard both read `website_diagnoses`: consistent (97 / partial / 16/17 on all 3 gov.uk rows).
+- Fix (display only, no migration, no analysis/AI call): `LeadDiagnosisCard` (`src/components/admin/lead-diagnosis-card.tsx`) placed above the legacy panel. It reads the stored row via GET `/api/admin/leads/[id]/website-diagnosis` (requireTeam, read-only) and shows site, score, quality, coverage, version, priority findings and Telegram status. States: complete, partial, unverifiable, historical, missing (`src/lib/lead-diagnosis-view.ts`). Legacy panel renamed "AI-assisted reply" / "Réponse assistée par IA"; its evidence is labelled "Raw evidence (not the V3 score)" with a note. EN/FR keys lv.*/ai.* in admin-i18n.
+- Tests: tests/lead-diagnosis-card.test.ts 3/3 (every state rendered in EN+FR); full suite 874 pass / 0 fail / 96 skipped; tsc + eslint (changed files) clean. Not checked in a real browser or on mobile.
