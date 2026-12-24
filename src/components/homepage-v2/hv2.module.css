@@ -48,8 +48,8 @@
   }
   .secWrap {
     white-space: normal;
-    width: calc(var(--k) * 100);
-    line-height: 1.2;
+    max-width: calc(var(--k) * 112);
+    line-height: 1.15;
   }
   .scrollHint,
   .accent {
@@ -213,21 +213,27 @@
 }
 .secondary {
   position: absolute;
-  display: flex;
-  align-items: center;
-  color: #0a0a0b;
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.circle {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 50%;
-  border: 1.5px solid rgba(10, 10, 11, 0.85);
-  flex: none;
+  box-sizing: border-box;
+  border: 1.5px solid #0066ff;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  color: #0066ff;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
   will-change: transform;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.secondary:hover {
+  background: #0066ff;
+  color: #fff;
+}
+.secondary:focus-visible {
+  outline: 2px solid #0066ff;
+  outline-offset: 3px;
 }
 .scrollHint {
   position: absolute;
