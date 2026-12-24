@@ -24,6 +24,7 @@ export async function createLead(data: {
   message: string;
   assignedToId?: string;
   assignedToName?: string;
+  notifyStatus?: "PENDING";
 }) {
   return db().lead.create({ data });
 }

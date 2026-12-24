@@ -104,3 +104,26 @@ test("concurrent calls on a new day: exactly one runs, one marker", { skip }, as
   assert.ok(rs.filter((r) => !r.ran).every((r) => !r.ran && (r.reason === "locked" || r.reason === "done_today")));
   assert.equal(await db.auditLog.count({ where: { action: "RETENTION_RUN", entityId: "2027-03-12" } }), 1);
 });
+
+test("lead alerts on a real database: one claim wins under concurrency; recovery picks only eligible leads", { skip }, async () => {
+  const { sendLeadAlert, recoverLeadAlerts } = await import("../src/lib/lead-alert");
+  const now = Date.now();
+  const mk = (k: string, extra: Record<string, unknown> = {}) => db.lead.create({ data: { fullName: `TEST ${k}`, email: `${k}@test.example`, subject: "TEST", message: "TEST", status: "TEST", createdAt: new Date(now - 60_000), notifyStatus: "PENDING", ...extra } });
+  const a = await mk("alert-a");
+  await mk("alert-history", { notifyStatus: "NONE" });
+  await mk("alert-old", { createdAt: new Date(now - 2 * DAY) });
+  const calls: string[] = [];
+  const ok = (async (_u: string, i: { body: string }) => { calls.push(i.body); return { ok: true } as Response; }) as unknown as typeof fetch;
+  process.env.TELEGRAM_BOT_TOKEN = "TEST_TOKEN"; process.env.TELEGRAM_CHAT_ID = "TEST_CHAT";
+  try {
+    const ids: string[] = [];
+    await recoverLeadAlerts(db, now, () => void ids.push("x"), 10);
+    assert.equal(ids.length, 1, "only the recent PENDING lead");
+    await Promise.all([1, 2, 3, 4].map(() => sendLeadAlert(a.id, db, ok, 0)));
+    assert.equal(calls.length, 1);
+    const row = await db.lead.findUnique({ where: { id: a.id } });
+    assert.equal(row.notifyStatus, "SENT"); assert.equal(row.notifyAttempts, 1);
+  } finally {
+    delete process.env.TELEGRAM_BOT_TOKEN; delete process.env.TELEGRAM_CHAT_ID;
+  }
+});

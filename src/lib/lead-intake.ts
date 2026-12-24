@@ -4,7 +4,8 @@ import { dispatchWebhook } from "@/lib/webhooks";
 import { notifyNewLead } from "@/lib/notify";
 import { recordDiagnosisSubmission } from "@/lib/website-diagnosis";
 import { DIAGNOSIS_SUBJECT } from "@/lib/diagnosis";
-import { findRepeat, initialJobState, ipOverDailyLimit } from "@/lib/website-diagnosis-job";
+import { findRepeat, initialJobState, ipOverDailyLimit, runLater } from "@/lib/website-diagnosis-job";
+import { sendLeadAlert } from "@/lib/lead-alert";
 
 /** Where a contact lead is created, de-duplicated, assigned and announced. Used by the public form and by the internal API. */
 export const leadSchema = z.object({
@@ -70,12 +71,15 @@ export async function intakeLead(data: z.infer<typeof leadSchema>, meta: { ipHas
       message,
       assignedToId,
       assignedToName,
+      // Diagnosis requests have their own alert (website_diagnoses); every other new enquiry gets one here.
+      ...(isDiagnosis ? {} : { notifyStatus: "PENDING" as const }),
     });
 
     const diagnosisId = isDiagnosis // best-effort: null when not recorded
       ? await recordDiagnosisSubmission({ id: lead.id, subject, message, createdAt: lead.createdAt }, { ipHash: meta.ipHash, job: () => initialJobState(meta.ipHash ?? null) })
       : null;
     await notifyNewLead({ id: lead.id, fullName, subject, assignedToId });
+    if (!isDiagnosis) runLater(() => sendLeadAlert(lead.id)); // missed or failed: maintenance recovery retries it
 
     // Fire webhook for new lead
     dispatchWebhook("lead.new", {

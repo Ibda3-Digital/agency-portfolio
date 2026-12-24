@@ -275,3 +275,13 @@
 - Verified locally: migration on throwaway Postgres 16 (diff empty after), backfill dry/apply/re-apply (3/3/0), diagnosis-db suite 45/45, npm test 814/0/91, build OK. Screenshots E:\tmp\diag-p12.
 - NOT done (needs approval): apply SQL to prod (backup first), run backfill, push/PR/merge. Before migration the section shows "not available yet" and writes are skipped (logged).
 - Rollback: revert code; table may stay (no automatic DROP).
+
+### Telegram alerts for all enquiries (2026-12-24) — PR open, NOT merged, migration NOT applied
+- Branch `feat/lead-telegram-alerts` (stacked on docs/handoff-maint-release 261f0d4). Plan B approved.
+- Migration `prisma/sql/20261226_leads_notify.sql` (additive: leads.notify_status default 'NONE', notify_attempts, notify_claimed_at, notified_at + index). Existing leads stay NONE, so nothing is sent retroactively. Apply BEFORE deploying: Prisma reads these columns on every lead query.
+- `src/lib/telegram.ts`: shared `postTelegram`/`adminBase`, also used by the diagnosis alert. `src/lib/lead-alert.ts`: claim PENDING/FAILED→SENDING, at most 3 attempts, stale claim after 5 min; `recoverLeadAlerts` runs from `recoverStale` (maintenance cron, admin list, polling), only for leads from the last 24 h.
+- `intakeLead`: non-diagnosis new leads are created PENDING and sent via after(). Diagnosis leads stay NONE (they keep their own alert). Honeypot, rate limit, duplicates and the IP limit all return before createLead. ADMIN_API_URL: the storefront only forwards; the admin's /api/internal/leads runs intakeLead, so only one side alerts.
+- Text: "Nouvelle demande (site web)" + Type (subject, e-mails/phone numbers masked, 60 chars) + admin link. No name, email, phone or message.
+- Tests: tests/lead-alert.test.ts 6/6; maintenance-db.test.ts 5/5 on isolated local PG (incl. a real-DB race); full suite 871 pass / 0 fail / 96 skipped; tsc + eslint clean; migration on main schema + db:diff empty.
+- Known limit: identical submissions hitting two instances at once can still create two leads (pre-existing), so two alerts are possible.
+- Release: backup → apply migration → db:diff empty → merge → verify a TEST contact enquiry alerts once → mark it TEST. Rollback: `vercel promote` the previous deployment; the columns can stay.
