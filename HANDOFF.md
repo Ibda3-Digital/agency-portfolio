@@ -276,12 +276,16 @@
 - NOT done (needs approval): apply SQL to prod (backup first), run backfill, push/PR/merge. Before migration the section shows "not available yet" and writes are skipped (logged).
 - Rollback: revert code; table may stay (no automatic DROP).
 
-### Telegram alerts for all enquiries (2026-12-24) — PR open, NOT merged, migration NOT applied
-- Branch `feat/lead-telegram-alerts` (stacked on docs/handoff-maint-release 261f0d4). Plan B approved.
+### Telegram alerts for all enquiries (2026-12-24) — RELEASED, LIVE
+- PR #108 merged dc07b2a (CI green). Production = **dpl_EfBiLd6rdeyGtGzPJCKBqd8j71b6** (commit dc07b2a). Previous production was dpl_A84JB7WbBCgmWThjhTQDfvWEkn7m.
+- Backup: Neon branch `backup-pre-leadalert-20261224-0055` (br-round-darkness-ap6dutbt) + `E:\Backups\ibda3\pre_leadalert_20261224-0055.dump` (4,622,405 bytes, sha256 3dae93c4bb1ad734…). Restore counts = prod (ai_runs 14, audit_logs 142, leads 22, notifications 39, users 5, website_diagnoses 14). NOTE: Neon dumps now contain `ALTER COLUMN … SET (pg_attver=N)` lines that vanilla Postgres rejects. To restore: `pg_restore -f - --no-owner X.dump | grep -v "SET (pg_attver=[0-9]*);$" | psql …`.
+- Migration 20261226 applied 2026-12-24 ~01:5xZ (exit 0). db:diff empty. 22 historical leads: NONE/0, lead checksum unchanged.
+- Verified: TEST contact enquiry → lead SENT, 1 attempt; identical resubmission → duplicate, no 2nd send. TEST diagnosis (gov.uk) → diagnosis alert SENT ×1, lead alert NONE, ANALYSED, perf NONE. Both leads marked TEST (cmy0uyn89…, cmy0v01o6…). 1 in-app notification each. Non-TEST leads in the last 24 h: 0. DIAGNOSIS_PERF and PAGESPEED_API_KEY absent. Telegram chat receipt still to be confirmed by the owner.
+- Rollback: `vercel promote dpl_A84JB7WbBCgmWThjhTQDfvWEkn7m` (old code ignores the columns). Data: the Neon backup branch. The column-drop SQL is in the migration header.
+- Scheduled maintenance: still NO `event=schedule` run as of 2026-12-24 01:05Z (manual run OK). Investigate if none within 24 h.
 - Migration `prisma/sql/20261226_leads_notify.sql` (additive: leads.notify_status default 'NONE', notify_attempts, notify_claimed_at, notified_at + index). Existing leads stay NONE, so nothing is sent retroactively. Apply BEFORE deploying: Prisma reads these columns on every lead query.
 - `src/lib/telegram.ts`: shared `postTelegram`/`adminBase`, also used by the diagnosis alert. `src/lib/lead-alert.ts`: claim PENDING/FAILED→SENDING, at most 3 attempts, stale claim after 5 min; `recoverLeadAlerts` runs from `recoverStale` (maintenance cron, admin list, polling), only for leads from the last 24 h.
 - `intakeLead`: non-diagnosis new leads are created PENDING and sent via after(). Diagnosis leads stay NONE (they keep their own alert). Honeypot, rate limit, duplicates and the IP limit all return before createLead. ADMIN_API_URL: the storefront only forwards; the admin's /api/internal/leads runs intakeLead, so only one side alerts.
 - Text: "Nouvelle demande (site web)" + Type (subject, e-mails/phone numbers masked, 60 chars) + admin link. No name, email, phone or message.
 - Tests: tests/lead-alert.test.ts 6/6; maintenance-db.test.ts 5/5 on isolated local PG (incl. a real-DB race); full suite 871 pass / 0 fail / 96 skipped; tsc + eslint clean; migration on main schema + db:diff empty.
 - Known limit: identical submissions hitting two instances at once can still create two leads (pre-existing), so two alerts are possible.
-- Release: backup → apply migration → db:diff empty → merge → verify a TEST contact enquiry alerts once → mark it TEST. Rollback: `vercel promote` the previous deployment; the columns can stay.
