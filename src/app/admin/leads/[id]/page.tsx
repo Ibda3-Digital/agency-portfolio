@@ -9,6 +9,7 @@ import { Badge } from "@/components/admin/badge";
 import { MentionTextarea, HighlightedMentions } from "@/components/admin/mention-textarea";
 
 import { DiagnosisPanel } from "@/components/admin/diagnosis-panel";
+import { LeadDiagnosisCard } from "@/components/admin/lead-diagnosis-card";
 import { DIAGNOSIS_SUBJECT } from "@/lib/diagnosis";
 import { LEAD_STATUSES, LEAD_TEST_STATUS, leadStatusLabel } from "@/lib/lead-status";
 
@@ -175,6 +176,8 @@ export default function LeadDetailPage() {
           <p className="text-[14px] text-[#475569] os-dark:text-[var(--os-text)] whitespace-pre-wrap leading-relaxed">{lead.message}</p>
         </div>
       </FormCard>
+
+      {lead.subject === DIAGNOSIS_SUBJECT && <LeadDiagnosisCard leadId={lead.id} />}
 
       {lead.subject === DIAGNOSIS_SUBJECT && (
         <DiagnosisPanel leadId={lead.id} email={lead.email} phone={lead.phone} fullName={lead.fullName} onSent={reloadLead} />

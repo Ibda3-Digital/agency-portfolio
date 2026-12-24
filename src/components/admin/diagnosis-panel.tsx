@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Check, CircleHelp, Copy, ExternalLink, Sparkles, X } from "lucide-react";
 import { FormButton, FormCard, Field, Input, Textarea, Select } from "@/components/admin/form";
 import { SendConfirm } from "@/components/admin/send-confirm";
+import { useLang } from "@/components/admin/lang";
 import { buildSendLink, whatsappDigits, type DiagnosisChannel } from "@/lib/ai-workforce/send-link";
 import { analyzeMessage } from "@/lib/message-quality";
 import { requiredDraftName } from "@/lib/ai-workforce/greeting";
@@ -78,6 +79,7 @@ export function DiagnosisPanel({ leadId, email, phone, fullName, onSent }: {
   fullName: string;
   onSent: () => void;
 }) {
+  const { t } = useLang();
   const [state, setState] = useState<State | null>(null);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -157,8 +159,8 @@ export function DiagnosisPanel({ leadId, email, phone, fullName, onSent }: {
 
   return (
     <FormCard
-      title="Website diagnosis"
-      subtitle="Automatic checks on one page, and a reply draft for you to review. Nothing is sent by the app."
+      title={t("ai.title")}
+      subtitle={t("ai.subtitle")}
       icon={<Sparkles className="w-4 h-4" />}
       action={canAct ? (
         canRetry ? (
@@ -219,8 +221,9 @@ export function DiagnosisPanel({ leadId, email, phone, fullName, onSent }: {
             {run.evidence.length > 0 && (
               <details className="rounded-xl border border-[var(--os-control-border)] p-3" open={!run.findings?.length}>
                 <summary className="cursor-pointer text-[13px] font-semibold text-[var(--os-text)]">
-                  Evidence: {run.evidence.length} checks, {failing} failed
+                  {t("ai.rawEvidence")}: {run.evidence.length} {t("ai.checks")}, {failing} {t("ai.failed")}
                 </summary>
+                <p className="mt-1.5 text-[12px] text-[var(--os-text-faint)]">{t("ai.rawNote")}</p>
                 <ul className="mt-2.5 space-y-1.5">
                   {run.evidence.map((e) => (
                     <li key={e.id} className="flex items-start gap-2 text-[13px]">

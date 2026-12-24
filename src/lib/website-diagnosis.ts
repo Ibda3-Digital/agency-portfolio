@@ -193,6 +193,15 @@ export async function listWebsiteDiagnoses(take = 20): Promise<{ items: Diagnosi
   return { items: rows.map((r) => toListItem(r)), counts };
 }
 
+/** The stored automatic diagnosis of one lead (TEST leads included), or null. Read-only: never runs an analysis. */
+export async function getLeadDiagnosis(leadId: string): Promise<DiagnosisListItem | null> {
+  const r = await prisma.websiteDiagnosis.findUnique({
+    where: { leadId },
+    include: { lead: { select: { fullName: true, email: true, phone: true, status: true } } },
+  });
+  return r ? toListItem(r) : null;
+}
+
 type BackfillDb = Pick<import("@prisma/client").PrismaClient, "lead" | "websiteDiagnosis">;
 
 /**
