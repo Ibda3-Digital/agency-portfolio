@@ -290,7 +290,9 @@
 - Tests: tests/lead-alert.test.ts 6/6; maintenance-db.test.ts 5/5 on isolated local PG (incl. a real-DB race); full suite 871 pass / 0 fail / 96 skipped; tsc + eslint clean; migration on main schema + db:diff empty.
 - Known limit: identical submissions hitting two instances at once can still create two leads (pre-existing), so two alerts are possible.
 
-### Admin lead detail vs V3 (2026-12-24) — fix in PR (branch feat/admin-lead-v3-card), NOT deployed
+### Admin lead detail vs V3 (2026-12-24) — RELEASED, LIVE
+- PR #109 merged 32dc65b (CI green). Production = **dpl_EhWzofP29nUmBDVasnNTu61QNK8L**. Rollback: `vercel promote dpl_EfBiLd6rdeyGtGzPJCKBqd8j71b6` (display only, nothing stored to undo).
+- Verified 2026-12-24: GET /api/admin/leads/[id]/website-diagnosis → 401 without a session and 401 with a forged cookie, POST → 405. /fr, /en, /fr/contact → 200; the diagnosis form is present; a bad result token → 404; the anonymous admin lead page redirects (307). DIAGNOSIS_PERF and PAGESPEED_API_KEY absent. On main the route imports only requireTeam/hasPrisma/getLeadDiagnosis (a findUnique, no writes, no recovery, no AI, no Telegram). Authenticated view not checked in a browser (Chrome extension not connected).
 - On the lead detail page, `DiagnosisPanel` (`src/components/admin/diagnosis-panel.tsx`) shows only the legacy AI Workforce run (`ai_runs`, started manually with "Run check"). It shows raw audit evidence and never V3 (`website_diagnoses`).
 - gov.uk TEST lead cmy0v01o6…: ai_run started 2026-12-24 01:09Z, status FAILED (AI_VALIDATION), 18 raw checks with E_STRUCTURED_DATA and E_CONTACT failed. V3: 97, partial, 16/17. V3 turns E_CONTACT into "unknown" (contact page linked but not read) and does not score E_ROBOTS (18 − 1 = 17).
 - Customer page and admin dashboard both read `website_diagnoses`: consistent (97 / partial / 16/17 on all 3 gov.uk rows).
