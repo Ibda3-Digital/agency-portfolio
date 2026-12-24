@@ -12,7 +12,8 @@ import { after } from "next/server";
 import { Prisma } from "@prisma/client";
 import { PERF_STALE_MS, perfEnabled, perfRecovery, runPerformanceJob, toPublicPerf, type PublicPerf } from "@/lib/website-performance";
 import { prisma } from "@/lib/prisma";
-import { SITE_URL } from "@/lib/site";
+import { adminBase, postTelegram, telegramConfigured } from "@/lib/telegram";
+import { recoverLeadAlerts } from "@/lib/lead-alert";
 import { auditWebsite } from "@/lib/website-audit";
 import type { Evidence } from "@/lib/website-audit/checks";
 import { checkKind, diagnosisEvidence, SCORING_VERSION, scored as isScored } from "@/lib/website-audit/severity";
@@ -31,7 +32,6 @@ const HOURLY_CAP_DEFAULT = 30; // automatic audits per hour, all visitors (DIAGN
 const NOTIFY_MAX = 3;
 /** A SENDING claim untouched this long crashed mid-send: retried (bounded by NOTIFY_MAX), so a duplicate is possible but a silent miss is not. */
 export const NOTIFY_STALE_MS = 5 * 60_000;
-const TELEGRAM_TIMEOUT_MS = 8_000;
 
 type Db = typeof prisma;
 const log = (what: string, e: unknown) => console.error(`[website-diagnosis] ${what}:`, e instanceof Error ? e.name : typeof e);
@@ -158,8 +158,6 @@ export async function runDiagnosisJob(id: string, db: Db = prisma, audit = audit
 
 // ─── Telegram ────────────────────────────────────────────────────
 
-const adminBase = () => (process.env.ADMIN_BASE_URL || SITE_URL).replace(/\/+$/, "");
-
 /** Site and admin link only: never the visitor's name, email, phone or message. */
 export function telegramText(r: { siteUrl: string; locale: string; leadId: string }): string {
   return [`Nouveau diagnostic gratuit (${r.locale.toUpperCase()})`, `Site : ${r.siteUrl}`, `Admin : ${adminBase()}/admin/leads/${r.leadId}`].join("\n");
@@ -172,10 +170,8 @@ export function telegramText(r: { siteUrl: string; locale: string; leadId: strin
  * only follow a crash between Telegram's answer and the SENT write. Never throws.
  */
 export async function sendDiagnosisAlert(id: string, db: Db = prisma, doFetch: typeof fetch = fetch, backoffMs = 1000): Promise<void> {
-  const bot = process.env.TELEGRAM_BOT_TOKEN;
-  const chat = process.env.TELEGRAM_CHAT_ID;
   try {
-    if (!bot || !chat) {
+    if (!telegramConfigured()) {
       await db.websiteDiagnosis.updateMany({ where: { id, notifyStatus: "PENDING" }, data: { notifyStatus: "DISABLED" } });
       return;
     }
@@ -187,18 +183,7 @@ export async function sendDiagnosisAlert(id: string, db: Db = prisma, doFetch: t
       if (claimed.count !== 1) return;
       const row = await db.websiteDiagnosis.findUnique({ where: { id }, select: { siteUrl: true, locale: true, leadId: true } });
       if (!row) return;
-      let ok = false;
-      try {
-        const res = await doFetch(`https://api.telegram.org/bot${bot}/sendMessage`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ chat_id: chat, text: telegramText(row), disable_web_page_preview: true }),
-          signal: AbortSignal.timeout(TELEGRAM_TIMEOUT_MS),
-        });
-        ok = res.ok;
-      } catch {
-        ok = false;
-      }
+      const ok = await postTelegram(telegramText(row), doFetch);
       await db.websiteDiagnosis.update({ where: { id }, data: ok ? { notifyStatus: "SENT", notifiedAt: new Date() } : { notifyStatus: "FAILED" } });
       if (ok) return;
       if (i < NOTIFY_MAX - 1) await new Promise((r) => setTimeout(r, backoffMs * (i + 1)));
@@ -267,6 +252,7 @@ export async function recoverStale(db: Db = prisma, limit = 3, schedule: (task: 
   } catch (e) {
     log("recovery skipped", e);
   }
+  await recoverLeadAlerts(db, now, schedule); // own try: a diagnosis failure never blocks enquiry alerts
 }
 
 export const PERF_RECOVERY_WINDOW_MS = 24 * 3600_000;

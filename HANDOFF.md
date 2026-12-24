@@ -197,7 +197,18 @@
 - Review fixes (2026-12-21): preview 404s (Dandana, Luxury Copro) = preview has no DATABASE_URL (Vercel env: Production only) → static fallback, which lacked Dandana and wrongly hid luxury-copro (FALLBACK_HIDDEN from Phase 1, false assumption). Not a PR regression; prod 200. Fallback now mirrors prod's 9 listed projects (Dandana added from public prod content, megarama unlisted but still served); homepage count uses getPortfolioProjects (same as /portfolio, About). AR « من 5 إلى 10 أيام » (أيام ≤10, يوماً above), EN "Typically…", AR disclaimer rewritten, service BreadcrumbList includes the service name (Breadcrumbs childTitle). README already HTTPS. Founder degree unchanged pending confirmation. npm test 800/0/91; build OK.
 - Tests: npm test 798 pass / 0 fail / 91 skip; build OK; local :3217 36 page checks OK (1 H1, canonical, 4 hreflang, no geo, founder ref, breadcrumbs, prices, hours), sitemap 90.
 
-### Maintenance + recovery (2026-12-24) — PR open (stacked on #106), NOT MERGED, not configured
+### V3 Phase 2 + maintenance RELEASED (2026-12-23) — LIVE, performance DISABLED
+- Backup: Neon branch backup-pre-perf-maint-20261223-2232 (br-dry-bar-apno0he7) + E:\Backups\ibda3\pre_perf_maint_20261223-2232.dump (4.6 MB), restore-verified (counts identical; only missing-role errors).
+- Migration 20261225_website_diagnoses_perf.sql APPLIED (6 ADD COLUMN; db:diff empty). 13 diagnoses unchanged (checksum), perf_status NONE.
+- PR #106 merged 80288a0; PR #107 retargeted to main, merged 0133b85. CRON_SECRET (48 chars, Sensitive, Production) added; same build redeployed: **dpl_A84JB7WbBCgmWThjhTQDfvWEkn7m = current production**.
+- GitHub: secret CRON_SECRET + variable MAINTENANCE_URL=https://www.ibda3digital.com/api/cron/maintenance. DIAGNOSIS_PERF / PAGESPEED_API_KEY absent.
+- Verified: no/wrong/off-by-one token → 401, GET 405, http → 308 to https. Manual workflow 22:50Z → {"retention":"ran","recovered":0}; one audit_logs RETENTION_RUN 2026-12-23, all counts 0; all data checksums identical (diagnoses, leads, notifications, ai_runs, other audit logs); repeat → done_today; secret 0× in workflow log. Live test diagnosis gov.uk 97 partial, Telegram SENT×1, perf null; lead release-maint-test@ibda3digital.com TEST. Prospecting gapScores unchanged (ibda3 0, cern 69, gov.uk 11, monsite null; one transient ibda3 UNREADABLE during a 5.4 s apex redirect, 3 reruns OK).
+- First retention that clears anything: diagnoses from 2027-01-23, ai_runs from 2027-02-03.
+- Rollback: code → `vercel promote dpl_41QNm7M7kzz9nMRiMm1DWoNKTqKQ` (before #106/#107; columns can stay). Stop maintenance → disable the GitHub workflow (`gh workflow disable maintenance.yml`) or delete the CRON_SECRET GitHub secret. Restore data → Neon branch above.
+- Hosting move: set CRON_SECRET on the new host, update MAINTENANCE_URL if the domain changes.
+- Automatic scheduled run: PENDING. Workflow active on main (cron 7,22,37,52 * * * *), but no event=schedule run as of 2026-12-24 00:20Z (~90 min after setup; GitHub delays new schedules). Next: `gh run list --repo Ibda3-Digital/agency-portfolio --workflow maintenance.yml --event schedule` and expect {"ok":true,"retention":"done_today"} the same UTC day, or "ran" on a later day. Temp credentials deleted.
+
+### Maintenance + recovery (2026-12-24) — history: was PR #107
 - Branch feat/diagnosis-maintenance (base feat/diagnosis-v3-p2). POST /api/cron/maintenance: HTTPS only (x-forwarded-proto), cronAuthorized (CRON_SECRET; unset = 401), maxDuration 60, work awaited inline.
 - src/lib/maintenance.ts: recoverStale (schedule injected) + new perf branch (flag-gated, 1 run/call, 24 h window, older pending → FAILED STALE); runDailyRetention = one tx: pg_try_advisory_xact_lock + audit_logs marker RETENTION_RUN/<UTC day> + applyRetentionTx (updates only; also clears perf_data past cacheUntil). Crash = rollback, next call retries.
 - Google Terms §5(e): keep API content no longer than its Cache-Control → perfData.cacheUntil = min max-age, capped 30 d; no-store/no-cache/max-age=0 → NOT_CACHEABLE, nothing stored. PSI 40 s + CrUX 2×5 s.
@@ -264,3 +275,13 @@
 - Verified locally: migration on throwaway Postgres 16 (diff empty after), backfill dry/apply/re-apply (3/3/0), diagnosis-db suite 45/45, npm test 814/0/91, build OK. Screenshots E:\tmp\diag-p12.
 - NOT done (needs approval): apply SQL to prod (backup first), run backfill, push/PR/merge. Before migration the section shows "not available yet" and writes are skipped (logged).
 - Rollback: revert code; table may stay (no automatic DROP).
+
+### Telegram alerts for all enquiries (2026-12-24) — PR open, NOT merged, migration NOT applied
+- Branch `feat/lead-telegram-alerts` (stacked on docs/handoff-maint-release 261f0d4). Plan B approved.
+- Migration `prisma/sql/20261226_leads_notify.sql` (additive: leads.notify_status default 'NONE', notify_attempts, notify_claimed_at, notified_at + index). Existing leads stay NONE, so nothing is sent retroactively. Apply BEFORE deploying: Prisma reads these columns on every lead query.
+- `src/lib/telegram.ts`: shared `postTelegram`/`adminBase`, also used by the diagnosis alert. `src/lib/lead-alert.ts`: claim PENDING/FAILED→SENDING, at most 3 attempts, stale claim after 5 min; `recoverLeadAlerts` runs from `recoverStale` (maintenance cron, admin list, polling), only for leads from the last 24 h.
+- `intakeLead`: non-diagnosis new leads are created PENDING and sent via after(). Diagnosis leads stay NONE (they keep their own alert). Honeypot, rate limit, duplicates and the IP limit all return before createLead. ADMIN_API_URL: the storefront only forwards; the admin's /api/internal/leads runs intakeLead, so only one side alerts.
+- Text: "Nouvelle demande (site web)" + Type (subject, e-mails/phone numbers masked, 60 chars) + admin link. No name, email, phone or message.
+- Tests: tests/lead-alert.test.ts 6/6; maintenance-db.test.ts 5/5 on isolated local PG (incl. a real-DB race); full suite 871 pass / 0 fail / 96 skipped; tsc + eslint clean; migration on main schema + db:diff empty.
+- Known limit: identical submissions hitting two instances at once can still create two leads (pre-existing), so two alerts are possible.
+- Release: backup → apply migration → db:diff empty → merge → verify a TEST contact enquiry alerts once → mark it TEST. Rollback: `vercel promote` the previous deployment; the columns can stay.
